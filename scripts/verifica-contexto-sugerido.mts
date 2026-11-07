@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
-import { createElement } from 'react';
+import { createElement, useState } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import handler from '../api/painel-analises-secao.ts';
+import handlerIntroducao from '../api/painel-analise-introducao.ts';
+import { AnaliseIntroducao } from '../src/painel/AnaliseIntroducao.tsx';
 import { lerPedidoAnaliseSecao } from '../api/_painel-analises-secao.ts';
 import { validarSugestao } from '../api/_painel-contexto-sugerido.ts';
 import { ContextoAutomatico } from '../src/painel/ContextoAutomatico.tsx';
@@ -29,7 +31,7 @@ const relatorio: any = {
   id: ID, cliente_slug: 'cliente-sintetico', competencia: '2026-07', versao: 1, estado: 'gerado', checksum: CHECKSUM,
   substituido_por: null, revogado_em: null, conteudo: {
     identidade: { clienteNome: 'Cliente sintético', tipoRelatorio: 'mensal', periodo: { inicio: '2026-07-01', fim: '2026-07-31' } },
-    leitura: { resumoExecutivo: [], destaques: [], atencao: [], proximosPassos: [] },
+    leitura: { resumoExecutivo: [{ texto: 'Introdução original do relatório sintético.' }], destaques: [], atencao: [], proximosPassos: [] },
     analysisContext: { versao: 'analysis_context_v1', competencia: '2026-07', fatos: [], relacoes: [], limitacoes: [] },
     fontes: [], publicacao: {}, montagem: [{ id: 'indicadores', bloco: 'B1', titulo: 'Indicadores', faixa: 'faixa_meta', mostrarVariacao: true }],
     dados: { faixas: { faixa_meta: { id: 'faixa_meta', metricas: [{ id: 'leads', rotulo: 'Leads', unidade: 'inteiro', valor: { estado: 'ok', numero: 2 } }] } }, tabelas: {}, evolucoesMensais: {}, rankingsCriativos: {}, quebras: {}, series: {}, comentarios: {}, audios: {} },
@@ -50,7 +52,7 @@ assert.equal(lerPedidoAnaliseSecao({ id: ID, checksum: CHECKSUM, acao: 'organiza
 assert.equal(lerPedidoAnaliseSecao({ id: ID, checksum: CHECKSUM, acao: 'organizar_contexto', itensIds: ['a', 'b'] }).ok, true);
 assert.equal(acrescentarContexto(' Contexto já revisado. ', textoDosItens([itens[0]])).startsWith('Contexto já revisado.'), true);
 
-const html = renderToStaticMarkup(createElement(ContextoAutomatico, { sugestao: null, aviso: 'O histórico ainda não está disponível para esta versão. O contexto manual continua disponível.', ocupada: false, aoUsar() {}, async aoOrganizar() { return ''; } }));
+const html = renderToStaticMarkup(createElement(ContextoAutomatico, { sugestao: null, aviso: 'O histórico ainda não está disponível para esta versão. O contexto manual continua disponível.', ocupada: false, selecionados: [], aoSelecionar() {}, aoUsar() {}, async aoOrganizar() { return ''; } }));
 assert.match(html, /histórico ainda não está disponível/);
 assert.match(html, /contexto manual continua disponível/);
 
@@ -84,16 +86,19 @@ function dublar(auth: any | null) {
       if (trocarChecksumNoProvider) checksumAtual = 'checksum-trocado-durante-a-organizacao';
       return new Response(JSON.stringify({ choices: [{ message: { content: saidaModelo }, finish_reason: 'stop' }] }), { status: 200 });
     }
+    if (url.includes('/rpc/registrar_sugest')) return new Response(JSON.stringify([{
+      sugestao_id: ID, estado: 'pronta', secao: 'bloco:indicadores', texto_atual: 'Análise gerada.', relatorio_checksum: CHECKSUM,
+    }]), { status: 200 });
     if (url.includes('/rpc/')) return new Response(JSON.stringify([]), { status: 200 });
     throw new Error(`URL inesperada: ${url}`);
   }) as typeof fetch;
 }
-async function chamar(auth: any | null, body: any, method = 'POST') {
+async function chamar(auth: any | null, body: any, method = 'POST', endpoint = handler) {
   dublar(auth);
   const result: any = { status: 0, body: null };
   const req: any = { method, headers: { authorization: auth ? 'Bearer teste' : undefined }, body, query: body };
   const res: any = { setHeader() {}, status(status: number) { result.status = status; return res; }, json(value: any) { result.body = value; return res; } };
-  await handler(req, res);
+  await endpoint(req, res);
   return result;
 }
 
@@ -142,6 +147,24 @@ assert.equal(chamadas.filter(c => c.url.includes('/rest/v1/relatorios')).length,
 checksumAtual = CHECKSUM;
 trocarChecksumNoProvider = false;
 
+for (const [endpoint, acao, secao, saida] of [
+  [handlerIntroducao, 'gerar', undefined, 'A equipe ajustou a página. A queda de leads merece atenção.'],
+  [handler, 'gerar_todas', undefined, JSON.stringify({ analises: [{ secao: 'bloco:indicadores', texto: 'A equipe ajustou a página.' }] })],
+  [handler, 'gerar_secao', 'bloco:indicadores', JSON.stringify({ analises: [{ secao: 'bloco:indicadores', texto: 'A equipe ajustou a página.' }] })],
+] as const) {
+  saidaModelo = saida;
+  const base = { id: ID, checksum: CHECKSUM, acao, secao };
+  const resposta = await chamar(usuario, { ...base, itensIds: ['registro-b'] }, 'POST', endpoint);
+  assert.equal(resposta.status, 200);
+  const modelo = chamadas.find(c => c.url.includes('api.deepseek.com'))!.body.messages;
+  assert.match(modelo[1].content, /Equipe relatou troca da página/);
+  assert.doesNotMatch(modelo[1].content, /Aprovada campanha de teste|A plataforma registrou alteração/);
+  assert.match(modelo[0].content, /avanços comprovados.*ações concretas.*resultados ruins materiais/);
+  assert.equal(chamadas.some(c => c.url.includes('/rpc/salvar_contexto')), false, 'usar a seleção nunca salva o contexto do mês');
+  assert.equal((await chamar(usuario, { ...base, itensIds: ['registro-alheio'] }, 'POST', endpoint)).status, 409);
+  assert.equal(chamadas.some(c => c.url.includes('api.deepseek.com') || c.url.includes('/rpc/')), false);
+}
+
 {
   const { createRequire } = await import('node:module');
   const { JSDOM } = createRequire(import.meta.url)('jsdom') as typeof import('jsdom');
@@ -152,11 +175,15 @@ trocarChecksumNoProvider = false;
   const { createRoot } = await import('react-dom/client');
   const root = createRoot(dom.window.document.getElementById('root')!);
   const usos: string[] = [];
-  flushSync(() => root.render(createElement(ContextoAutomatico, {
-    sugestao, ocupada: false,
-    aoUsar: (texto: string) => { usos.push(acrescentarContexto('Contexto manual já salvo.', texto)); },
-    aoOrganizar: async (ids: string[]) => { assert.deepEqual(ids, ['registro-b', 'registro-c']); return textoDosItens([itens[2], itens[1]]); },
-  })));
+  function Seletor() {
+    const [selecionados, aoSelecionar] = useState(itens.map(item => item.id));
+    return createElement(ContextoAutomatico, {
+      sugestao, ocupada: false, selecionados, aoSelecionar,
+      aoUsar: (texto: string) => { usos.push(acrescentarContexto('Contexto manual já salvo.', texto)); },
+      aoOrganizar: async (ids: string[]) => { assert.deepEqual(ids, ['registro-b', 'registro-c']); return textoDosItens([itens[2], itens[1]]); },
+    });
+  }
+  flushSync(() => root.render(createElement(Seletor)));
   const caixa = dom.window.document.querySelector('input[type=checkbox]') as HTMLInputElement;
   flushSync(() => caixa.dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true })));
   assert.equal((dom.window.document.querySelectorAll('input[type=checkbox]')[0] as HTMLInputElement).checked, false, 'é possível retirar registro da seleção');
@@ -192,13 +219,32 @@ trocarChecksumNoProvider = false;
     return {};
   };
   const root = createRoot(dom.window.document.getElementById('root')!);
-  flushSync(() => root.render(createElement(AnalisesSecaoProvider, { podeRevisar: true, espacos: [], aoAcionar, children: createElement('div') })));
+  const selecoesDaIntroducao: (string[] | undefined)[] = [];
+  flushSync(() => root.render(createElement(AnalisesSecaoProvider, {
+    podeRevisar: true, espacos: [], aoAcionar, children: createElement(AnaliseIntroducao, {
+      original: 'Introdução original', podeRevisar: true, aoMudarTexto() {},
+      async aoAcionar(acao, _sugestao, _texto, ids) {
+        if (acao === 'gerar') selecoesDaIntroducao.push(ids);
+        return null;
+      },
+    }),
+  })));
   await aguardarCondicao(() => recebidas.some(r => r.acao === 'carregar') && Boolean(dom.window.document.querySelector('#dcp-contexto-mes')), 'contexto manual carregado pelo provider');
   await aguardarCondicao(() => Boolean(dom.window.document.querySelector('.dcp-contexto-automatico input[type=checkbox]')), `itens sugeridos carregados pelo provider (${(recebidas.map(r => r.acao)).join(', ')})`);
   assert.deepEqual(recebidas.map(r => r.acao), ['carregar']);
   const checks = [...dom.window.document.querySelectorAll('.dcp-contexto-automatico input[type=checkbox]')] as HTMLInputElement[];
-  flushSync(() => checks[0].dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true })));
-  assert.equal(checks[0].checked, false, 'o checkbox real foi retirado antes de acrescentar');
+  assert.ok(checks.every(c => !c.checked), 'a geração começa sem registros selecionados');
+  for (const caixa of checks.slice(1)) flushSync(() => caixa.click());
+  const botoes = [...dom.window.document.querySelectorAll('button')];
+  const gerar = botoes.find(b => b.textContent?.includes('Gerar análises do relatório'))!;
+  const introducao = botoes.find(b => b.textContent?.includes('Melhorar análise'))!;
+  flushSync(() => introducao.click());
+  assert.deepEqual(selecoesDaIntroducao, [['registro-b', 'registro-c']]);
+  flushSync(() => gerar.click());
+  await aguardarCondicao(() => !gerar.disabled, 'fim da geração de seções');
+  assert.deepEqual(recebidas.at(-1)?.itensIds, ['registro-b', 'registro-c']);
+  assert.deepEqual(recebidas.map(r => r.acao), ['carregar', 'gerar_todas'], 'gerar com os itens não salva o contexto');
+  recebidas.pop();
   const acrescentar = [...dom.window.document.querySelectorAll('button')].find(b => b.textContent?.includes('Acrescentar ao contexto')) as HTMLButtonElement;
   flushSync(() => acrescentar.dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true })));
   const textarea = dom.window.document.querySelector('#dcp-contexto-mes') as HTMLTextAreaElement;

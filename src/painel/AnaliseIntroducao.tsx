@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { rotuloDaAuditoria } from './modoAnalise';
-import { AvisoDeValidadeDaAnalise } from './AnalisesSecao';
+import { AvisoDeValidadeDaAnalise, usarContextoDaGeracao } from './AnalisesSecao';
 
 export type AcaoDaIntroducao = 'carregar' | 'gerar' | 'aplicar' | 'editar' | 'desfazer';
 export interface SugestaoDaIntroducao { id: string; estado: string; texto: string; checksum: string; modelo?: string | null; }
@@ -20,9 +20,10 @@ export function AnaliseIntroducao({
   podeRevisar: boolean;
   /** Carimbo da coleta que produziu este documento. Ver `AvisoDeValidadeDaAnalise`. */
   coletadoEm?: string | null;
-  aoAcionar: (acao: AcaoDaIntroducao, sugestao?: SugestaoDaIntroducao, texto?: string) => Promise<SugestaoDaIntroducao | null>;
+  aoAcionar: (acao: AcaoDaIntroducao, sugestao?: SugestaoDaIntroducao, texto?: string, itensIds?: string[]) => Promise<SugestaoDaIntroducao | null>;
   aoMudarTexto: (texto: string | null) => void;
 }) {
+  const contextoDaGeracao = usarContextoDaGeracao();
   const [sugestao, setSugestao] = useState<SugestaoDaIntroducao | null>(null);
   const [estado, setEstado] = useState<'ociosa' | 'carregando' | 'erro'>('carregando');
   const [mensagem, setMensagem] = useState('');
@@ -55,7 +56,7 @@ export function AnaliseIntroducao({
     }
     setEstado('carregando'); setMensagem('');
     try {
-      const atual = await aoAcionar(acao, sugestao ?? undefined, texto);
+      const atual = await aoAcionar(acao, sugestao ?? undefined, texto, acao === 'gerar' ? contextoDaGeracao?.itensIds : undefined);
       if (!atual) throw new Error('sem_sugestao');
       setSugestao(atual);
       if (acao === 'aplicar' || acao === 'editar') aoMudarTexto(atual.texto);
@@ -90,7 +91,7 @@ export function AnaliseIntroducao({
           <h3>Melhore a introdução com análise factual</h3>
           <p className="dcp-analise-introducao__apoio">Gera uma proposta a partir do material factual e editorial disponível neste relatório. Você compara, edita e decide.</p>
         </div>
-        <button type="button" className="dcp-botao dcp-botao--primario" disabled={estado === 'carregando'} onClick={() => void agir('gerar')}>
+        <button type="button" className="dcp-botao dcp-botao--primario" disabled={estado === 'carregando' || contextoDaGeracao?.geracaoBloqueada} onClick={() => void agir('gerar')}>
           Melhorar análise
         </button>
       </div>

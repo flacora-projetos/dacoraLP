@@ -11,7 +11,7 @@ import {
 import { espacosAnaliticosDoSnapshot } from '../src/reports/blocos/analise.js';
 import { lerDispensasVigentes } from './_painel-estado-editorial.js';
 import { registrarRevisaoViva, salvarContextoVivo } from './_painel-revisao-viva.js';
-import { lerContextoSugerido, organizarContexto } from './_painel-contexto-sugerido.js';
+import { itensParaAnalise, lerContextoSugerido, lerItensSelecionados, organizarContexto, selecaoDesatualizada } from './_painel-contexto-sugerido.js';
 
 const COLUNAS = 'id,cliente_slug,competencia,versao,estado,checksum,checksum_factual_editorial,substituido_por,revogado_em,conteudo';
 const FALHAS_DE_CONCORRENCIA = new Set(['checksum_divergente', 'versao_fora_de_revisao', 'sugestao_nao_encontrada']);
@@ -258,7 +258,10 @@ export default async function handler(req: Request, res: Response) {
     let contextoAnalitico: ReturnType<typeof contextoParaAnalises> = null;
     if (pedido.acao === 'gerar_todas' || pedido.acao === 'gerar_secao') {
       const contextoMes = await lerContextoMes(pedido.id, pedido.checksum, config);
-      contextoAnalitico = contextoParaAnalises(relatorio, contextoMes?.contexto ?? '', pedido.acao === 'gerar_secao' ? pedido.secao : undefined);
+      const itens = await lerItensSelecionados(relatorio, config, pedido.itensIds);
+      if (!itens) return res.status(409).json(selecaoDesatualizada);
+      const salvo = contextoMes?.contexto ?? '';
+      contextoAnalitico = contextoParaAnalises(relatorio, salvo, pedido.acao === 'gerar_secao' ? pedido.secao : undefined, itensParaAnalise(itens, salvo));
       if (!contextoAnalitico) return res.status(422).json({ erro: 'contexto_indisponivel', mensagem: 'Esta versão não tem espaços analíticos com dados disponíveis.' });
       const respostaModelo = await chamarAnalisesSecao(contextoAnalitico, pedido.modo);
       if (respostaModelo.ok === false) return res.status(respostaModelo.status).json({ erro: respostaModelo.erro, mensagem: respostaModelo.mensagem });

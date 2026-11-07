@@ -39,6 +39,25 @@ export async function lerContextoSugerido(relatorio: LinhaAnalise, config: Confi
   } catch { return { sugestao: null, aviso: indisponivel }; }
 }
 
+export async function lerItensSelecionados(relatorio: LinhaAnalise, config: Config, ids: string[] | undefined) {
+  if (!ids?.length) return [];
+  const { sugestao } = await lerContextoSugerido(relatorio, config);
+  if (!sugestao) return null;
+  const escolhidos = new Set(ids);
+  const itens = sugestao.itens.filter(item => escolhidos.has(item.id));
+  return itens.length === ids.length ? itens : null;
+}
+
+export const selecaoDesatualizada = {
+  erro: 'contexto_desatualizado',
+  mensagem: 'As sugestões de contexto mudaram. Reabra a revisão e selecione os registros novamente.',
+};
+
+export function itensParaAnalise(itens: ItemContextoSugerido[], contextoSalvo: string) {
+  const linhasSalvas = new Set(contextoSalvo.split('\n').map(linha => linha.trim()));
+  return itens.filter(item => !linhasSalvas.has(textoDosItens([item])));
+}
+
 // A IA só devolve uma permutação dos IDs. O texto sai dos registros originais:
 // nem número, nem decisão, nem causa podem nascer na resposta do modelo.
 export async function organizarContexto(itens: ItemContextoSugerido[]) {

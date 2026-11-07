@@ -11,6 +11,7 @@ import {
   type LinhaAnalise,
 } from './_painel-analise-introducao.js';
 
+import { itensParaAnalise, lerItensSelecionados, selecaoDesatualizada } from './_painel-contexto-sugerido.js';
 import { registrarRevisaoViva } from './_painel-revisao-viva.js';
 
 const COLUNAS = 'id,cliente_slug,competencia,versao,estado,checksum,checksum_factual_editorial,substituido_por,revogado_em,conteudo';
@@ -104,7 +105,9 @@ export default async function handler(req: Request, res: Response) {
     let contextoAnalitico: ReturnType<typeof contextoDaIntroducaoComMes> | null = null;
     if (pedido.acao === 'gerar') {
       const contextoMes = await lerContextoMes(pedido.id, pedido.checksum, config);
-      contextoAnalitico = contextoDaIntroducaoComMes(contextoBase, contextoMes);
+      const itens = await lerItensSelecionados(relatorio, config, pedido.itensIds);
+      if (!itens) return res.status(409).json(selecaoDesatualizada);
+      contextoAnalitico = contextoDaIntroducaoComMes(contextoBase, contextoMes, itensParaAnalise(itens, contextoMes));
       const analise = await chamarAnaliseIntroducao(contextoAnalitico, pedido.modo);
       if (analise.ok === false) return res.status(analise.status).json({ erro: analise.erro, mensagem: analise.mensagem });
       modelo = analise.modelo;

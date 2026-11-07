@@ -1,5 +1,13 @@
 # Painel de aprovação de relatórios — onde a obra parou
 
+**Atualização de 07/11/2026, local:** o cartão de contexto começa sem seleção.
+A introdução, as análises em lote e a seção individual usam os registros
+marcados diretamente na geração, com validação de versão e cliente no servidor.
+O contexto humano salvo é lido, e acrescentar/salvar permanece separado.
+A orientação editorial valoriza avanços e ações concretas e exige transparência
+sobre resultados ruins materiais. A publicação ainda depende de GO.
+Handoff canônico: `OpenClaw-Dacora/docs/HANDOFF_CONTEXTO_MENSAL_WHATSAPP_2026-11-07.md`.
+
 **Contexto do segundo cérebro (19/10/2026, GO do PO):** em produção pela PR #61.
 Cartão interno com decisões, mudanças e relatos do período; data/fonte/avisos,
 seleção, acréscimo ao contexto preservando o existente e organização por IA

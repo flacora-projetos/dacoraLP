@@ -1,9 +1,10 @@
 import { createHash } from 'node:crypto';
-import { contextoDoSnapshot, type LinhaAnalise } from './_painel-analise-introducao.js';
+import { contextoDoSnapshot, ORIENTACAO_EDITORIAL, type LinhaAnalise } from './_painel-analise-introducao.js';
 import { gerarAnaliseAssistida, type ModoAnalise } from './_painel-analise-provider.js';
 import { espacosAnaliticosDoSnapshot, type EspacoAnalitico } from '../src/reports/blocos/analise.js';
+import { idsDeContextoValidos, type ItemContextoSugerido } from '../src/painel/contextoSugerido.js';
 
-export const ANALISES_SECAO_PROMPT_VERSAO = 'ra3_secoes_v2_contexto_mes_conciso';
+export const ANALISES_SECAO_PROMPT_VERSAO = 'ra3_secoes_v3_contexto_selecionado';
 const UUID_VALIDO = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const SECAO_VALIDA = /^bloco:[A-Za-z0-9][A-Za-z0-9_.:-]{0,119}$/;
 const ACOES = new Set([
@@ -51,9 +52,9 @@ export function lerPedidoAnaliseSecao(bruto: unknown):
   const texto = typeof valor.texto === 'string' ? valor.texto.trim() : undefined;
   const contexto = typeof valor.contexto === 'string' ? valor.contexto.trim() : undefined;
   const itensIds = valor.itensIds;
-  if (acao === 'organizar_contexto' && (!Array.isArray(itensIds) || itensIds.length < 1 || itensIds.length > 30 ||
-      itensIds.some(i => typeof i !== 'string' || i.length > 500) || new Set(itensIds).size !== itensIds.length)) {
-    return { ok: false, erro: 'itens_invalidos', mensagem: 'Selecione os registros que deseja organizar.' };
+  if ((acao === 'organizar_contexto' && (!idsDeContextoValidos(itensIds) || !itensIds.length)) ||
+      (itensIds !== undefined && (!['organizar_contexto', 'gerar_todas', 'gerar_secao'].includes(acao) || !idsDeContextoValidos(itensIds)))) {
+    return { ok: false, erro: 'itens_invalidos', mensagem: 'A seleção de contexto não é válida.' };
   }
   const modoBruto = typeof valor.modo === 'string' ? valor.modo.trim() : undefined;
   if (!UUID_VALIDO.test(id) || !checksum || checksum.length > 200 || !ACOES.has(acao)) {
@@ -89,7 +90,7 @@ export function lerPedidoAnaliseSecao(bruto: unknown):
   };
 }
 
-export function contextoParaAnalises(linha: LinhaAnalise, contextoMes: string, secao?: string) {
+export function contextoParaAnalises(linha: LinhaAnalise, contextoMes: string, secao?: string, registros: ItemContextoSugerido[] = []) {
   const base = contextoDoSnapshot(linha);
   if (!base) return null;
   const espacos = espacosAnaliticosDoSnapshot(linha.conteudo);
@@ -104,6 +105,7 @@ export function contextoParaAnalises(linha: LinhaAnalise, contextoMes: string, s
     relacoes: base.relacoes,
     limitacoes: base.limitacoes,
     contextoDoMes: contextoMes,
+    ...(registros.length ? { registrosSelecionados: registros } : {}),
     espacosDoRelatorio: espacos,
     secoesAlvo: alvos.map(({ secao: chave, titulo, objetivo }) => ({ secao: chave, titulo, objetivo })),
   };
@@ -155,7 +157,7 @@ export async function chamarAnalisesSecao(
   const resposta = await gerarAnaliseAssistida({
     operacao: 'secoes',
     modo,
-    system: 'Você é um analista de performance revisando as seções de um relatório mensal em português do Brasil. Antes de qualquer coisa, leia "identidade.janela": ela diz o período exato que este documento cobre e se ele é parcial. Quando for parcial, o mês NÃO fechou — escreva sobre o período medido, nunca sobre "o mês", e não projete o resultado final. Leia o relatório inteiro, o contexto interno do mês e todos os espaços analíticos antes de escrever. Para cada seção-alvo, selecione somente a conclusão mais útil e produza uma análise editorial curta, direta e fácil de ler. Prefira uma ou duas frases curtas em um único parágrafo; não faça lista, não encadeie observações por ponto e vírgula e não repita números já óbvios na tabela. Use o contexto do mês quando ele ajudar a explicar ou qualificar o achado e não o ignore quando for material. Investigue evidências e contexto para explicar o que importa, sem apenas narrar subida ou queda. Não invente causalidade; quando houver somente uma hipótese plausível, identifique-a como hipótese. Mantenha as análises coerentes entre si e com a introdução. Responda somente com JSON válido no formato {"analises":[{"secao":"bloco:id","texto":"análise"}]}, com exatamente uma entrada para cada seção-alvo. Não existe limite artificial de caracteres e o texto não deve ser rejeitado por mencionar números; a concisão deve vir da seleção editorial, não de corte mecânico.',
+    system: 'Você é um analista de performance revisando as seções de um relatório mensal em português do Brasil. Antes de qualquer coisa, leia "identidade.janela": ela diz o período exato que este documento cobre e se ele é parcial. Quando for parcial, o mês NÃO fechou — escreva sobre o período medido, nunca sobre "o mês", e não projete o resultado final. Leia o relatório inteiro, o contexto interno do mês e todos os espaços analíticos antes de escrever. Para cada seção-alvo, selecione somente a conclusão mais útil e produza uma análise editorial curta, direta e fácil de ler. Prefira uma ou duas frases curtas em um único parágrafo; não faça lista, não encadeie observações por ponto e vírgula e não repita números já óbvios na tabela. Use o contexto do mês quando ele ajudar a explicar ou qualificar o achado e não o ignore quando for material. Use evidências e contexto para explicar o que importa, sem apenas narrar subida ou queda. Mantenha as análises coerentes entre si e com a introdução. Responda somente com JSON válido no formato {"analises":[{"secao":"bloco:id","texto":"análise"}]}, com exatamente uma entrada para cada seção-alvo. Não existe limite artificial de caracteres e o texto não deve ser rejeitado por mencionar números; a concisão deve vir da seleção editorial, não de corte mecânico.' + ' ' + ORIENTACAO_EDITORIAL,
     conteudo: JSON.stringify(contexto),
     interpretar: (texto) => extrairAnalisesDoSonnet([{ type: 'text', text: texto }], alvos),
   });

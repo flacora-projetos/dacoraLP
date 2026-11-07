@@ -65,7 +65,7 @@ export function RevisaoApresentada({
   aoCarregarRetencao?: () => Promise<ResultadoRetencaoEditorial>;
   aoDescartarRetencao?: (confirmacao: string) => Promise<ResultadoRetencaoEditorial>;
   aoRegistrarObservacao?: (secao: string, texto: string) => Promise<ResultadoDaDecisao>;
-  aoAnalisarIntroducao?: (acao: AcaoDaIntroducao, sugestao?: SugestaoDaIntroducao, texto?: string) => Promise<SugestaoDaIntroducao | null>;
+  aoAnalisarIntroducao?: (acao: AcaoDaIntroducao, sugestao?: SugestaoDaIntroducao, texto?: string, itensIds?: string[]) => Promise<SugestaoDaIntroducao | null>;
   aoAnalisarSecoes?: (acao: AcaoAnalisesUI, dados?: { secao?: string; sugestao?: SugestaoSecao; texto?: string; contexto?: string; itensIds?: string[] }) => Promise<ResultadoAnalisesUI>;
   modoAnalise?: ModoAnaliseUI;
   aoMudarModoAnalise?: (modo: ModoAnaliseUI) => void;
@@ -496,6 +496,7 @@ export function RevisaoComSessao({
     acao: AcaoDaIntroducao,
     sugestao?: SugestaoDaIntroducao,
     texto?: string,
+    itensIds?: string[],
   ): Promise<SugestaoDaIntroducao | null> => {
     const sessaoAtual = sessaoAtualRef.current;
     const relatorioAtual = relatorio;
@@ -503,7 +504,7 @@ export function RevisaoComSessao({
     const url = `/api/painel-analise-introducao?id=${encodeURIComponent(relatorioAtual.id)}&checksum=${encodeURIComponent(relatorioAtual.checksum)}`;
     const resposta = acao === 'carregar'
       ? await fetch(url, { headers: { Authorization: `Bearer ${sessaoAtual.access_token}` } })
-      : await fetch('/api/painel-analise-introducao', { method: 'POST', headers: { Authorization: `Bearer ${sessaoAtual.access_token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ id: relatorioAtual.id, checksum: relatorioAtual.checksum, acao, sugestaoId: sugestao?.id, ...(acao === 'gerar' ? { modo: modoAnalise } : {}), ...(acao === 'editar' ? { texto } : {}) }) });
+      : await fetch('/api/painel-analise-introducao', { method: 'POST', headers: { Authorization: `Bearer ${sessaoAtual.access_token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ id: relatorioAtual.id, checksum: relatorioAtual.checksum, acao, sugestaoId: sugestao?.id, ...(acao === 'gerar' ? { modo: modoAnalise, itensIds } : {}), ...(acao === 'editar' ? { texto } : {}) }) });
     const corpo = await resposta.json().catch(() => null);
     if (!resposta.ok) throw new Error(String(corpo?.mensagem ?? 'A análise está indisponível agora.'));
     if (acao === 'aplicar' || acao === 'editar') setTentativaHistorico((valor) => valor + 1);
@@ -582,6 +583,7 @@ export function RevisaoComSessao({
 
   return (
     <RevisaoApresentada
+      key={relatorio.id + ":" + relatorio.checksum}
       relatorio={prontidaoEditorial ? { ...relatorio, revisaoEditorial: prontidaoEditorial } : relatorio}
       quem={sessao?.user?.email ?? undefined}
       aoDecidir={decidir}
