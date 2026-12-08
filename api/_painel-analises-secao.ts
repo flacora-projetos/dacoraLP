@@ -1,10 +1,11 @@
 import { ORIENTACAO_EDITORIAL_MENSAL } from './_painel-orientacao-editorial-mensal.js';
 import { createHash } from 'node:crypto';
-import { contextoDoSnapshot, type LinhaAnalise } from './_painel-analise-introducao.js';
+import { comRegistrosSelecionados, contextoDoSnapshot, type LinhaAnalise } from './_painel-analise-introducao.js';
 import { gerarAnaliseAssistida, type ModoAnalise } from './_painel-analise-provider.js';
 import { espacosAnaliticosDoSnapshot, type EspacoAnalitico } from '../src/reports/blocos/analise.js';
+import { idsDeContextoValidos, type ItemContextoSugerido } from '../src/painel/contextoSugerido.js';
 
-const PROMPT_MENSAL_VERSAO = 'ra3_secoes_v3_orientacao_editorial';
+const PROMPT_MENSAL_VERSAO = 'ra3_secoes_v4_orientacao_contexto_selecionado';
 const PROMPT_TRIMESTRAL_VERSAO = 'ra3_secoes_v2_contexto_mes_conciso';
 const UUID_VALIDO = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const SECAO_VALIDA = /^bloco:[A-Za-z0-9][A-Za-z0-9_.:-]{0,119}$/;
@@ -53,9 +54,9 @@ export function lerPedidoAnaliseSecao(bruto: unknown):
   const texto = typeof valor.texto === 'string' ? valor.texto.trim() : undefined;
   const contexto = typeof valor.contexto === 'string' ? valor.contexto.trim() : undefined;
   const itensIds = valor.itensIds;
-  if (acao === 'organizar_contexto' && (!Array.isArray(itensIds) || itensIds.length < 1 || itensIds.length > 30 ||
-      itensIds.some(i => typeof i !== 'string' || i.length > 500) || new Set(itensIds).size !== itensIds.length)) {
-    return { ok: false, erro: 'itens_invalidos', mensagem: 'Selecione os registros que deseja organizar.' };
+  if ((acao === 'organizar_contexto' && (!idsDeContextoValidos(itensIds) || !itensIds.length)) ||
+      (itensIds !== undefined && (!['organizar_contexto', 'gerar_todas', 'gerar_secao'].includes(acao) || !idsDeContextoValidos(itensIds)))) {
+    return { ok: false, erro: 'itens_invalidos', mensagem: 'A seleção de contexto não é válida.' };
   }
   const modoBruto = typeof valor.modo === 'string' ? valor.modo.trim() : undefined;
   if (!UUID_VALIDO.test(id) || !checksum || checksum.length > 200 || !ACOES.has(acao)) {
@@ -91,7 +92,7 @@ export function lerPedidoAnaliseSecao(bruto: unknown):
   };
 }
 
-export function contextoParaAnalises(linha: LinhaAnalise, contextoMes: string, secao?: string) {
+export function contextoParaAnalises(linha: LinhaAnalise, contextoMes: string, secao?: string, registros: ItemContextoSugerido[] = []) {
   const base = contextoDoSnapshot(linha);
   if (!base) return null;
   const espacos = espacosAnaliticosDoSnapshot(linha.conteudo);
@@ -106,6 +107,7 @@ export function contextoParaAnalises(linha: LinhaAnalise, contextoMes: string, s
     relacoes: base.relacoes,
     limitacoes: base.limitacoes,
     contextoDoMes: contextoMes,
+    ...(registros.length ? { registrosSelecionados: registros } : {}),
     espacosDoRelatorio: espacos,
     secoesAlvo: alvos.map(({ secao: chave, titulo, objetivo }) => ({ secao: chave, titulo, objetivo })),
   };
@@ -157,13 +159,14 @@ export async function chamarAnalisesSecao(
   trimestral = false,
 ) {
   const alvos = contexto.secoesAlvo.map((alvo) => contexto.espacosDoRelatorio.find((item) => item.secao === alvo.secao)!).filter(Boolean);
+  const prompt = comRegistrosSelecionados(contexto, trimestral ? PROMPT_BASE : PROMPT_BASE + '\n\n' + ORIENTACAO_EDITORIAL_MENSAL, trimestral ? PROMPT_TRIMESTRAL_VERSAO : PROMPT_MENSAL_VERSAO);
   const resposta = await gerarAnaliseAssistida({
     operacao: 'secoes',
     modo,
-    system: trimestral ? PROMPT_BASE : PROMPT_BASE + '\n\n' + ORIENTACAO_EDITORIAL_MENSAL,
+    system: prompt.system,
     conteudo: JSON.stringify(contexto),
     interpretar: (texto) => extrairAnalisesDoSonnet([{ type: 'text', text: texto }], alvos),
   });
   if (resposta.ok === false) return resposta;
-  return { ok: true as const, promptVersao: trimestral ? PROMPT_TRIMESTRAL_VERSAO : PROMPT_MENSAL_VERSAO, modelo: resposta.modeloAuditavel, analises: resposta.resultado, provider: resposta.provider, finishReason: resposta.finishReason, uso: resposta.uso };
+  return { ok: true as const, promptVersao: prompt.versao, modelo: resposta.modeloAuditavel, analises: resposta.resultado, provider: resposta.provider, finishReason: resposta.finishReason, uso: resposta.uso };
 }

@@ -275,7 +275,7 @@ async function chamar(usuario: unknown | null, corpo?: unknown, metodo = 'POST')
   assert.equal((rpc.corpo as any).p_relatorio_id, ID);
   assert.ok((rpc.corpo as any).p_contexto_hash, 'a sugestão precisa ficar vinculada ao contexto relido');
   assert.equal((rpc.corpo as any).p_modelo, 'automatico/deepseek/deepseek-v4-flash', 'a auditoria registra modo, provider e modelo reais');
-  assert.equal((rpc.corpo as any).p_prompt_versao, 'ra2_introducao_v5_orientacao_editorial');
+  assert.equal((rpc.corpo as any).p_prompt_versao, 'ra2_introducao_v6_orientacao_contexto_selecionado');
 }
 
 {
