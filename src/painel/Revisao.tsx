@@ -135,7 +135,11 @@ export function RevisaoApresentada({
     <section className="dcp-modo-analise" aria-label="Modelo da análise assistida">
       <label htmlFor="dcp-modo-analise">Modelo de IA</label>
       <select id="dcp-modo-analise" value={modoAnalise} onChange={(evento) => aoMudarModoAnalise(evento.target.value as ModoAnaliseUI)}>
-        {OPCOES_MODO_ANALISE.map((opcao) => <option key={opcao.valor} value={opcao.valor}>{opcao.rotulo}</option>)}
+        {OPCOES_MODO_ANALISE.map((opcao) => (
+          <option key={opcao.valor} value={opcao.valor}>
+            {opcao.valor === 'automatico' ? relatorio.rotuloModoAutomatico ?? opcao.rotulo : opcao.rotulo}
+          </option>
+        ))}
       </select>
       <p>Usado nas próximas sugestões de revisão.</p>
     </section>

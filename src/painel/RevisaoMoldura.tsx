@@ -42,6 +42,7 @@ export interface RelatorioDaRevisao {
    */
   checksum?: string;
   podeDecidir?: boolean;
+  rotuloModoAutomatico?: string;
   aprovadoPor?: string | null;
   aprovadoEm?: string | null;
   recusadoPor?: string | null;

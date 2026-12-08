@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { gerarAnaliseAssistida } from '../api/_painel-analise-provider.ts';
+import { gerarAnaliseAssistida, rotuloModoAutomatico } from '../api/_painel-analise-provider.ts';
 
 process.env.MONTHLY_REPORT_ANALYSIS_PRIMARY_PROVIDER = 'deepseek';
 process.env.MONTHLY_REPORT_ANALYSIS_PROVIDER_ORDER = 'flash,pro,sonnet';
@@ -151,6 +151,7 @@ for (const [nome, primeira] of [
 
 {
   process.env.MONTHLY_REPORT_ANALYSIS_PRIMARY_PROVIDER = 'sonnet';
+  assert.equal(rotuloModoAutomatico(), 'Automático (Claude Sonnet)');
   const urls: string[] = [];
   const resposta = await gerarAnaliseAssistida(pedido, {
     fetch: (async (entrada: any) => { urls.push(String(entrada)); return sonnet(); }) as typeof fetch,
@@ -164,6 +165,7 @@ for (const [nome, primeira] of [
 
 {
   process.env.MONTHLY_REPORT_ANALYSIS_PROVIDER_ORDER = 'pro,sonnet';
+  assert.equal(rotuloModoAutomatico(), 'Automático (DeepSeek Pro → Claude Sonnet)');
   const modelos: string[] = [];
   const resposta = await gerarAnaliseAssistida(pedido, {
     fetch: (async (_entrada: any, init?: RequestInit) => { const corpo = JSON.parse(String(init?.body)); modelos.push(corpo.model); return deepseek(); }) as typeof fetch,
