@@ -1,7 +1,7 @@
 import type { Request, Response } from 'express';
+import { ehTrimestral } from '../src/reports/produto.js';
 import { conferirAcesso } from './_painel-autorizacao.js';
 import {
-  ANALISE_PROMPT_VERSAO,
   chamarAnaliseIntroducao,
   contextoDaIntroducaoComMes,
   contextoDoSnapshot,
@@ -100,14 +100,16 @@ export default async function handler(req: Request, res: Response) {
     }
 
     let modelo: string | null = null;
+    let promptVersao: string | null = null;
     let textoSugerido: string | null = null;
     let contextoAnalitico: ReturnType<typeof contextoDaIntroducaoComMes> | null = null;
     if (pedido.acao === 'gerar') {
       const contextoMes = await lerContextoMes(pedido.id, pedido.checksum, config);
       contextoAnalitico = contextoDaIntroducaoComMes(contextoBase, contextoMes);
-      const analise = await chamarAnaliseIntroducao(contextoAnalitico, pedido.modo);
+      const analise = await chamarAnaliseIntroducao(contextoAnalitico, pedido.modo, ehTrimestral(relatorio.conteudo?.identidade));
       if (analise.ok === false) return res.status(analise.status).json({ erro: analise.erro, mensagem: analise.mensagem });
       modelo = analise.modelo;
+      promptVersao = analise.promptVersao;
       textoSugerido = analise.texto;
     }
 
@@ -120,7 +122,7 @@ export default async function handler(req: Request, res: Response) {
         p_acao: pedido.acao,
         p_por: acesso.email,
         p_modelo: modelo,
-        p_prompt_versao: pedido.acao === 'gerar' ? ANALISE_PROMPT_VERSAO : null,
+        p_prompt_versao: promptVersao,
         p_contexto_hash: contextoAnalitico ? hashDoContexto(contextoAnalitico) : null,
         p_texto_original: pedido.acao === 'gerar' ? contextoBase.introducaoAtual : null,
         p_texto_sugerido: textoSugerido,

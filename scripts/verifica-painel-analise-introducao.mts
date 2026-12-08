@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { ORIENTACAO_EDITORIAL_MENSAL } from '../api/_painel-orientacao-editorial-mensal.ts';
+import trimestralSintetico from '../src/reports/fixtures/trimestral-sintetico.json' with { type: 'json' };
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import handler from '../api/painel-analise-introducao.ts';
@@ -263,6 +266,8 @@ async function chamar(usuario: unknown | null, corpo?: unknown, metodo = 'POST')
   assert.match(contextoEnviado, /alterou a qualificação dos leads/, 'a introdução precisa reler no servidor o Contexto do mês salvo');
   assert.doesNotMatch(contextoEnviado, /outro-cliente|999999|contexto forjado|caminhoLocal|segredo/i, 'browser e paths locais não entram no prompt');
   assert.match(String((modelo!.corpo as any).messages[0].content), /contexto interno do mês/);
+  assert.ok((modelo.corpo as any).messages[0].content.endsWith(ORIENTACAO_EDITORIAL_MENSAL), 'MENSAL: orientacao editorial ausente');
+  assert.equal(resposta.corpo.sugestao.estado, 'pronta');
   assert.match(String((modelo!.corpo as any).messages[0].content), /dois ou três achados mais importantes/);
   assert.match(String((modelo!.corpo as any).messages[0].content), /evite encadear ideias por ponto e vírgula/);
   const rpc = chamadas.find((item) => item.url.includes('/rpc/'))!;
@@ -270,6 +275,23 @@ async function chamar(usuario: unknown | null, corpo?: unknown, metodo = 'POST')
   assert.equal((rpc.corpo as any).p_relatorio_id, ID);
   assert.ok((rpc.corpo as any).p_contexto_hash, 'a sugestão precisa ficar vinculada ao contexto relido');
   assert.equal((rpc.corpo as any).p_modelo, 'automatico/deepseek/deepseek-v4-flash', 'a auditoria registra modo, provider e modelo reais');
+  assert.equal((rpc.corpo as any).p_prompt_versao, 'ra2_introducao_v5_orientacao_editorial');
+}
+
+{
+  linhaDoBanco = { ...linha(), cliente_slug: 'cliente_demo__trimestral', competencia: '2026-09', conteudo: trimestralSintetico };
+  const resposta = await chamar(usuarioAutorizado, { id: ID, checksum: CHECKSUM, acao: 'gerar' });
+  assert.equal(resposta.status, 200);
+  assert.equal(resposta.corpo.sugestao.estado, 'pronta');
+  const modelo = chamadas.find((item) => item.url.includes('api.deepseek.com'))!;
+  const [instrucao, contextoModelo] = (modelo.corpo as any).messages;
+  assert.match(JSON.parse(contextoModelo.content).identidade.janela.texto, /TRIMESTRAL/);
+  // Impressão do texto enviado em origin/main antes da orientação mensal.
+  assert.equal(createHash('sha256').update(instrucao.content).digest('hex'),
+    'db2220a43b026d92f685490c458518b35ba6ab2e6b94eea184faa5d153b3d169', 'TRIMESTRAL: instrucao anterior alterada');
+  const rpc = chamadas.find((item) => item.url.includes('/rpc/'))!;
+  assert.equal((rpc.corpo as any).p_prompt_versao, 'ra2_introducao_v4_janela_declarada');
+  linhaDoBanco = linha();
 }
 
 {
