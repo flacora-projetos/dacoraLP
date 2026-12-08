@@ -233,7 +233,7 @@ assert.equal(chamadas.length, 0, 'sem sessão não lê contexto, chama modelo ou
   assert.match(modelo.corpo.messages[0].content, /não encadeie observações por ponto e vírgula/);
   assert.match(modelo.corpo.messages[0].content, /Não existe limite artificial de caracteres/);
   const rpc = chamadas.find((item) => item.url.includes('/rpc/registrar_sugestoes'))!;
-  assert.equal(rpc.corpo.p_prompt_versao, 'ra3_secoes_v3_orientacao_editorial');
+  assert.equal(rpc.corpo.p_prompt_versao, 'ra3_secoes_v4_orientacao_contexto_selecionado');
   assert.equal(rpc.corpo.p_modelo, 'automatico/deepseek/deepseek-v4-flash');
   assert.equal(rpc.corpo.p_analises.length, 2, 'o lote inteiro persiste por uma única RPC transacional');
   assert.equal(rpc.corpo.p_por, 'revisor@exemplo.com');

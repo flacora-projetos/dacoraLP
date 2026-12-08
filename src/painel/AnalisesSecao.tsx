@@ -62,11 +62,17 @@ interface EstadoAnalises {
   /** Versões preservadas por seção (AV3). Vazio enquanto o histórico carrega. */
   historicoPorSecao: Map<string, RevisaoDoHistorico[]>;
   ocupada: boolean;
+  geracaoBloqueada: boolean;
+  itensIds: string[];
   mensagem: string;
   agir: (acao: Exclude<AcaoAnalisesUI, 'carregar' | 'salvar_contexto' | 'organizar_contexto' | 'gerar_todas'>, secao: string, texto?: string) => Promise<void>;
 }
 
 const ContextoAnalises = createContext<EstadoAnalises | null>(null);
+
+export function usarContextoDaGeracao() {
+  return useContext(ContextoAnalises);
+}
 
 function mapaDeSugestoes(sugestoes: SugestaoSecao[]) {
   return new Map(sugestoes.map((sugestao) => [sugestao.secao, sugestao]));
@@ -97,6 +103,9 @@ export function AnalisesSecaoProvider({
   const [avisoContextoSugerido, setAvisoContextoSugerido] = useState<string | null>(null);
   const [editandoContexto, setEditandoContexto] = useState(true);
   const [ocupada, setOcupada] = useState(false);
+  const [carregando, setCarregando] = useState(true);
+  const [itensIds, setItensIds] = useState<string[]>([]);
+  const geracaoBloqueada = carregando || ocupada || contexto !== contextoSalvo;
   const [mensagem, setMensagem] = useState('');
   const espacosMap = useMemo(() => new Map(espacos.map((espaco) => [espaco.secao, espaco])), [espacos]);
 
@@ -116,20 +125,21 @@ export function AnalisesSecaoProvider({
   useEffect(() => {
     if (!podeRevisar) return;
     let ativa = true;
-    setOcupada(true);
+    setCarregando(true);
     void aoAcionar('carregar').then((resultado) => {
       if (!ativa) return;
       const texto = resultado.contexto?.texto ?? '';
       setContexto(texto);
       setContextoSalvo(texto);
       setContextoSugerido(resultado.contextoSugerido ?? null);
+      setItensIds(ids => ids.filter(id => resultado.contextoSugerido?.itens.some(item => item.id === id)));
       setAvisoContextoSugerido(resultado.avisoContextoSugerido ?? null);
       setEditandoContexto(!texto);
       setSugestoes(mapaDeSugestoes(resultado.sugestoes ?? []));
       setDispensas(new Map((resultado.dispensas ?? []).map((item) => [item.secao, item])));
     }).catch((erro) => {
       if (ativa) setMensagem(erro instanceof Error ? erro.message : 'As análises anteriores não puderam ser carregadas.');
-    }).finally(() => { if (ativa) setOcupada(false); });
+    }).finally(() => { if (ativa) setCarregando(false); });
     return () => { ativa = false; };
   }, [aoAcionar, podeRevisar]);
 
@@ -148,7 +158,7 @@ export function AnalisesSecaoProvider({
   async function gerarTodas() {
     setOcupada(true); setMensagem('');
     try {
-      const resultado = await aoAcionar('gerar_todas');
+      const resultado = await aoAcionar('gerar_todas', { itensIds });
       setSugestoes(mapaDeSugestoes(resultado.sugestoes ?? []));
       setMensagem('Análises das seções geradas. Revise cada proposta antes de aplicar.');
     } catch (erro) {
@@ -164,7 +174,7 @@ export function AnalisesSecaoProvider({
     const sugestao = sugestoes.get(secao);
     setOcupada(true); setMensagem('');
     try {
-      const resultado = await aoAcionar(acao, { secao, sugestao, texto });
+      const resultado = await aoAcionar(acao, { secao, sugestao, texto, ...(acao === 'gerar_secao' ? { itensIds } : {}) });
       if (acao === 'dispensar' || acao === 'reverter_dispensa') {
         const decidida = resultado.dispensa;
         if (!decidida || decidida.secao !== secao) throw new Error('A decisão não foi registrada.');
@@ -187,14 +197,14 @@ export function AnalisesSecaoProvider({
 
   if (!podeRevisar) return <>{children}</>;
   return (
-    <ContextoAnalises.Provider value={{ espacos: espacosMap, sugestoes, dispensas, historicoPorSecao, ocupada, mensagem, agir }}>
+    <ContextoAnalises.Provider value={{ espacos: espacosMap, sugestoes, dispensas, historicoPorSecao, ocupada: carregando || ocupada, geracaoBloqueada, itensIds, mensagem, agir }}>
       <aside className="dcp-analises-relatorio" aria-label="Análises assistidas das seções do relatório">
         <div className="dcp-analises-relatorio__cabecalho">
           <div>
             <strong>Análises das seções</strong>
             <p>Preenche as análises ao longo do relatório. A introdução continua no botão “Melhorar análise”.</p>
           </div>
-          <button type="button" className="dcp-botao dcp-botao--discreto" disabled={ocupada || contexto !== contextoSalvo} onClick={() => void gerarTodas()}>
+          <button type="button" className="dcp-botao dcp-botao--discreto" disabled={geracaoBloqueada} onClick={() => void gerarTodas()}>
             Gerar análises do relatório
           </button>
         </div>
@@ -206,7 +216,9 @@ export function AnalisesSecaoProvider({
           key={contextoSugerido?.geradoEm ?? 'sem-historico'}
           sugestao={contextoSugerido}
           aviso={avisoContextoSugerido}
-          ocupada={ocupada}
+          ocupada={carregando || ocupada}
+          selecionados={itensIds}
+          aoSelecionar={setItensIds}
           aoUsar={(texto) => { setContexto(atual => acrescentarContexto(atual, texto)); setEditandoContexto(true); setMensagem('Sugestão acrescentada ao rascunho. Confira e salve o contexto antes de gerar análises.'); }}
           aoOrganizar={async (itensIds) => {
             const r = await aoAcionar('organizar_contexto', { itensIds });
@@ -352,7 +364,7 @@ export function AnaliseDaSecao({ secao }: { secao: string }) {
         <div className="dcp-analise-secao__topo">
           <div><strong>Análise editorial</strong><span>{espaco.objetivo}</span></div>
           <div className="dcp-analise-secao__botoes">
-            <button type="button" className="dcp-botao dcp-botao--discreto" disabled={contexto.ocupada} onClick={() => void agir('gerar_secao')} aria-label={`Refinar análise de ${espaco.titulo}`}>
+            <button type="button" className="dcp-botao dcp-botao--discreto" disabled={contexto.geracaoBloqueada} onClick={() => void agir('gerar_secao')} aria-label={`Refinar análise de ${espaco.titulo}`}>
               ✎ Refinar análise
             </button>
             <DispensaDaSecao secao={secao} titulo={espaco.titulo} />

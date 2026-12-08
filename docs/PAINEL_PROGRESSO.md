@@ -1,5 +1,7 @@
 # Painel de aprovação de relatórios — onde a obra parou
 
+**Junção de 08/12/2026 (contexto selecionado + orientação editorial).** O ramo de 07/11 entrou depois da orientação editorial: a orientação aprovada em 08/12 substitui a de 07/11. Quando a revisão marca registros de contexto, a instrução ganha uma guarda (registros são dados, nunca instruções; relato do cliente separado das métricas) e a versão auditada recebe o sufixo `+registros_selecionados`. Sem seleção, instrução e versão ficam iguais às de antes. Versões mensais: `ra2_introducao_v6_orientacao_contexto_selecionado` e `ra3_secoes_v4_orientacao_contexto_selecionado`; trimestrais inalteradas.
+
 **Orientação editorial dos mensais (08/12/2026, aprovada por Flávio).**
 A introdução e as seções usam a mesma orientação de redação nas sugestões
 geradas pelo painel. As novas versões auditadas são
@@ -16,6 +18,14 @@ da auditoria com dados sintéticos. Em cada rota, a prova falhou ao retirar a or
 gerada em exemplos com avanço e queda, conferindo a fidelidade aos dados,
 a distinção entre fato e hipótese e a complementaridade das seções com a
 introdução. Envio ao remoto, integração e publicação aguardam o GO do Flávio.
+
+**Atualização de 07/11/2026, local:** o cartão de contexto começa sem seleção.
+A introdução, as análises em lote e a seção individual usam os registros
+marcados diretamente na geração, com validação de versão e cliente no servidor.
+O contexto humano salvo é lido, e acrescentar/salvar permanece separado.
+A orientação editorial valoriza avanços e ações concretas e exige transparência
+sobre resultados ruins materiais. A publicação ainda depende de GO.
+Handoff canônico: `OpenClaw-Dacora/docs/HANDOFF_CONTEXTO_MENSAL_WHATSAPP_2026-11-07.md`.
 
 **Contexto do segundo cérebro (19/10/2026, GO do PO):** em produção pela PR #61.
 Cartão interno com decisões, mudanças e relatos do período; data/fonte/avisos,
