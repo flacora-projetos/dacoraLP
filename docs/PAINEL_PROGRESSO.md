@@ -1,5 +1,22 @@
 # Painel de aprovação de relatórios — onde a obra parou
 
+**Orientação editorial dos mensais (08/12/2026, aprovada por Flávio).**
+A introdução e as seções usam a mesma orientação de redação nas sugestões
+geradas pelo painel. As novas versões auditadas são
+`ra2_introducao_v5_orientacao_editorial` e `ra3_secoes_v3_orientacao_editorial`.
+O tipo vem do relatório carregado no servidor. No trimestral, cada rota
+continua enviando o texto anterior ao modelo e registrando a versão anterior.
+A geração mantém o formato de cada resposta, o Contexto do mês, a escolha
+de modelo e a revisão humana.
+
+Em `codex/orientacao-editorial-mensais`, passaram `verifica:analise`,
+`verifica:trimestral`, `verifica:contexto-sugerido`, `verifica:av2` e
+`lint`. Os testes de análise interceptam a chamada ao provedor e a gravação
+da auditoria com dados sintéticos. Em cada rota, a prova falhou ao retirar a orientação do mensal ou aplicá-la ao trimestral. A Fernanda ainda precisa avaliar a redação
+gerada em exemplos com avanço e queda, conferindo a fidelidade aos dados,
+a distinção entre fato e hipótese e a complementaridade das seções com a
+introdução. Envio ao remoto, integração e publicação aguardam o GO do Flávio.
+
 **Contexto do segundo cérebro (19/10/2026, GO do PO):** em produção pela PR #61.
 Cartão interno com decisões, mudanças e relatos do período; data/fonte/avisos,
 seleção, acréscimo ao contexto preservando o existente e organização por IA

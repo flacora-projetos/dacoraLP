@@ -2,7 +2,6 @@ import type { Request, Response } from 'express';
 import { conferirAcesso } from './_painel-autorizacao.js';
 import { validarLinhaParaAnalise, type LinhaAnalise } from './_painel-analise-introducao.js';
 import {
-  ANALISES_SECAO_PROMPT_VERSAO,
   chamarAnalisesSecao,
   contextoParaAnalises,
   hashDoContextoAnalitico,
@@ -261,14 +260,16 @@ export default async function handler(req: Request, res: Response) {
 
     let analises: Array<{ secao: string; texto: string }> | null = null;
     let modelo: string | null = null;
+    let promptVersao: string | null = null;
     let contextoAnalitico: ReturnType<typeof contextoParaAnalises> = null;
     if (pedido.acao === 'gerar_todas' || pedido.acao === 'gerar_secao') {
       const contextoMes = await lerContextoMes(pedido.id, pedido.checksum, config);
       contextoAnalitico = contextoParaAnalises(relatorio, contextoMes?.contexto ?? '', pedido.acao === 'gerar_secao' ? pedido.secao : undefined);
       if (!contextoAnalitico) return res.status(422).json({ erro: 'contexto_indisponivel', mensagem: 'Esta versão não tem espaços analíticos com dados disponíveis.' });
-      const respostaModelo = await chamarAnalisesSecao(contextoAnalitico, pedido.modo);
+      const respostaModelo = await chamarAnalisesSecao(contextoAnalitico, pedido.modo, ehTrimestral(relatorio.conteudo?.identidade));
       if (respostaModelo.ok === false) return res.status(respostaModelo.status).json({ erro: respostaModelo.erro, mensagem: respostaModelo.mensagem });
       modelo = respostaModelo.modelo;
+      promptVersao = respostaModelo.promptVersao;
       analises = respostaModelo.analises;
     }
 
@@ -282,7 +283,7 @@ export default async function handler(req: Request, res: Response) {
         p_por: acesso.email,
         p_secao: pedido.secao ?? null,
         p_modelo: modelo,
-        p_prompt_versao: analises ? ANALISES_SECAO_PROMPT_VERSAO : null,
+        p_prompt_versao: promptVersao,
         p_contexto_hash: contextoAnalitico ? hashDoContextoAnalitico(contextoAnalitico) : null,
         p_analises: analises?.map((analise) => ({
           secao: analise.secao,

@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { ORIENTACAO_EDITORIAL_MENSAL } from '../api/_painel-orientacao-editorial-mensal.ts';
+import trimestralSintetico from '../src/reports/fixtures/trimestral-sintetico.json' with { type: 'json' };
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import handler from '../api/painel-analises-secao.ts';
 import {
-  ANALISES_SECAO_PROMPT_VERSAO,
   contextoParaAnalises,
   extrairAnalisesDoSonnet,
   lerPedidoAnaliseSecao,
@@ -175,6 +177,7 @@ process.env.ANTHROPIC_API_KEY = 'chave-de-teste';
 process.env.ANTHROPIC_MODEL_RA3 = 'claude-sonnet-5';
 
 let chamadas: Array<{ url: string; corpo: any }> = [];
+let linhaDoBanco: Omit<ReturnType<typeof linha>, 'conteudo'> & { conteudo: unknown } = linha();
 let saidaModelo: any = { analises: [
   { secao: 'bloco:indicadores', texto: 'Os 16 leads concentram a leitura do mês.' },
   { secao: 'bloco:campanhas', texto: 'A campanha principal concentrou a entrega.' },
@@ -189,7 +192,7 @@ function dublar(usuarioAtual: unknown | null) {
       ? new Response(JSON.stringify(usuarioAtual), { status: 200, headers: { 'content-type': 'application/json' } })
       : new Response('{}', { status: 401 });
     chamadas.push({ url, corpo });
-    if (url.includes('/rest/v1/relatorios')) return new Response(JSON.stringify([linha()]), { status: 200, headers: { 'content-type': 'application/json' } });
+    if (url.includes('/rest/v1/relatorios')) return new Response(JSON.stringify([linhaDoBanco]), { status: 200, headers: { 'content-type': 'application/json' } });
     if (url.includes('/rest/v1/relatorio_contextos_mes')) return new Response(JSON.stringify([{ contexto: 'Houve promoção e mudança da página de destino.', atualizado_por: 'revisor@exemplo.com', atualizado_em: '2026-08-13T12:00:00Z' }]), { status: 200, headers: { 'content-type': 'application/json' } });
     if (url.includes('/rest/v1/relatorio_analise_sugestoes')) return new Response(JSON.stringify([]), { status: 200, headers: { 'content-type': 'application/json' } });
     if (url.includes('api.deepseek.com')) return new Response(JSON.stringify({ choices: [{ message: { content: JSON.stringify(saidaModelo) }, finish_reason: 'stop' }], usage: { prompt_tokens: 500, completion_tokens: 250, total_tokens: 750 } }), { status: 200, headers: { 'content-type': 'application/json' } });
@@ -219,16 +222,18 @@ assert.equal(chamadas.length, 0, 'sem sessão não lê contexto, chama modelo ou
   const resposta = await chamar(usuario, { id: ID, checksum: CHECKSUM, acao: 'gerar_todas', contexto: 'forjado no browser' });
   assert.equal(resposta.status, 200);
   assert.equal(resposta.corpo.sugestoes.length, 2);
+  assert.ok(resposta.corpo.sugestoes.every((s: { estado: string }) => s.estado === 'pronta'));
   const modelo = chamadas.find((item) => item.url.includes('api.deepseek.com'))!;
   const prompt = JSON.stringify(modelo.corpo.messages[1].content);
   assert.match(prompt, /Houve promoção e mudança da página/);
   assert.doesNotMatch(prompt, /forjado no browser|segredo\.exemplo/);
+  assert.ok(modelo.corpo.messages[0].content.endsWith(ORIENTACAO_EDITORIAL_MENSAL), 'MENSAL: orientacao editorial ausente');
   assert.match(modelo.corpo.messages[0].content, /coerentes entre si e com a introdução/);
   assert.match(modelo.corpo.messages[0].content, /uma ou duas frases curtas/);
   assert.match(modelo.corpo.messages[0].content, /não encadeie observações por ponto e vírgula/);
   assert.match(modelo.corpo.messages[0].content, /Não existe limite artificial de caracteres/);
   const rpc = chamadas.find((item) => item.url.includes('/rpc/registrar_sugestoes'))!;
-  assert.equal(rpc.corpo.p_prompt_versao, ANALISES_SECAO_PROMPT_VERSAO);
+  assert.equal(rpc.corpo.p_prompt_versao, 'ra3_secoes_v3_orientacao_editorial');
   assert.equal(rpc.corpo.p_modelo, 'automatico/deepseek/deepseek-v4-flash');
   assert.equal(rpc.corpo.p_analises.length, 2, 'o lote inteiro persiste por uma única RPC transacional');
   assert.equal(rpc.corpo.p_por, 'revisor@exemplo.com');
@@ -239,8 +244,28 @@ assert.equal(chamadas.length, 0, 'sem sessão não lê contexto, chama modelo ou
   const resposta = await chamar(usuario, { id: ID, checksum: CHECKSUM, acao: 'gerar_secao', secao: 'bloco:campanhas' });
   assert.equal(resposta.status, 200);
   const modelo = chamadas.find((item) => item.url.includes('api.deepseek.com'))!;
+  assert.ok(modelo.corpo.messages[0].content.endsWith(ORIENTACAO_EDITORIAL_MENSAL), 'MENSAL: orientacao editorial ausente');
   assert.match(JSON.stringify(modelo.corpo.messages[1].content), /bloco:indicadores/, 'a caneta local usa o mesmo contexto global');
   assert.equal(chamadas.find((item) => item.url.includes('/rpc/registrar_sugestoes'))!.corpo.p_analises[0].textoSugerido, textoLongo.trim());
+}
+
+{
+  linhaDoBanco = { ...linha(), cliente_slug: 'cliente_demo__trimestral', competencia: '2026-09', conteudo: trimestralSintetico };
+  const secao = 'bloco:aprendizados-trimestral';
+  saidaModelo = { analises: [{ secao, texto: 'Aprendizado do trimestre para revisão.' }] };
+  const resposta = await chamar(usuario, { id: ID, checksum: CHECKSUM, acao: 'gerar_secao', secao });
+  assert.equal(resposta.status, 200);
+  assert.equal(resposta.corpo.sugestoes[0].estado, 'pronta');
+  assert.equal(resposta.corpo.sugestoes[0].secao, secao);
+  const modelo = chamadas.find((item) => item.url.includes('api.deepseek.com'))!;
+  const [instrucao, contextoModelo] = modelo.corpo.messages;
+  assert.match(JSON.parse(contextoModelo.content).identidade.janela.texto, /TRIMESTRAL/);
+  // Impressão do texto enviado em origin/main antes da orientação mensal.
+  assert.equal(createHash('sha256').update(instrucao.content).digest('hex'),
+    '2ab7e352d6cee5e8e8c410b1a509e0088793d1d1670d95c2796a2617ffd25299', 'TRIMESTRAL: instrucao anterior alterada');
+  const rpc = chamadas.find((item) => item.url.includes('/rpc/registrar_sugestoes'))!;
+  assert.equal(rpc.corpo.p_prompt_versao, 'ra3_secoes_v2_contexto_mes_conciso');
+  linhaDoBanco = linha();
 }
 
 {

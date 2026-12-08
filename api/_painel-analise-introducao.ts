@@ -1,8 +1,10 @@
+import { ORIENTACAO_EDITORIAL_MENSAL } from './_painel-orientacao-editorial-mensal.js';
 import { createHash } from 'node:crypto';
 import { gerarAnaliseAssistida, type ModoAnalise } from './_painel-analise-provider.js';
 import { ehTrimestral } from '../src/reports/produto.js';
 
-export const ANALISE_PROMPT_VERSAO = 'ra2_introducao_v4_janela_declarada';
+const PROMPT_MENSAL_VERSAO = 'ra2_introducao_v5_orientacao_editorial';
+const PROMPT_TRIMESTRAL_VERSAO = 'ra2_introducao_v4_janela_declarada';
 const UUID_VALIDO = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const ACOES = new Set(['gerar', 'aplicar', 'editar', 'desfazer']);
 const MODOS_ANALISE = new Set<ModoAnalise>(['automatico', 'haiku', 'deepseek_flash', 'deepseek_pro', 'sonnet']);
@@ -357,14 +359,16 @@ export function validarLinhaParaAnalise(linha: LinhaAnalise | undefined, checksu
   return { ok: true as const };
 }
 
-export async function chamarAnaliseIntroducao(contexto: NonNullable<ReturnType<typeof contextoDoSnapshot>> & { contextoDoMes?: string }, modo: ModoAnalise = 'automatico') {
+const PROMPT_BASE = 'Você é um analista de performance revisando a introdução de um relatório mensal em português do Brasil. Antes de qualquer coisa, leia "identidade.janela": ela diz o período exato que este documento cobre e se ele é parcial. Quando for parcial, o mês NÃO fechou — escreva sobre o período medido, nunca sobre "o mês", e não projete o resultado final. Leia a introdução atual, os fatos, as relações, o contexto interno do mês e as demais leituras já presentes no relatório. Produza um resumo básico, sucinto e direto ao ponto para o cliente. Selecione apenas os dois ou três achados mais importantes; use o contexto do mês quando ele ajudar a explicar ou qualificar um achado e não o ignore quando for material. Investigue somente relações ou hipóteses úteis para entendê-los e, quando algo for hipótese, escreva como possibilidade, não como fato confirmado. Não detalhe cada métrica ou tabela, não faça lista e evite encadear ideias por ponto e vírgula. Prefira frases curtas e poucos parágrafos completos. Responda em texto puro, pronto para comparação e revisão humana. Não use JSON nem explique o formato da resposta.';
+
+export async function chamarAnaliseIntroducao(contexto: NonNullable<ReturnType<typeof contextoDoSnapshot>> & { contextoDoMes?: string }, modo: ModoAnalise = 'automatico', trimestral = false) {
   const resposta = await gerarAnaliseAssistida({
     operacao: 'introducao',
     modo,
-    system: 'Você é um analista de performance revisando a introdução de um relatório mensal em português do Brasil. Antes de qualquer coisa, leia "identidade.janela": ela diz o período exato que este documento cobre e se ele é parcial. Quando for parcial, o mês NÃO fechou — escreva sobre o período medido, nunca sobre "o mês", e não projete o resultado final. Leia a introdução atual, os fatos, as relações, o contexto interno do mês e as demais leituras já presentes no relatório. Produza um resumo básico, sucinto e direto ao ponto para o cliente. Selecione apenas os dois ou três achados mais importantes; use o contexto do mês quando ele ajudar a explicar ou qualificar um achado e não o ignore quando for material. Investigue somente relações ou hipóteses úteis para entendê-los e, quando algo for hipótese, escreva como possibilidade, não como fato confirmado. Não detalhe cada métrica ou tabela, não faça lista e evite encadear ideias por ponto e vírgula. Prefira frases curtas e poucos parágrafos completos. Responda em texto puro, pronto para comparação e revisão humana. Não use JSON nem explique o formato da resposta.',
+    system: trimestral ? PROMPT_BASE : PROMPT_BASE + '\n\n' + ORIENTACAO_EDITORIAL_MENSAL,
     conteudo: JSON.stringify(contexto),
     interpretar: (texto) => extrairTextoAplicavel([{ type: 'text', text: texto }]) || null,
   });
   if (resposta.ok === false) return resposta;
-  return { ok: true as const, modelo: resposta.modeloAuditavel, texto: resposta.resultado, provider: resposta.provider, finishReason: resposta.finishReason, uso: resposta.uso };
+  return { ok: true as const, promptVersao: trimestral ? PROMPT_TRIMESTRAL_VERSAO : PROMPT_MENSAL_VERSAO, modelo: resposta.modeloAuditavel, texto: resposta.resultado, provider: resposta.provider, finishReason: resposta.finishReason, uso: resposta.uso };
 }
