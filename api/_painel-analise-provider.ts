@@ -121,6 +121,17 @@ function ordemConfigurada(): EtapaRoteamento[] {
   return etapas;
 }
 
+const ROTULOS_DA_ORDEM: Record<EtapaRoteamento, string> = {
+  sonnet: 'Claude Sonnet',
+  haiku: 'Claude Haiku 5.5',
+  flash: 'DeepSeek Flash',
+  pro: 'DeepSeek Pro',
+};
+
+export function rotuloModoAutomatico(): string {
+  return `Automático (${ordemConfigurada().map((etapa) => ROTULOS_DA_ORDEM[etapa]).join(' → ')})`;
+}
+
 function ordemDoModo(modo: ModoAnalise): EtapaRoteamento[] {
   if (modo === 'deepseek_flash') return ['flash'];
   if (modo === 'deepseek_pro') return ['pro'];

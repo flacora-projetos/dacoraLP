@@ -102,6 +102,27 @@ assert.equal(relatorio.snapshot.identidade.clienteNome, 'Cliente Exemplo');
 assert.equal(montarRelatorioParaRevisao({ ...linha, conteudo: null }), null);
 
 {
+  await import('./_registra-css-vazio.mjs');
+  const { RevisaoApresentada } = await import('../src/painel/Revisao.tsx');
+  const anterior = process.env.MONTHLY_REPORT_ANALYSIS_PRIMARY_PROVIDER;
+  process.env.MONTHLY_REPORT_ANALYSIS_PRIMARY_PROVIDER = 'sonnet';
+  try {
+    const htmlModo = renderToStaticMarkup(createElement(MemoryRouter, null,
+      createElement(RevisaoApresentada, {
+        relatorio: montarRelatorioParaRevisao(linha),
+        modoAnalise: 'automatico',
+        aoMudarModoAnalise() {},
+      }),
+    ));
+    assert.match(htmlModo, /<option value="automatico" selected="">Automático \(Claude Sonnet\)<\/option>/);
+    assert.match(htmlModo, /<option value="haiku">Claude Haiku 5\.5/);
+  } finally {
+    if (anterior === undefined) delete process.env.MONTHLY_REPORT_ANALYSIS_PRIMARY_PROVIDER;
+    else process.env.MONTHLY_REPORT_ANALYSIS_PRIMARY_PROVIDER = anterior;
+  }
+}
+
+{
   const fonteRevisao = readFileSync(new URL('../src/painel/Revisao.tsx', import.meta.url), 'utf8');
   assert.match(fonteRevisao, /Modelo de IA/);
   assert.match(fonteRevisao, /Usado nas próximas sugestões de revisão/);

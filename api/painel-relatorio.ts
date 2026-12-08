@@ -7,6 +7,7 @@
  */
 import type { Request, Response } from 'express';
 import { conferirAcesso } from './_painel-autorizacao.js';
+import { rotuloModoAutomatico } from './_painel-analise-provider.js';
 import { montarItem, type LinhaDoBanco } from './_painel-fila-dados.js';
 import { resolverMiniaturasPrivadas } from './_miniaturas-relatorio.js';
 import { resolverAudiosPrivados } from './_audios-relatorio.js';
@@ -136,6 +137,7 @@ export function montarRelatorioParaRevisao(linha: LinhaDoRelatorio) {
      * sempre. §9.6 do registro do painel guarda o caso real.
      */
     checksum: linha.checksum,
+    rotuloModoAutomatico: rotuloModoAutomatico(),
     /**
      * Se esta versão ainda comporta decisão. Quem manda continua sendo o banco
      * — isto é o que permite à tela explicar o motivo em vez de oferecer um
