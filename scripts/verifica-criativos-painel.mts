@@ -125,7 +125,18 @@ try {
     analiseRecente.resumo_whatsapp!,
     'tokens_entrada',
   ]) assert.ok(!texto.includes(pedaco), `texto interno apareceu na versão do cliente: ${pedaco.slice(0, 40)}`);
-  assert.ok(cc.semana.analise.resumo_semana, 'o resto da análise continua');
+  /* Fernanda, via Flávio (11/12/2026): nenhum texto escrito pela análise chega ao cliente. */
+  assert.ok(analiseRecente.resumo_semana && analiseRecente.o_que_produzir?.length && analiseRecente.sem_dado, 'a fixture tem os textos (senão não prova nada)');
+  assert.ok(ci.semana.analise.resumo_semana && ci.semana.analise.o_que_produzir?.length, 'a equipe continua lendo a análise');
+  for (const campo of ['resumo_semana', 'o_que_produzir', 'sem_dado', 'gerada_em']) {
+    assert.ok(!(campo in cc.semana.analise), `texto da análise vazou para o cliente: ${campo}`);
+  }
+  assert.ok(cc.semana.analise.destaques.length > 0, 'os destaques (as peças) continuam');
+  assert.ok(cc.semana.analise.destaques.every((d: any) => !('por_que' in d)), '"por que funcionou" vazou para o cliente');
+  for (const pedaco of [analiseRecente.resumo_semana!, analiseRecente.o_que_produzir![0], analiseRecente.destaques[0].por_que!]) {
+    assert.ok(!texto.includes(pedaco), `texto da análise apareceu na versão do cliente: ${pedaco.slice(0, 40)}`);
+  }
+  assert.ok(cc.semana.dados.pecas.every((p: any) => !p.motivo_sem_miniatura), 'motivo técnico da miniatura vazou para o cliente');
   /* Avlon (PO, 11/12/2026: "o cliente também precisa"): loja, linhas, orgânico e o post sugerido chegam ao cliente. */
   assert.ok(cc.semana.dados.loja && cc.semana.dados.linhas?.length && cc.semana.dados.organico?.posts?.length);
   assert.ok(cc.semana.analise.organico_para_anuncio?.length, 'o post que vale virar anúncio chega ao cliente');

@@ -184,11 +184,14 @@ export default function PainelCriativos({ resposta, aoTrocarSemana, trocandoSema
             )}
           </div>
 
-          <div className="cp-balao" aria-live="polite">
-            {analise?.resumo_semana
-              ? <p>{analise.resumo_semana}</p>
-              : <p>A análise escrita não saiu nesta semana. Os números abaixo estão conferidos e valem normalmente.</p>}
-          </div>
+          {/* Na versão do cliente não há resumo escrito (11/12/2026): o balão é só da equipe. */}
+          {(interna || analise?.resumo_semana) && (
+            <div className="cp-balao" aria-live="polite">
+              {analise?.resumo_semana
+                ? <p>{analise.resumo_semana}</p>
+                : <p>A análise escrita não saiu nesta semana. Os números abaixo estão conferidos e valem normalmente.</p>}
+            </div>
+          )}
 
           {principal && (
             <section className="cp-numeros" aria-label={`A semana em números: ${principal.rotulo}`}>
@@ -266,7 +269,7 @@ export default function PainelCriativos({ resposta, aoTrocarSemana, trocandoSema
             <section className="cp-secao" aria-labelledby="cp-t-destaques">
               <h2 id="cp-t-destaques" className="cp-disp cp-h2">O que mais funcionou</h2>
               {!analise ? (
-                <p className="cp-vazio">Sem análise nesta semana, então não há destaques escritos. O ranking abaixo mostra os números de cada peça.</p>
+                <p className="cp-vazio">{interna ? 'Sem análise nesta semana, então não há destaques escritos. O ranking abaixo mostra os números de cada peça.' : 'O ranking abaixo mostra os números de cada peça.'}</p>
               ) : destaques.length === 0 ? (
                 <p className="cp-vazio">Nenhum destaque neste grupo nesta semana.</p>
               ) : (
@@ -280,7 +283,7 @@ export default function PainelCriativos({ resposta, aoTrocarSemana, trocandoSema
                         <Sinais peca={d.peca} />
                         <Metricas peca={d.peca} grupo={grupo} />
                         <Janela peca={d.peca} grupo={grupo} />
-                        <p className="cp-porque"><span className="cp-porque-rotulo">Por que funcionou</span>{d.por_que}</p>
+                        {d.por_que && <p className="cp-porque"><span className="cp-porque-rotulo">Por que funcionou</span>{d.por_que}</p>}
                       </div>
                     </li>
                   ))}

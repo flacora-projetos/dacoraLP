@@ -193,11 +193,13 @@ export interface DadosCriativos {
 
 export interface AnaliseCriativos {
   modelo: string;
-  gerada_em: string;
-  resumo_semana: string;
-  destaques: Array<{ anuncio_id: string; por_que: string }>;
-  o_que_produzir: string[];
-  sem_dado: string;
+  /* Os textos escritos pela análise só saem na versão interna (Fernanda, via Flávio,
+     11/12/2026): na versão do cliente chegam ausentes; ver versao-cliente.ts. */
+  gerada_em?: string;
+  resumo_semana?: string;
+  destaques: Array<{ anuncio_id: string; por_que?: string }>;
+  o_que_produzir?: string[];
+  sem_dado?: string;
   /** Posts orgânicos que valem virar anúncio (Avlon); o cliente vê. */
   organico_para_anuncio?: Array<{ post_id: string; por_que: string }>;
   /** Só na versão interna. */
