@@ -35,6 +35,19 @@ export interface MetricasPeca {
   custo_por_resultado: number | null;
   receita?: number | null;
   roas?: number | null;
+  /** Impressões ÷ pessoas alcançadas na semana (11/12/2026). */
+  frequencia?: number | null;
+  /** Fatia da verba do grupo (0 a 1), só em cliente com sinais ligados. */
+  fatia_da_verba?: number | null;
+}
+
+/**
+ * Sinal decidido pelo OpenClaw (11/12/2026, Hannover). `verba_concentrada` é só da
+ * versão interna: a rota remove na versão do cliente. `cansaco` aparece nas duas.
+ */
+export interface SinalPeca {
+  tipo: 'verba_concentrada' | 'cansaco' | string;
+  texto: string;
 }
 
 export interface SugestaoPeca {
@@ -57,6 +70,8 @@ export interface PecaCriativa {
   idade: { dias: number | null; faixa: string | null } | null;
   metricas: MetricasPeca;
   situacao: 'com_dado' | 'sem_dado';
+  /** Só em cliente com sinais ligados (config/painel-criativos.json do OpenClaw). */
+  sinais?: SinalPeca[];
   /** Só na versão interna: a rota do portal remove na versão do cliente. */
   sugestao?: SugestaoPeca | null;
 }
@@ -75,7 +90,14 @@ export interface DadosCriativos {
     /** Só na versão interna. */
     pausa?: string;
     provisorio: boolean;
+    /** Só na versão interna. */
+    verba_concentrada?: string;
+    cansaco?: string;
+    /** Explicação de finalização de compra, quando algum grupo mede isso. */
+    finalizacao?: string;
   };
+  /** Conferência da medição dia a dia (11/12/2026). Os avisos já trazem o texto. */
+  medicao?: { conferida: boolean; dias_com_falha: Array<{ dia: string; rotulo: string; gasto: number; registrados: number; esperado: number }> };
   avisos: string[];
 }
 

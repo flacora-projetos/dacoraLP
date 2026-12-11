@@ -109,6 +109,14 @@ export default function PainelCriativos({ resposta, aoTrocarSemana, trocandoSema
   const semDado = [...pecasDoGrupo.filter(p => p.situacao !== 'com_dado')]
     .sort((a, b) => (b.metricas?.investimento ?? -1) - (a.metricas?.investimento ?? -1));
   const porId = new Map(pecas.map(p => [p.anuncio_id, p]));
+  /* Mesma peça em públicos diferentes (frio × remarketing) aparece duas vezes no grupo:
+     só nesse caso a linha ganha o nome do conjunto, para não parecer repetida. */
+  const nomesRepetidos = new Set(pecasDoGrupo.map(p => p.nome).filter((n, i, todos) => todos.indexOf(n) !== i));
+  const metaDaPeca = (peca: PecaCriativa) => [
+    FORMATOS[peca.formato] ?? FORMATOS.desconhecido,
+    rotuloIdade(peca.idade),
+    nomesRepetidos.has(peca.nome) && peca.conjunto ? peca.conjunto : null,
+  ].filter(Boolean).join(' · ');
   const destaques = (analise?.destaques ?? [])
     .map(d => ({ ...d, peca: porId.get(d.anuncio_id) }))
     .filter((d): d is typeof d & { peca: PecaCriativa } => Boolean(d.peca) && d.peca!.grupo === grupo?.id);
@@ -244,7 +252,8 @@ export default function PainelCriativos({ resposta, aoTrocarSemana, trocandoSema
                       <Miniatura peca={d.peca} grande />
                       <div className="cp-cartao-corpo">
                         <h3 className="cp-cartao-nome">{d.peca.nome}</h3>
-                        <p className="cp-meta">{FORMATOS[d.peca.formato] ?? FORMATOS.desconhecido} · {rotuloIdade(d.peca.idade)}</p>
+                        <p className="cp-meta">{metaDaPeca(d.peca)}</p>
+                        <Sinais peca={d.peca} />
                         <Metricas peca={d.peca} grupo={grupo} />
                         <p className="cp-porque"><span className="cp-porque-rotulo">Por que funcionou</span>{d.por_que}</p>
                       </div>
@@ -282,7 +291,8 @@ export default function PainelCriativos({ resposta, aoTrocarSemana, trocandoSema
                         <Miniatura peca={peca} />
                         <div className="cp-linha-corpo">
                           <p className="cp-linha-nome">{peca.nome}</p>
-                          <p className="cp-meta">{FORMATOS[peca.formato] ?? FORMATOS.desconhecido} · {rotuloIdade(peca.idade)}</p>
+                          <p className="cp-meta">{metaDaPeca(peca)}</p>
+                          <Sinais peca={peca} />
                         </div>
                         <Metricas peca={peca} grupo={grupo} realce={ordem} />
                       </li>
@@ -367,6 +377,18 @@ export default function PainelCriativos({ resposta, aoTrocarSemana, trocandoSema
             <div><dt>CTR</dt><dd>De cada 100 pessoas que viram o anúncio, quantas clicaram. 2% quer dizer 2 cliques a cada 100 visualizações. Quanto maior, mais a peça chama atenção.</dd></div>
             <div><dt>CPC</dt><dd>Quanto custou, em média, cada clique no anúncio. Quanto menor, melhor.</dd></div>
             <div><dt>CPL</dt><dd>Custo por lead: quanto custou cada pessoa que deixou o contato.</dd></div>
+            {dados.criterios?.finalizacao && (
+              <div><dt>Finalização de compra iniciada</dt><dd>{dados.criterios.finalizacao}</dd></div>
+            )}
+            {pecas.some(p => Array.isArray(p.sinais)) && (
+              <div><dt>Frequência</dt><dd>Quantas vezes, em média, cada pessoa viu o anúncio na semana. Muito alta indica que o público já cansou da peça.</dd></div>
+            )}
+            {dados.criterios?.verba_concentrada && (
+              <div><dt>Verba concentrada</dt><dd>{dados.criterios.verba_concentrada}</dd></div>
+            )}
+            {dados.criterios?.cansaco && (
+              <div><dt>Cansaço</dt><dd>{dados.criterios.cansaco}</dd></div>
+            )}
             <div><dt>Retorno</dt><dd>Quanto voltou em vendas para cada R$ 1 investido. 4,0x quer dizer R$ 4 em vendas para cada R$ 1 em anúncio.</dd></div>
             <div><dt>Dado suficiente</dt><dd>{dados.criterios?.dado_suficiente || VAZIO}</dd></div>
             <div><dt>Grupos</dt><dd>Anúncios de objetivos diferentes (vender, levar ao Instagram) não se comparam: cada grupo tem o próprio ranking.</dd></div>
@@ -385,6 +407,26 @@ export default function PainelCriativos({ resposta, aoTrocarSemana, trocandoSema
         </section>
       </main>
     </div>
+  );
+}
+
+const NOMES_DOS_SINAIS: Record<string, string> = {
+  verba_concentrada: 'Verba concentrada',
+  cansaco: 'Sinal de cansaço',
+};
+
+/** Sinais decididos pelo OpenClaw; a página só mostra. */
+function Sinais({ peca }: { peca: PecaCriativa }) {
+  const sinais = Array.isArray(peca.sinais) ? peca.sinais.filter(s => s && s.texto) : [];
+  if (sinais.length === 0) return null;
+  return (
+    <ul className="cp-sinais">
+      {sinais.map((s, i) => (
+        <li key={i} className={`cp-sinal cp-sinal--${s.tipo}`}>
+          <span className="cp-sinal-nome">{NOMES_DOS_SINAIS[s.tipo] ?? 'Atenção'}</span> {s.texto}
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -414,6 +456,9 @@ function Metricas({ peca, grupo, realce }: { peca: PecaCriativa; grupo: GrupoCri
       : []),
     { id: 'ctr', rotulo: 'CTR', valor: fmtPercentual(m.ctr) },
     { id: 'cpc', rotulo: 'CPC', valor: fmtMoeda(m.cpc) },
+    ...(Array.isArray(peca.sinais)
+      ? [{ id: 'frequencia', rotulo: 'Frequência', valor: m.frequencia == null ? VAZIO : m.frequencia.toFixed(1).replace('.', ',') }]
+      : []),
   ];
   return (
     <dl className="cp-metricas">

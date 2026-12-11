@@ -121,6 +121,13 @@ try {
     'tokens_entrada',
   ]) assert.ok(!texto.includes(pedaco), `texto interno apareceu na versão do cliente: ${pedaco.slice(0, 40)}`);
   assert.ok(cc.semana.analise.resumo_semana, 'o resto da análise continua');
+  /* Sinais (11/12/2026): "verba concentrada" é só da equipe; "cansaço" o cliente vê. */
+  const sinaisCliente = cc.semana.dados.pecas.flatMap((p: any) => (p.sinais ?? []).map((s: any) => s.tipo));
+  assert.ok(!sinaisCliente.includes('verba_concentrada'), 'sinal interno vazou para o cliente');
+  assert.ok(sinaisCliente.includes('cansaco'), 'o cliente continua vendo o sinal de cansaço');
+  assert.ok(!cc.semana.dados.criterios.verba_concentrada && cc.semana.dados.criterios.cansaco);
+  const sinaisInternos = (interna.corpo as any).semana.dados.pecas.flatMap((p: any) => (p.sinais ?? []).map((s: any) => s.tipo));
+  assert.ok(sinaisInternos.includes('verba_concentrada'), 'a equipe vê a verba concentrada');
   assert.equal(cc.semana.dados.pecas.length, dadosRecente.pecas.length, 'nenhuma peça some, só os campos internos');
   assert.ok(!texto.includes(TOKEN_CLIENTE) && !texto.includes(TOKEN_INTERNO), 'token nunca volta no JSON');
   assert.ok(!JSON.stringify(interna.corpo).includes(TOKEN_INTERNO), 'token nunca volta no JSON (interna)');
