@@ -237,6 +237,48 @@ const analiseSemana1: AnaliseCriativos = {
   resumo_whatsapp: 'Loja Exemplo, 03/12 a 09/12: 12 compras, R$ 6.314 de receita. Mini rosas e bastidores puxaram as vendas. 2 sugestões de pausa no painel.',
 };
 
+/* Blocos opcionais (Avlon, 11/12/2026), também inventados: peça nova, peça em vários públicos,
+   resumo por linha, Instagram orgânico e total da loja ao lado das compras da Meta. */
+{
+  const t02 = pecasSemana1.find(p => p.anuncio_id === 'demo-t02');
+  if (t02) t02.estreante = true;
+  const t03 = pecasSemana1.find(p => p.anuncio_id === 'demo-t03');
+  if (t03) t03.estreante = true;
+  const t01 = pecasSemana1.find(p => p.anuncio_id === 'demo-t01');
+  if (t01) {
+    t01.publicos = [
+      { anuncio_id: 'demo-t01', conjunto: 'Seguidores parecidos (SP)', investimento: 60.1, resultados: 260 },
+      { anuncio_id: 'demo-t01b', conjunto: 'Seguidores parecidos (RJ)', investimento: 34.6, resultados: 152 },
+    ];
+    t01.linha = 'Arranjos';
+  }
+  const v01 = pecasSemana1.find(p => p.anuncio_id === 'demo-v01');
+  if (v01) v01.linha = 'Mini rosas';
+  dadosSemana1.criterios.estreantes = 'Peça no ar há menos de 7 dias. A Meta ainda está aprendendo a quem mostrar, então ela não é julgada nesta semana.';
+  dadosSemana1.criterios.mesma_peca = 'Quando a mesma peça roda em mais de um público, ela aparece uma vez, com a soma, e abre por público.';
+  dadosSemana1.linhas = [
+    { nome: 'Mini rosas', investimento: 842.3, anuncios: 3, por_grupo: [{ grupo: 'vendas', rotulo: 'Campanhas de venda', resultado_rotulo: 'Compras', investimento: 842.3, resultados: 8 }], lider_anuncio_id: 'demo-v01' },
+    { nome: 'Arranjos', investimento: 311.5, anuncios: 4, por_grupo: [{ grupo: 'trafego_perfil', rotulo: 'Tráfego para o perfil', resultado_rotulo: 'Visitas ao perfil', investimento: 211.5, resultados: 640 }, { grupo: 'vendas', rotulo: 'Campanhas de venda', resultado_rotulo: 'Compras', investimento: 100, resultados: 1 }], lider_anuncio_id: 'demo-t01' },
+    { nome: 'Ofertas e institucional', investimento: 402.0, anuncios: 5, por_grupo: [{ grupo: 'vendas', rotulo: 'Campanhas de venda', resultado_rotulo: 'Compras', investimento: 402, resultados: 3 }], lider_anuncio_id: null },
+  ];
+  dadosSemana1.organico = {
+    fonte: 'Instagram (orgânico)', publicacoes: 4, completo: true,
+    criterio: 'Publicações da semana com mais interações (curtidas, comentários, salvamentos e compartilhamentos).',
+    posts: [
+      { id: 'demo-ig1', tipo: 'Reel', data: '2026-12-05', titulo: 'Montando o arranjo de Natal em 30 segundos', link: null, miniatura: { src: imagem('Reel', '#F2D7C9', '#C0392B'), alt: 'Post de exemplo' }, metricas: { visualizacoes: 5400, alcance: 3900, interacoes: 412, curtidas: 350, comentarios: 22, salvamentos: 31, compartilhamentos: 9 } },
+      { id: 'demo-ig2', tipo: 'Carrossel', data: '2026-12-08', titulo: 'Cinco ideias de presente até R$ 100', link: null, miniatura: null, metricas: { visualizacoes: 2100, alcance: 1500, interacoes: 96, curtidas: 80, comentarios: 4, salvamentos: 10, compartilhamentos: 2 } },
+    ],
+  };
+  dadosSemana1.loja = {
+    fonte: 'Google Analytics da loja', compras: 31, receita: 8920.4,
+    origem_facebook_instagram: { compras: 4, receita: 1100 },
+    explicacao: 'Total de vendas da loja na semana, de qualquer origem. Não se soma às compras da Meta: as duas medem coisas diferentes, e a Meta só enxerga parte das vendas que os anúncios ajudam a fazer.',
+  };
+  analiseSemana1.organico_para_anuncio = [
+    { post_id: 'demo-ig1', por_que: 'O reel do arranjo teve o maior alcance da semana e mostra o produto em uso: bom candidato para anúncio de topo.' },
+  ];
+}
+
 /* Semana anterior: menos anúncios e SEM análise, para mostrar a página só com números. */
 const pecasSemana0: PecaCriativa[] = [
   { ...pecasSemana1[0], metricas: { investimento: 398.2, impressoes: 11020, cliques: 351, ctr: 3.19, cpc: 1.13, resultados: 5, custo_por_resultado: 79.64, receita: 2950, roas: 7.41 }, idade: { dias: 36, faixa: null }, situacao: 'com_dado', sugestao: null },

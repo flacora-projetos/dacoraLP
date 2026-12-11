@@ -11,7 +11,7 @@
  */
 import { useEffect, useMemo, useState } from 'react';
 import './criativos.css';
-import type { GrupoCriativos, PecaCriativa, RespostaPainelCriativos } from './tipos';
+import type { DadosCriativos, GrupoCriativos, PecaCriativa, PostOrganico, RespostaPainelCriativos } from './tipos';
 import {
   FORMATOS,
   VAZIO,
@@ -106,15 +106,20 @@ export default function PainelCriativos({ resposta, aoTrocarSemana, trocandoSema
   const grupo = grupos.find(g => g.id === grupoAtivo) ?? principal;
   const pecasDoGrupo = pecas.filter(p => p.grupo === grupo?.id);
   const comDado = ordenarPecas(pecasDoGrupo.filter(p => p.situacao === 'com_dado'), ordem);
-  const semDado = [...pecasDoGrupo.filter(p => p.situacao !== 'com_dado')]
-    .sort((a, b) => (b.metricas?.investimento ?? -1) - (a.metricas?.investimento ?? -1));
+  const porInvestimento = (a: PecaCriativa, b: PecaCriativa) => (b.metricas?.investimento ?? -1) - (a.metricas?.investimento ?? -1);
+  /* Peça nova sem dado (Avlon, 11/12/2026) vai para "ainda aprendendo", fora do "sem dado" comum. */
+  const aprendendo = pecasDoGrupo.filter(p => p.situacao !== 'com_dado' && p.estreante).sort(porInvestimento);
+  const semDado = pecasDoGrupo.filter(p => p.situacao !== 'com_dado' && !p.estreante).sort(porInvestimento);
   const porId = new Map(pecas.map(p => [p.anuncio_id, p]));
   /* Mesma peça em públicos diferentes (frio × remarketing) aparece duas vezes no grupo:
      só nesse caso a linha ganha o nome do conjunto, para não parecer repetida. */
   const nomesRepetidos = new Set(pecasDoGrupo.map(p => p.nome).filter((n, i, todos) => todos.indexOf(n) !== i));
   const metaDaPeca = (peca: PecaCriativa) => [
+    peca.estreante ? 'Nova' : null,
     FORMATOS[peca.formato] ?? FORMATOS.desconhecido,
     rotuloIdade(peca.idade),
+    peca.linha ?? null,
+    Array.isArray(peca.publicos) && peca.publicos.length > 1 ? `em ${peca.publicos.length} públicos` : null,
     nomesRepetidos.has(peca.nome) && peca.conjunto ? peca.conjunto : null,
   ].filter(Boolean).join(' · ');
   const destaques = (analise?.destaques ?? [])
@@ -197,6 +202,7 @@ export default function PainelCriativos({ resposta, aoTrocarSemana, trocandoSema
                 Em todos os grupos: {fmtMoeda(dados.resumo?.investimento)} investidos em {fmtInteiro(dados.resumo?.anuncios)} anúncios,
                 {' '}{fmtInteiro(dados.resumo?.com_dado)} com dado suficiente.
               </p>
+              <Loja loja={dados.loja} />
             </section>
           )}
         </div>
@@ -293,6 +299,7 @@ export default function PainelCriativos({ resposta, aoTrocarSemana, trocandoSema
                           <p className="cp-linha-nome">{peca.nome}</p>
                           <p className="cp-meta">{metaDaPeca(peca)}</p>
                           <Sinais peca={peca} />
+                          <Publicos peca={peca} grupo={grupo} />
                         </div>
                         <Metricas peca={peca} grupo={grupo} realce={ordem} />
                       </li>
@@ -301,6 +308,22 @@ export default function PainelCriativos({ resposta, aoTrocarSemana, trocandoSema
                 </>
               )}
             </section>
+
+            {aprendendo.length > 0 && (
+              <section className="cp-secao cp-secao--sem-dado" aria-labelledby="cp-t-aprendendo">
+                <h2 id="cp-t-aprendendo" className="cp-disp cp-h3">Peças novas, ainda aprendendo <span className="cp-conta">{aprendendo.length}</span></h2>
+                <p className="cp-sub">{dados.criterios?.estreantes || 'Peças que entraram há poucos dias. Ainda não dá para julgar.'}</p>
+                <ul className="cp-compacta">
+                  {aprendendo.map(peca => (
+                    <li key={peca.anuncio_id}>
+                      <Miniatura peca={peca} mini />
+                      <span className="cp-compacta-nome">{peca.nome}<span className="cp-compacta-detalhe">{rotuloIdade(peca.idade)}</span></span>
+                      <span className="cp-compacta-valor">{fmtMoeda(peca.metricas?.investimento)}</span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
 
             {semDado.length > 0 && (
               <section className="cp-secao cp-secao--sem-dado" aria-labelledby="cp-t-sem-dado">
@@ -322,6 +345,10 @@ export default function PainelCriativos({ resposta, aoTrocarSemana, trocandoSema
             )}
           </div>
         )}
+
+        <Linhas dados={dados} porId={porId} />
+
+        <Organico dados={dados} sugeridos={analise?.organico_para_anuncio ?? []} />
 
         {interna && (
           <section className="cp-secao cp-secao--interna" aria-labelledby="cp-t-pausas">
@@ -388,6 +415,15 @@ export default function PainelCriativos({ resposta, aoTrocarSemana, trocandoSema
             )}
             {dados.criterios?.cansaco && (
               <div><dt>Cansaço</dt><dd>{dados.criterios.cansaco}</dd></div>
+            )}
+            {dados.criterios?.estreantes && (
+              <div><dt>Peça nova</dt><dd>{dados.criterios.estreantes}</dd></div>
+            )}
+            {dados.criterios?.mesma_peca && (
+              <div><dt>Mesma peça em vários públicos</dt><dd>{dados.criterios.mesma_peca}</dd></div>
+            )}
+            {dados.loja && (
+              <div><dt>Vendas na loja</dt><dd>{dados.loja.explicacao}</dd></div>
             )}
             <div><dt>Retorno</dt><dd>Quanto voltou em vendas para cada R$ 1 investido. 4,0x quer dizer R$ 4 em vendas para cada R$ 1 em anúncio.</dd></div>
             <div><dt>Dado suficiente</dt><dd>{dados.criterios?.dado_suficiente || VAZIO}</dd></div>
@@ -490,5 +526,113 @@ function Miniatura({ peca, grande = false, mini = false }: { peca: PecaCriativa;
       decoding="async"
       referrerPolicy="no-referrer"
     />
+  );
+}
+
+/** Total da loja pelo Google Analytics, ao lado (nunca somado) das compras da Meta. */
+function Loja({ loja }: { loja: DadosCriativos['loja'] }) {
+  if (!loja) return null;
+  const origem = loja.origem_facebook_instagram;
+  return (
+    <div className="cp-loja" role="note">
+      <p className="cp-rotulo">Na loja, de qualquer origem · {loja.fonte}</p>
+      <p className="cp-loja-numeros">
+        <strong>{fmtInteiro(loja.compras)} compras</strong> · <strong>{fmtMoeda(loja.receita)}</strong>
+        {origem && <span className="cp-loja-detalhe"> · {fmtInteiro(origem.compras)} delas ligadas a Facebook ou Instagram pelo Google Analytics</span>}
+      </p>
+      <p className="cp-miudo">{loja.explicacao}</p>
+    </div>
+  );
+}
+
+/** Abertura da peça juntada por público (Avlon): o conjunto de cada anúncio. */
+function Publicos({ peca, grupo }: { peca: PecaCriativa; grupo: GrupoCriativos }) {
+  if (!Array.isArray(peca.publicos) || peca.publicos.length < 2) return null;
+  return (
+    <details className="cp-publicos">
+      <summary>Ver por público ({peca.publicos.length})</summary>
+      <ul>
+        {peca.publicos.map(p => (
+          <li key={p.anuncio_id}>
+            <span>{p.conjunto || 'Público sem nome'}</span>
+            <span>{fmtMoeda(p.investimento)} · {fmtInteiro(p.resultados)} {(grupo.resultado?.rotulo || 'resultados').toLowerCase()}</span>
+          </li>
+        ))}
+      </ul>
+    </details>
+  );
+}
+
+/** Resumo por linha de produto (Avlon). Resultados de unidades diferentes ficam lado a lado, nunca somados. */
+function Linhas({ dados, porId }: { dados: DadosCriativos; porId: Map<string, PecaCriativa> }) {
+  const linhas = Array.isArray(dados.linhas) ? dados.linhas : [];
+  if (linhas.length === 0) return null;
+  return (
+    <section className="cp-secao" aria-labelledby="cp-t-linhas">
+      <h2 id="cp-t-linhas" className="cp-disp cp-h2">Por linha de produto</h2>
+      <p className="cp-sub">Todas as campanhas da semana, por linha. Resultados de tipos diferentes aparecem separados.</p>
+      <ul className="cp-linhas">
+        {linhas.map(linha => {
+          const lider = linha.lider_anuncio_id ? porId.get(linha.lider_anuncio_id) : null;
+          return (
+            <li key={linha.nome} className="cp-linha-produto">
+              <div className="cp-linha-produto-cabeca">
+                <p className="cp-linha-nome">{linha.nome}</p>
+                <p className="cp-compacta-valor">{fmtMoeda(linha.investimento)} · {fmtInteiro(linha.anuncios)} {linha.anuncios === 1 ? 'peça' : 'peças'}</p>
+              </div>
+              <p className="cp-meta">
+                {linha.por_grupo.map(g => `${fmtInteiro(g.resultados)} ${(g.resultado_rotulo || 'resultados').toLowerCase()}`).join(' · ')}
+              </p>
+              {lider && <p className="cp-meta">Peça que puxou: <strong>{lider.nome}</strong></p>}
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
+/** Instagram orgânico da semana (Avlon): os posts com mais interações e os que valem virar anúncio. */
+function Organico({ dados, sugeridos }: { dados: DadosCriativos; sugeridos: Array<{ post_id: string; por_que: string }> }) {
+  const organico = dados.organico;
+  if (!organico) return null;
+  const porQue = new Map(sugeridos.map(s => [s.post_id, s.por_que]));
+  return (
+    <section className="cp-secao" aria-labelledby="cp-t-organico">
+      <h2 id="cp-t-organico" className="cp-disp cp-h2">No Instagram, sem anúncio</h2>
+      <p className="cp-sub">
+        {fmtInteiro(organico.publicacoes)} {organico.publicacoes === 1 ? 'publicação' : 'publicações'} na semana. {organico.criterio}
+      </p>
+      {organico.posts.length === 0 ? (
+        <p className="cp-vazio">Nenhuma publicação orgânica com métricas nesta semana.</p>
+      ) : (
+        <ul className="cp-organico">
+          {organico.posts.map(post => <PostCartao key={post.id} post={post} porQue={porQue.get(post.id)} />)}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+function PostCartao({ post, porQue }: { post: PostOrganico; porQue?: string }) {
+  const m = post.metricas;
+  return (
+    <li className="cp-cartao">
+      {post.miniatura?.src
+        ? <img className="cp-mini" src={post.miniatura.src} alt={post.miniatura.alt || post.titulo} loading="lazy" decoding="async" referrerPolicy="no-referrer" />
+        : <div className="cp-mini cp-mini--vazia" role="img" aria-label="Sem miniatura"><span>sem imagem</span></div>}
+      <div className="cp-cartao-corpo">
+        <h3 className="cp-cartao-nome">{post.link ? <a href={post.link} target="_blank" rel="noreferrer">{post.titulo}</a> : post.titulo}</h3>
+        <p className="cp-meta">{post.tipo} · {diaMes(post.data)}</p>
+        <dl className="cp-metricas">
+          <div className="cp-metrica"><dt>Interações</dt><dd>{fmtInteiro(m.interacoes)}</dd></div>
+          <div className="cp-metrica"><dt>Alcance</dt><dd>{fmtInteiro(m.alcance)}</dd></div>
+          <div className="cp-metrica"><dt>Visualizações</dt><dd>{fmtInteiro(m.visualizacoes)}</dd></div>
+          <div className="cp-metrica"><dt>Salvamentos</dt><dd>{fmtInteiro(m.salvamentos)}</dd></div>
+          <div className="cp-metrica"><dt>Compartilhamentos</dt><dd>{fmtInteiro(m.compartilhamentos)}</dd></div>
+        </dl>
+        {porQue && <p className="cp-porque"><span className="cp-porque-rotulo">Vale virar anúncio</span>{porQue}</p>}
+      </div>
+    </li>
   );
 }

@@ -203,7 +203,11 @@ export async function assinarMiniaturas(
   semanaInicio: string,
   opcoes: { assinar?: Assinar; urlSupabase?: string; chaveDeServico?: string },
 ) {
-  const pecas: any[] = Array.isArray(dados?.pecas) ? dados.pecas : [];
+  // Posts do Instagram orgânico (Avlon, 11/12/2026) usam a mesma pasta e a mesma conferência.
+  const pecas: any[] = [
+    ...(Array.isArray(dados?.pecas) ? dados.pecas : []),
+    ...(Array.isArray(dados?.organico?.posts) ? dados.organico.posts : []),
+  ];
   const porCaminho = new Map<string, any[]>();
   for (const peca of pecas) {
     const src = peca?.miniatura?.src;
