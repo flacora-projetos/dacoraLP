@@ -237,6 +237,29 @@ const analiseSemana1: AnaliseCriativos = {
   resumo_whatsapp: 'Loja Exemplo, 03/12 a 09/12: 12 compras, R$ 6.314 de receita. Mini rosas e bastidores puxaram as vendas. 2 sugestões de pausa no painel.',
 };
 
+/* Público novo × quem já conhece a marca (11/12/2026): as duas peças que mais venderam rodam
+   em quem já visitou a loja; o resto, em público novo. Subtotais somados das próprias peças,
+   como o OpenClaw faz. "Catálogo arranjos secos" foi pausado pela equipe na semana. */
+const BASE_DEMO = new Set(['demo-v01', 'demo-v02']);
+const ROTULOS_PUBLICO = { novo: 'Público novo', base: 'Quem já conhece a marca' } as const;
+for (const peca of pecasSemana1) {
+  if (peca.grupo !== 'vendas') continue;
+  peca.publico = BASE_DEMO.has(peca.anuncio_id) ? 'base' : 'novo';
+  if (peca.anuncio_id === 'demo-v04') peca.pausado = true;
+}
+dadosSemana1.grupos[0].publicos = (['novo', 'base'] as const).map(id => {
+  const lado = pecasSemana1.filter(p => p.grupo === 'vendas' && p.publico === id);
+  const soma = (campo: 'investimento' | 'resultados' | 'receita') =>
+    Math.round(100 * lado.reduce((t, p) => t + (p.metricas[campo] ?? 0), 0)) / 100;
+  const investimento = soma('investimento');
+  const resultados = soma('resultados');
+  return {
+    id, rotulo: ROTULOS_PUBLICO[id], anuncios: lado.length, investimento, resultados,
+    custo_por_resultado: resultados > 0 ? investimento / resultados : null, receita: soma('receita'),
+  };
+});
+dadosSemana1.criterios.publicos = 'Público novo: quem ainda não conhece a loja. Quem já conhece a marca: quem visitou o perfil ou o site ou já comprou. A Meta não separa cliente novo de cliente que já comprou.';
+
 /* Semana anterior: menos anúncios e SEM análise, para mostrar a página só com números. */
 const pecasSemana0: PecaCriativa[] = [
   { ...pecasSemana1[0], metricas: { investimento: 398.2, impressoes: 11020, cliques: 351, ctr: 3.19, cpc: 1.13, resultados: 5, custo_por_resultado: 79.64, receita: 2950, roas: 7.41 }, idade: { dias: 36, faixa: null }, situacao: 'com_dado', sugestao: null },
@@ -251,10 +274,10 @@ const dadosSemana0: DadosCriativos = {
   periodo: { inicio: '2026-11-26', fim: '2026-12-02', rotulo: '26/11 a 02/12' },
   resumo: { investimento: 940.4, anuncios: 5, com_dado: 3, sem_dado: 2 },
   grupos: [
-    { ...dadosSemana1.grupos[0], investimento: 852.4, resultados: 8, receita: 4290, custo_medio_por_resultado: 106.55, ctr_medio: 2.25, cpc_medio: 1.4 },
+    { ...dadosSemana1.grupos[0], publicos: undefined, investimento: 852.4, resultados: 8, receita: 4290, custo_medio_por_resultado: 106.55, ctr_medio: 2.25, cpc_medio: 1.4 },
     { ...dadosSemana1.grupos[1], investimento: 88.0, resultados: 371, receita: null, custo_medio_por_resultado: 0.24, ctr_medio: 2.78, cpc_medio: 0.19 },
   ],
-  pecas: pecasSemana0,
+  pecas: pecasSemana0.map(({ publico: _publico, pausado: _pausado, ...peca }) => peca),
   avisos: ['A análise desta semana não foi gerada; os números abaixo foram conferidos normalmente.'],
 };
 

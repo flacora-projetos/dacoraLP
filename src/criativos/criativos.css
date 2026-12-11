@@ -336,3 +336,9 @@
 .cp-tabela tbody th, .cp-tabela thead th:first-child { position: sticky; left: 0; z-index: 1; white-space: normal; min-width: 104px; max-width: 132px; background: var(--bg); box-shadow: 1px 0 0 var(--ln); }
 .cp-tabela thead th:first-child { background: var(--sf); }
 @media (min-width: 900px) { .cp-tabela tbody th, .cp-tabela thead th:first-child { max-width: none; } }
+/* Público novo × quem já conhece a marca (11/12/2026, Aphase). */
+.cp-publicos { margin-top: 28px; }
+.cp-publicos-lista { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.cp-publico { background: var(--sf); border: 1px solid var(--ln); border-radius: var(--raio-c); padding: 14px 16px; }
+.cp-publico-nome { margin: 0 0 8px; font-weight: 700; }
+.cp-publico-conta { font-weight: 400; font-size: 13px; opacity: .7; }
