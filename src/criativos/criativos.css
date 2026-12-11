@@ -313,3 +313,9 @@
 @media (max-width: 899px) {
   .cp-abas-trilho { -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent); mask-image: linear-gradient(90deg, #000 85%, transparent); padding-right: 40px; }
 }
+
+/* Sinais por peça (11/12/2026, Hannover): decididos pelo OpenClaw, a página só mostra. */
+.cp-raiz .cp-sinais { display: grid; gap: 6px; margin: 8px 0 4px; }
+.cp-raiz .cp-sinal { font-size: 14px; line-height: 1.4; color: var(--tx); padding: 8px 12px; border-radius: 12px; background: var(--sf); border-left: 4px solid var(--hl); }
+.cp-raiz .cp-sinal--verba_concentrada { border-left-color: var(--acc); }
+.cp-raiz .cp-sinal-nome { font-weight: 700; }

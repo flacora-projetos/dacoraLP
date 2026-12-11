@@ -143,9 +143,14 @@ const pecasSemana1: PecaCriativa[] = [
     miniatura: { src: imagem('Carrinho', '#FFE0EA', '#FF5A1F'), alt: 'Imagem de exemplo: arte rosa com o texto Carrinho' },
     motivo_sem_miniatura: null,
     idade: { dias: 15, faixa: null },
-    metricas: { investimento: 58.3, impressoes: 2410, cliques: 61, ctr: 2.53, cpc: 0.96, resultados: 14, custo_por_resultado: 4.16 },
+    metricas: { investimento: 58.3, impressoes: 2410, cliques: 61, ctr: 2.53, cpc: 0.96, resultados: 14, custo_por_resultado: 4.16, frequencia: 3.4, fatia_da_verba: 1 },
     situacao: 'com_dado',
     sugestao: null,
+    /* Sinais (11/12/2026): exemplo dos dois tipos; "verba concentrada" some na versão do cliente. */
+    sinais: [
+      { tipo: 'cansaco', texto: 'No ar há 15 dias e cada pessoa já viu 3,4 vezes nesta semana: o público pode estar cansando da peça.' },
+      { tipo: 'verba_concentrada', texto: 'Levou 100% da verba de Finalizações de compra (exemplo de demonstração).' },
+    ],
   },
   {
     anuncio_id: 'demo-s01', nome: '[06/12] Link para a página de Natal', grupo: 'trafego_site__link_click', formato: 'imagem',
@@ -197,6 +202,9 @@ const dadosSemana1: DadosCriativos = {
     dado_suficiente: 'Um anúncio tem dado suficiente quando já gastou pelo menos R$ 20 e, além disso, trouxe pelo menos um resultado ou gastou o custo médio de um resultado do grupo dele.',
     pausa: 'Sugerimos pausar anúncios de venda, de cadastro ou de finalização de compra que gastaram 2 vezes o custo médio por resultado do grupo sem nenhum resultado. Nunca o único anúncio do conjunto, nem o que mais trouxe resultados.',
     provisorio: true,
+    finalizacao: 'Pessoa que chegou ao pagamento na loja. Ainda não é venda.',
+    verba_concentrada: 'Marcamos quando uma peça leva 30% ou mais da verba do grupo com clique mais caro e taxa de cliques menor que a média do grupo.',
+    cansaco: 'Marcamos quando uma peça no ar há 14 dias ou mais é vista 3 vezes ou mais por pessoa na semana, ou quando o custo por resultado piorou 30% ou mais em relação à semana anterior.',
   },
   avisos: [
     'Compras e receita são as que a Meta atribui ao anúncio; podem ser diferentes do painel da loja.',
