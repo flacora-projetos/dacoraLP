@@ -124,11 +124,14 @@ try {
     dadosRecente.pecas.find((p: any) => p.sugestao)!.sugestao!.motivo,
     analiseRecente.resumo_whatsapp!,
     'tokens_entrada',
+    /* Fernanda, via Flávio (11/12/2026): a análise escrita é só da equipe. */
+    analiseRecente.resumo_semana!,
+    analiseRecente.o_que_produzir![0],
+    analiseRecente.destaques![0].por_que,
   ]) assert.ok(!texto.includes(pedaco), `texto interno apareceu na versão do cliente: ${pedaco.slice(0, 40)}`);
-  assert.ok(cc.semana.analise.resumo_semana, 'o resto da análise continua');
-  /* Avlon (PO, 11/12/2026: "o cliente também precisa"): loja, linhas, orgânico e o post sugerido chegam ao cliente. */
+  assert.equal(cc.semana.analise, null, 'a versão do cliente não leva texto da análise escrita');
+  /* Avlon (PO, 11/12/2026: "o cliente também precisa"): loja, linhas e orgânico chegam ao cliente; o post sugerido pela IA não (análise escrita é só da equipe). */
   assert.ok(cc.semana.dados.loja && cc.semana.dados.linhas?.length && cc.semana.dados.organico?.posts?.length);
-  assert.ok(cc.semana.analise.organico_para_anuncio?.length, 'o post que vale virar anúncio chega ao cliente');
   assert.ok(cc.semana.dados.pecas.some((p: any) => p.estreante) && cc.semana.dados.pecas.some((p: any) => p.publicos?.length > 1));
   /* Sinais (11/12/2026): "verba concentrada" é só da equipe; "cansaço" o cliente vê. */
   const sinaisCliente = cc.semana.dados.pecas.flatMap((p: any) => (p.sinais ?? []).map((s: any) => s.tipo));

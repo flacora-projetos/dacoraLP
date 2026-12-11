@@ -11,6 +11,12 @@
  * tokens da chamada, interno por definição do contrato revisto em 10/12) e
  * `analise.resumo_whatsapp`: é o texto da mensagem do grupo interno e pode
  * citar as pausas sugeridas; a página não o usa em nenhuma versão.
+ *
+ * Desde 11/12/2026 a versão do cliente não leva NENHUM texto da análise escrita
+ * (resumo, "por que funcionou", "o que produzir", peças sem dado, orgânico que
+ * vale virar anúncio): Fernanda, transmitida pelo Flávio — "retirar essas
+ * análises genéricas do relatório para o cliente", "manter isso só no relatório
+ * interno", "para o cliente, mantém o básico". O cliente vê só os números.
  */
 import type { AnaliseCriativos, DadosCriativos } from './tipos';
 
@@ -39,12 +45,7 @@ export function dadosDoCliente(dados: DadosCriativos): DadosCriativos {
   return copia;
 }
 
-export function analiseDoCliente(analise: AnaliseCriativos | null): AnaliseCriativos | null {
-  if (!analise || typeof analise !== 'object') return null;
-  const copia = structuredClone(analise);
-  delete copia.pausar_substituir;
-  delete copia.notas_internas;
-  delete copia.resumo_whatsapp;
-  delete copia.uso;
-  return copia;
+/** A análise escrita é só da equipe (11/12/2026): o cliente recebe sempre `null`. */
+export function analiseDoCliente(_analise: AnaliseCriativos | null): AnaliseCriativos | null {
+  return null;
 }
