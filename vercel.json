@@ -19,6 +19,7 @@
     { "src": "/api/data-hub-spike", "dest": "/api/painel-sessao?modo=data-hub-spike" },
     { "src": "/api/data-hub(?:/(.*))?", "dest": "/api/painel-sessao?modo=data-hub&path=/$1" },
     { "src": "/api/relatorio-pdf", "dest": "/api/relatorio-publico?formato=pdf" },
+    { "src": "/api/criativos-painel", "dest": "/api/relatorio-publico?formato=criativos" },
     { "src": "/api/(.*)", "dest": "/api/$1" },
     {
       "src": "/img/(.*)",
@@ -38,6 +39,17 @@
     {
       "src": "/relatorios/(.*)",
       "headers": {
+        "X-Robots-Tag": "noindex, nofollow, noarchive",
+        "Referrer-Policy": "no-referrer",
+        "Cache-Control": "private, no-store, no-cache, must-revalidate"
+      },
+      "continue": true
+    },
+    {
+      "src": "/criativos/(.*)",
+      "headers": {
+        "Content-Security-Policy": "frame-ancestors 'none'",
+        "X-Frame-Options": "DENY",
         "X-Robots-Tag": "noindex, nofollow, noarchive",
         "Referrer-Policy": "no-referrer",
         "Cache-Control": "private, no-store, no-cache, must-revalidate"
@@ -69,6 +81,7 @@
     { "src": "/painel-de-relatorios(/.*)?", "dest": "/app.html" },
     { "src": "/data-hub(/.*)?", "dest": "/app.html" },
     { "src": "/relatorios/(.*)", "dest": "/app.html" },
+    { "src": "/criativos/(.*)", "dest": "/app.html" },
     { "src": "/negocios-servicos/?", "dest": "/negocios-servicos.html" },
     { "src": "/proposta-landing-page/?", "dest": "/proposta-landing-page.html" },
     { "src": "/politica-de-privacidade/?", "dest": "/politica-de-privacidade.html" },

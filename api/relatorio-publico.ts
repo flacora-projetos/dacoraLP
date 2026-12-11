@@ -149,6 +149,13 @@ export default async function handler(req: Request, res: Response) {
     return atenderPdfDoRelatorio(req, res);
   }
 
+  /* O painel semanal de criativos também mora nesta função, pelo mesmo motivo
+     (encaminhamento `/api/criativos-painel` no `vercel.json`). */
+  if (new URL(req.url, 'https://relatorio.dacora.local').searchParams.get('formato') === 'criativos') {
+    const { atenderPainelCriativos } = await import('./_criativos-painel.js');
+    return atenderPainelCriativos(req, res);
+  }
+
   const leitura = await lerRelatorioPublico(tokenDaRequisicao(req));
   return res.status(leitura.status).json(leitura.corpo);
 }

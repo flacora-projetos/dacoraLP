@@ -43,6 +43,13 @@ const Estatisticas = lazy(() => import('./pages/Estatisticas'));
 const RelatorioPublico = lazy(() => import('./pages/RelatorioPublico'));
 
 /**
+ * Painel semanal de criativos. Privado e `lazy` como os relatórios; fora de
+ * `scripts/seo-routes.mjs`. As rotas `demo/*` usam dados inventados.
+ */
+const CriativosPublico = lazy(() => import('./pages/CriativosPublico'));
+const CriativosDemo = lazy(() => import('./pages/CriativosDemo'));
+
+/**
  * Detalhe do MENSAL INTERNO ALLGROTECH (A3) — insumo para a parceira, nunca
  * documento de cliente. Rota própria, fora de `?relatorio=`, porque aquele
  * parâmetro monta a bancada de decisão do mensal externo (P2/P3), que este
@@ -170,6 +177,30 @@ export default function App({ paginas }: { paginas?: PaginasInstitucionais }) {
           }
         />
       )}
+      <Route
+        path="/criativos/demo/interno"
+        element={
+          <Suspense fallback={<CarregandoRelatorio />}>
+            <CriativosDemo versao="interna" />
+          </Suspense>
+        }
+      />
+      <Route
+        path="/criativos/demo/cliente"
+        element={
+          <Suspense fallback={<CarregandoRelatorio />}>
+            <CriativosDemo versao="cliente" />
+          </Suspense>
+        }
+      />
+      <Route
+        path="/criativos/:chave"
+        element={
+          <Suspense fallback={<CarregandoRelatorio />}>
+            <CriativosPublico />
+          </Suspense>
+        }
+      />
       <Route
         path="/relatorios/:token"
         element={

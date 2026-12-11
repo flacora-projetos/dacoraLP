@@ -56,6 +56,11 @@ async function startServer() {
     req.url = req.url.includes("?") ? req.url.replace("?", "?formato=pdf&") : `${req.url}?formato=pdf`;
     return relatorioPublicoHandler(req, res);
   });
+  /* Mesmo encaminhamento do vercel.json: o painel de criativos também mora lá. */
+  app.all("/api/criativos-painel", (req, res) => {
+    req.url = req.url.includes("?") ? req.url.replace("?", "?formato=criativos&") : `${req.url}?formato=criativos`;
+    return relatorioPublicoHandler(req, res);
+  });
 
   // Vite middleware for development
   if (process.env.NODE_ENV !== "production") {
