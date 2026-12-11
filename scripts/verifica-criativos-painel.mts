@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import handler from '../api/relatorio-publico.ts';
 import { separarChave, lerPainelCriativos } from '../api/_criativos-painel.ts';
 import { respostaDemo } from '../src/criativos/demo.ts';
-import { CAMPOS_INTERNOS } from '../src/criativos/versao-cliente.ts';
+import { CAMPOS_INTERNOS, dadosDoCliente } from '../src/criativos/versao-cliente.ts';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { build } from 'esbuild';
@@ -131,6 +131,18 @@ try {
   ]) assert.ok(!texto.includes(pedaco), `texto interno apareceu na versão do cliente: ${pedaco.slice(0, 40)}`);
   assert.equal(cc.semana.analise, null, 'a versão do cliente não leva texto da análise escrita');
   assert.ok(cc.semana.dados.pecas.every((p: any) => !p.motivo_sem_miniatura), 'motivo técnico da miniatura vazou para o cliente');
+  /* Marcações internas nos nomes ("[03/12] ❌") não chegam ao cliente; a equipe continua vendo. */
+  {
+    const marcada: any = structuredClone(dadosRecente);
+    marcada.pecas[0].nome = '[03/12] ❌';
+    marcada.pecas[1].nome = 'POST 02/12 ✅ teste';
+    marcada.pecas[1].conjunto = 'IG 30D ⚠️ | FEED';
+    const limpa = dadosDoCliente(marcada);
+    assert.equal(limpa.pecas[0].nome, '[03/12]');
+    assert.equal(limpa.pecas[1].nome, 'POST 02/12 teste');
+    assert.equal(limpa.pecas[1].conjunto, 'IG 30D | FEED');
+    assert.equal(marcada.pecas[0].nome, '[03/12] ❌', 'a versão interna não muda');
+  }
   /* Avlon (PO, 11/12/2026: "o cliente também precisa"): loja, linhas e orgânico chegam ao cliente; o post sugerido pela IA não (análise escrita é só da equipe). */
   assert.ok(cc.semana.dados.loja && cc.semana.dados.linhas?.length && cc.semana.dados.organico?.posts?.length);
   assert.ok(cc.semana.dados.pecas.some((p: any) => p.estreante) && cc.semana.dados.pecas.some((p: any) => p.publicos?.length > 1));

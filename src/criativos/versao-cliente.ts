@@ -30,12 +30,24 @@ export const SINAIS_INTERNOS = ['verba_concentrada'] as const;
 export const PUBLICOS_PARA_O_CLIENTE =
   'Público novo: conjuntos que buscam quem ainda não conhece a marca. Quem já conhece a marca: quem visitou o perfil ou o site ou já comprou.';
 
+/** Marcações que a equipe põe nos nomes dos anúncios ("[03/12] ❌"): o cliente não as vê (11/12/2026). */
+const MARCAS_INTERNAS = /[\u274C\u2705\u2714\u2716\u26D4\u26A0\u{1F6AB}\u{1F534}\u{1F7E2}\u{1F7E1}\u{1F7E0}\u{1F535}]\uFE0F?/gu;
+
+export function semMarcasInternas(nome: string): string {
+  if (typeof nome !== 'string') return nome;
+  const limpo = nome.replace(MARCAS_INTERNAS, '').replace(/\s{2,}/g, ' ').trim();
+  return limpo || nome;
+}
+
 export function dadosDoCliente(dados: DadosCriativos): DadosCriativos {
   const copia = structuredClone(dados);
   if (Array.isArray(copia.pecas)) {
     for (const peca of copia.pecas) {
       if (!peca || typeof peca !== 'object') continue;
       delete peca.sugestao;
+      peca.nome = semMarcasInternas(peca.nome);
+      if (typeof peca.conjunto === 'string') peca.conjunto = semMarcasInternas(peca.conjunto);
+      if (Array.isArray(peca.publicos)) for (const p of peca.publicos) if (p && typeof p.conjunto === 'string') p.conjunto = semMarcasInternas(p.conjunto);
       /* "Pausado" fala do que a Dácora operou na conta (11/12/2026): só a equipe vê. */
       delete peca.pausado;
       /* Motivo técnico ("a imagem da Meta não pôde ser guardada"): o cliente vê só "sem imagem". */
@@ -44,6 +56,9 @@ export function dadosDoCliente(dados: DadosCriativos): DadosCriativos {
         peca.sinais = peca.sinais.filter(s => !(SINAIS_INTERNOS as readonly string[]).includes(s?.tipo));
       }
     }
+  }
+  if (copia.anotacoes && Array.isArray(copia.anotacoes.pecas)) {
+    for (const item of copia.anotacoes.pecas) if (item) item.nome = semMarcasInternas(item.nome);
   }
   if (copia.criterios && typeof copia.criterios === 'object') {
     delete copia.criterios.pausa;
