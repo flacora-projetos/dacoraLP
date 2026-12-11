@@ -193,21 +193,30 @@ export default function PainelCriativos({ resposta, aoTrocarSemana, trocandoSema
             </div>
           )}
 
-          {principal && (
-            <section className="cp-numeros" aria-label={`A semana em números: ${principal.rotulo}`}>
-              <p className="cp-rotulo cp-numeros-rotulo">{principal.rotulo} · a semana em números</p>
+          {/* Os números do topo seguem a aba escolhida (Dr. Lucas, 11/12/2026: trocar de cidade
+              não mudava os cartões, que ficavam presos ao grupo de maior gasto). */}
+          {grupo && (
+            <section className="cp-numeros" aria-label={`A semana em números: ${grupo.rotulo}`} aria-live="polite">
+              <p className="cp-rotulo cp-numeros-rotulo">{grupo.rotulo} · a semana em números</p>
               <dl className="cp-numeros-grade">
-                <Numero rotulo="Investimento" valor={fmtMoeda(principal.investimento)} />
-                <Numero rotulo={principal.resultado?.rotulo || 'Resultados'} valor={fmtInteiro(principal.resultados)} />
-                <Numero rotulo={principal.resultado?.custo_rotulo || 'Custo por resultado'} valor={fmtMoeda(principal.custo_medio_por_resultado)} />
-                {ehVendas(principal) && (
+                <Numero rotulo="Investimento" valor={fmtMoeda(grupo.investimento)} />
+                <Numero rotulo={grupo.resultado?.rotulo || 'Resultados'} valor={fmtInteiro(grupo.resultados)} />
+                <Numero rotulo={grupo.resultado?.custo_rotulo || 'Custo por resultado'} valor={fmtMoeda(grupo.custo_medio_por_resultado)} />
+                {ehVendas(grupo) && (
                   <Numero
                     rotulo="Retorno"
-                    valor={fmtRetorno(retornoDoGrupo(principal))}
-                    detalhe={`Receita ${fmtMoeda(principal.receita)}`}
+                    valor={fmtRetorno(retornoDoGrupo(grupo))}
+                    detalhe={`Receita ${fmtMoeda(grupo.receita)}`}
                   />
                 )}
               </dl>
+              {grupo.janela && (
+                <p className="cp-miudo cp-janela-grupo">
+                  Nos últimos {grupo.janela.dias} dias: {fmtMoeda(grupo.janela.investimento)} investidos,
+                  {' '}{fmtInteiro(grupo.janela.resultados)} {(grupo.resultado?.rotulo || 'resultados').toLowerCase()} e
+                  {' '}{(grupo.resultado?.custo_rotulo || 'custo por resultado').toLowerCase()} de {fmtMoeda(grupo.janela.custo_medio_por_resultado)}.
+                </p>
+              )}
               <p className="cp-miudo">
                 Em todos os grupos: {fmtMoeda(dados.resumo?.investimento)} investidos em {fmtInteiro(dados.resumo?.anuncios)} anúncios,
                 {' '}{fmtInteiro(dados.resumo?.com_dado)} com dado suficiente.
@@ -246,21 +255,6 @@ export default function PainelCriativos({ resposta, aoTrocarSemana, trocandoSema
       <main className="cp-envolve cp-corpo">
         {grupo && (
           <div id="cp-painel-grupo" role={grupos.length > 1 ? 'tabpanel' : undefined} aria-labelledby={grupos.length > 1 ? `cp-aba-${grupo.id}` : undefined}>
-            {grupo.id !== principal?.id && (
-              <dl className="cp-numeros-grade cp-numeros-grade--compacta" aria-label={`Números de ${grupo.rotulo}`}>
-                <Numero rotulo="Investimento" valor={fmtMoeda(grupo.investimento)} />
-                <Numero rotulo={grupo.resultado?.rotulo || 'Resultados'} valor={fmtInteiro(grupo.resultados)} />
-                <Numero rotulo={grupo.resultado?.custo_rotulo || 'Custo por resultado'} valor={fmtMoeda(grupo.custo_medio_por_resultado)} />
-                {ehVendas(grupo) && <Numero rotulo="Retorno" valor={fmtRetorno(retornoDoGrupo(grupo))} detalhe={`Receita ${fmtMoeda(grupo.receita)}`} />}
-              </dl>
-            )}
-            {grupo.janela && (
-              <p className="cp-miudo cp-janela-grupo">
-                Nos últimos {grupo.janela.dias} dias: {fmtMoeda(grupo.janela.investimento)} investidos,
-                {' '}{fmtInteiro(grupo.janela.resultados)} {(grupo.resultado?.rotulo || 'resultados').toLowerCase()} e
-                {' '}{(grupo.resultado?.custo_rotulo || 'custo por resultado').toLowerCase()} de {fmtMoeda(grupo.janela.custo_medio_por_resultado)}.
-              </p>
-            )}
 
             {Array.isArray(grupo.publicos) && grupo.publicos.length > 0 && (
               <Publicos grupo={grupo} lados={grupo.publicos} />

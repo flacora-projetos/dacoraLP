@@ -148,9 +148,6 @@
 .cp-numero-valor { font: 700 clamp(22px, 6vw, 34px)/1.1 var(--f-t); letter-spacing: -.02em; overflow-wrap: anywhere; }
 .cp-numero-detalhe { font-size: 13px; color: var(--t2); }
 .cp-numeros .cp-miudo { margin-top: 14px; }
-.cp-numeros-grade--compacta { margin-top: 22px; }
-.cp-numeros-grade--compacta .cp-numero { box-shadow: none; background: var(--sf); }
-.cp-numeros-grade--compacta .cp-numero-valor { font-size: 22px; }
 
 /* abas por grupo */
 .cp-abas { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--ln); }
@@ -324,7 +321,7 @@
 .cp-janela { margin-top: 8px; padding: 8px 12px; border-radius: 12px; background: var(--sf); font-size: 14px; color: var(--tx); font-variant-numeric: tabular-nums; }
 .cp-linha .cp-janela { grid-column: 1 / -1; }
 @media (min-width: 900px) { .cp-linha .cp-janela { grid-column: 3; } }
-.cp-janela-grupo { margin: -8px 0 18px; }
+.cp-janela-grupo { margin-top: 12px; }
 .cp-tabela-rolagem { margin-top: 14px; overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--ln); border-radius: var(--raio-b); }
 .cp-tabela { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
 .cp-tabela th, .cp-tabela td { padding: 10px 12px; text-align: right; border-bottom: 1px solid var(--ln); white-space: nowrap; }
