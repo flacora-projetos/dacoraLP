@@ -23,6 +23,18 @@ export interface GrupoCriativos {
   custo_medio_por_resultado: number | null;
   ctr_medio: number | null;
   cpc_medio: number | null;
+  /** Público novo × quem já conhece a marca, calculado pelo OpenClaw (11/12/2026, Aphase). Opcional. */
+  publicos?: LadoDoPublico[];
+}
+
+export interface LadoDoPublico {
+  id: 'novo' | 'base' | 'nao_identificado' | string;
+  rotulo: string;
+  anuncios: number;
+  investimento: number | null;
+  resultados: number | null;
+  custo_por_resultado: number | null;
+  receita?: number | null;
 }
 
 export interface MetricasPeca {
@@ -74,6 +86,10 @@ export interface PecaCriativa {
   sinais?: SinalPeca[];
   /** Só na versão interna: a rota do portal remove na versão do cliente. */
   sugestao?: SugestaoPeca | null;
+  /** Público do conjunto (cliente com públicos ligados). */
+  publico?: 'novo' | 'base' | 'nao_identificado' | string;
+  /** Pausado durante a semana (lido na Meta). Só na versão interna. */
+  pausado?: boolean;
 }
 
 export interface DadosCriativos {
@@ -93,6 +109,8 @@ export interface DadosCriativos {
     /** Só na versão interna. */
     verba_concentrada?: string;
     cansaco?: string;
+    /** Explicação de público novo × quem já conhece a marca. */
+    publicos?: string;
     /** Explicação de finalização de compra, quando algum grupo mede isso. */
     finalizacao?: string;
   };

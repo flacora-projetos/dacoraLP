@@ -11,7 +11,7 @@
  */
 import { useEffect, useMemo, useState } from 'react';
 import './criativos.css';
-import type { GrupoCriativos, PecaCriativa, RespostaPainelCriativos } from './tipos';
+import type { GrupoCriativos, LadoDoPublico, PecaCriativa, RespostaPainelCriativos } from './tipos';
 import {
   FORMATOS,
   VAZIO,
@@ -112,9 +112,12 @@ export default function PainelCriativos({ resposta, aoTrocarSemana, trocandoSema
   /* Mesma peça em públicos diferentes (frio × remarketing) aparece duas vezes no grupo:
      só nesse caso a linha ganha o nome do conjunto, para não parecer repetida. */
   const nomesRepetidos = new Set(pecasDoGrupo.map(p => p.nome).filter((n, i, todos) => todos.indexOf(n) !== i));
+  const rotuloDoPublico = new Map((grupo?.publicos ?? []).map(l => [l.id, l.rotulo]));
   const metaDaPeca = (peca: PecaCriativa) => [
+    peca.pausado ? 'Já pausado' : null,
     FORMATOS[peca.formato] ?? FORMATOS.desconhecido,
     rotuloIdade(peca.idade),
+    peca.publico ? rotuloDoPublico.get(peca.publico) ?? null : null,
     nomesRepetidos.has(peca.nome) && peca.conjunto ? peca.conjunto : null,
   ].filter(Boolean).join(' · ');
   const destaques = (analise?.destaques ?? [])
@@ -239,6 +242,10 @@ export default function PainelCriativos({ resposta, aoTrocarSemana, trocandoSema
               </dl>
             )}
 
+            {Array.isArray(grupo.publicos) && grupo.publicos.length > 0 && (
+              <Publicos grupo={grupo} lados={grupo.publicos} />
+            )}
+
             <section className="cp-secao" aria-labelledby="cp-t-destaques">
               <h2 id="cp-t-destaques" className="cp-disp cp-h2">O que mais funcionou</h2>
               {!analise ? (
@@ -313,7 +320,7 @@ export default function PainelCriativos({ resposta, aoTrocarSemana, trocandoSema
                   {semDado.map(peca => (
                     <li key={peca.anuncio_id}>
                       <Miniatura peca={peca} mini />
-                      <span className="cp-compacta-nome">{peca.nome}</span>
+                      <span className="cp-compacta-nome">{peca.nome}{peca.pausado ? ' · já pausado' : ''}</span>
                       <span className="cp-compacta-valor">{fmtMoeda(peca.metricas?.investimento)}</span>
                     </li>
                   ))}
@@ -386,6 +393,9 @@ export default function PainelCriativos({ resposta, aoTrocarSemana, trocandoSema
             {dados.criterios?.verba_concentrada && (
               <div><dt>Verba concentrada</dt><dd>{dados.criterios.verba_concentrada}</dd></div>
             )}
+            {dados.criterios?.publicos && (
+              <div><dt>Público novo × quem já conhece a marca</dt><dd>{dados.criterios.publicos}</dd></div>
+            )}
             {dados.criterios?.cansaco && (
               <div><dt>Cansaço</dt><dd>{dados.criterios.cansaco}</dd></div>
             )}
@@ -407,6 +417,29 @@ export default function PainelCriativos({ resposta, aoTrocarSemana, trocandoSema
         </section>
       </main>
     </div>
+  );
+}
+
+/** Público novo × quem já conhece a marca, com os números que o OpenClaw calculou. */
+function Publicos({ grupo, lados }: { grupo: GrupoCriativos; lados: LadoDoPublico[] }) {
+  const vendas = ehVendas(grupo);
+  return (
+    <section className="cp-publicos" aria-labelledby={`cp-t-publicos-${grupo.id}`}>
+      <h2 id={`cp-t-publicos-${grupo.id}`} className="cp-disp cp-h3">Público novo × quem já conhece a marca</h2>
+      <ul className="cp-publicos-lista">
+        {lados.map(lado => (
+          <li key={lado.id} className={`cp-publico cp-publico--${lado.id}`}>
+            <p className="cp-publico-nome">{lado.rotulo} <span className="cp-publico-conta">{fmtInteiro(lado.anuncios)} anúncios</span></p>
+            <dl className="cp-metricas">
+              <div className="cp-metrica"><dt>Investimento</dt><dd>{fmtMoeda(lado.investimento)}</dd></div>
+              <div className="cp-metrica"><dt>{grupo.resultado?.rotulo || 'Resultados'}</dt><dd>{fmtInteiro(lado.resultados)}</dd></div>
+              <div className="cp-metrica"><dt>{grupo.resultado?.custo_rotulo || 'Custo por resultado'}</dt><dd>{fmtMoeda(lado.custo_por_resultado)}</dd></div>
+              {vendas && <div className="cp-metrica"><dt>Receita</dt><dd>{fmtMoeda(lado.receita)}</dd></div>}
+            </dl>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 
