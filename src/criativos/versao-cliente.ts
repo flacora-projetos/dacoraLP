@@ -12,12 +12,13 @@
  * `analise.resumo_whatsapp`: é o texto da mensagem do grupo interno e pode
  * citar as pausas sugeridas; a página não o usa em nenhuma versão.
  *
- * Desde 11/12/2026 (Fernanda, transmitida pelo Flávio: "retirar essas análises
- * genéricas do relatório para o cliente... manter isso só no relatório interno"),
- * NENHUM texto escrito pela análise sai na versão do cliente: resumo da semana,
- * "por que funcionou", "o que produzir", texto das peças sem dado e a data da
- * análise (o post orgânico que vale virar anúncio fica, decisão do PO para a Avlon). O cliente vê os números, os destaques (só as
- * peças) e o glossário. O aviso técnico de miniatura também é interno.
+ * Desde 11/12/2026 a versão do cliente não leva NENHUM texto da análise escrita
+ * (resumo, "por que funcionou", "o que produzir", peças sem dado, orgânico que
+ * vale virar anúncio): Fernanda, transmitida pelo Flávio — "retirar essas
+ * análises genéricas do relatório para o cliente", "manter isso só no relatório
+ * interno", "para o cliente, mantém o básico". O cliente vê só os números.
+ * O glossário de públicos vai sem a ressalva interna e o aviso técnico de
+ * miniatura também é interno.
  */
 import type { AnaliseCriativos, DadosCriativos } from './tipos';
 
@@ -28,11 +29,6 @@ export const SINAIS_INTERNOS = ['verba_concentrada'] as const;
 
 export const PUBLICOS_PARA_O_CLIENTE =
   'Público novo: conjuntos que buscam quem ainda não conhece a marca. Quem já conhece a marca: quem visitou o perfil ou o site ou já comprou.';
-
-/** Textos escritos pela análise: só a equipe lê (11/12/2026). */
-/* O post orgânico que vale virar anúncio continua chegando ao cliente: decisão própria do PO
-   para a Avlon ("o cliente também precisa", 11/12/2026). */
-export const TEXTOS_DA_ANALISE = ['resumo_semana', 'o_que_produzir', 'sem_dado', 'gerada_em'] as const;
 
 export function dadosDoCliente(dados: DadosCriativos): DadosCriativos {
   const copia = structuredClone(dados);
@@ -59,16 +55,7 @@ export function dadosDoCliente(dados: DadosCriativos): DadosCriativos {
   return copia;
 }
 
-export function analiseDoCliente(analise: AnaliseCriativos | null): AnaliseCriativos | null {
-  if (!analise || typeof analise !== 'object') return null;
-  const copia = structuredClone(analise);
-  delete copia.pausar_substituir;
-  delete copia.notas_internas;
-  delete copia.resumo_whatsapp;
-  delete copia.uso;
-  for (const campo of TEXTOS_DA_ANALISE) delete copia[campo];
-  copia.destaques = Array.isArray(copia.destaques)
-    ? copia.destaques.map(d => ({ anuncio_id: d?.anuncio_id }))
-    : [];
-  return copia;
+/** A análise escrita é só da equipe (11/12/2026): o cliente recebe sempre `null`. */
+export function analiseDoCliente(_analise: AnaliseCriativos | null): AnaliseCriativos | null {
+  return null;
 }

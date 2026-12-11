@@ -184,8 +184,8 @@ export default function PainelCriativos({ resposta, aoTrocarSemana, trocandoSema
             )}
           </div>
 
-          {/* Na versão do cliente não há resumo escrito (11/12/2026): o balão é só da equipe. */}
-          {(interna || analise?.resumo_semana) && (
+          {/* A análise escrita é só da equipe (Fernanda, 11/12/2026): o cliente vê só os números. */}
+          {interna && (
             <div className="cp-balao" aria-live="polite">
               {analise?.resumo_semana
                 ? <p>{analise.resumo_semana}</p>
@@ -266,6 +266,7 @@ export default function PainelCriativos({ resposta, aoTrocarSemana, trocandoSema
               <Publicos grupo={grupo} lados={grupo.publicos} />
             )}
 
+            {interna && (
             <section className="cp-secao" aria-labelledby="cp-t-destaques">
               <h2 id="cp-t-destaques" className="cp-disp cp-h2">O que mais funcionou</h2>
               {!analise ? (
@@ -290,6 +291,7 @@ export default function PainelCriativos({ resposta, aoTrocarSemana, trocandoSema
                 </ul>
               )}
             </section>
+            )}
 
             <section className="cp-secao" aria-labelledby="cp-t-ranking">
               <h2 id="cp-t-ranking" className="cp-disp cp-h2">Ranking dos anúncios</h2>
