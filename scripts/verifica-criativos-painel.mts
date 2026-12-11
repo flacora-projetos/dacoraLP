@@ -135,10 +135,12 @@ try {
   {
     const marcada: any = structuredClone(dadosRecente);
     marcada.pecas[0].nome = '[03/12] ❌';
+    marcada.pecas[0].miniatura = { src: 'x', alt: 'Criativo [03/12] ❌' };
     marcada.pecas[1].nome = 'POST 02/12 ✅ teste';
     marcada.pecas[1].conjunto = 'IG 30D ⚠️ | FEED';
     const limpa = dadosDoCliente(marcada);
     assert.equal(limpa.pecas[0].nome, '[03/12]');
+    assert.equal(limpa.pecas[0].miniatura.alt, 'Criativo [03/12]');
     assert.equal(limpa.pecas[1].nome, 'POST 02/12 teste');
     assert.equal(limpa.pecas[1].conjunto, 'IG 30D | FEED');
     assert.equal(marcada.pecas[0].nome, '[03/12] ❌', 'a versão interna não muda');
