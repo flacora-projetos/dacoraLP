@@ -41,6 +41,8 @@ export interface SugestaoPeca {
   acao: 'pausar' | string;
   motivo: string;
   criterio: string;
+  /** Gravado pelo OpenClaw desde a fase 2 (11/12/2026); ausente em semanas anteriores. */
+  numero?: number;
 }
 
 export interface PecaCriativa {
