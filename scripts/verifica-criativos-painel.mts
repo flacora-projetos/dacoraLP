@@ -4,14 +4,16 @@
  * NENHUM campo interno, em nenhum nível do JSON.
  */
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import handler from '../api/relatorio-publico.ts';
 import { separarChave, lerPainelCriativos } from '../api/_criativos-painel.ts';
 import { respostaDemo } from '../src/criativos/demo.ts';
 import { CAMPOS_INTERNOS } from '../src/criativos/versao-cliente.ts';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { register } from 'node:module';
+import { build } from 'esbuild';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const SLUG = 'loja_exemplo';
 /* Contrato revisto em 10/12: token de 64 hexadecimais, slug com "_" e sem "-". */
@@ -193,11 +195,22 @@ try {
   const [maior, menor] = [...sugeridas].sort((a: any, b: any) => b.metricas.investimento - a.metricas.investimento);
   maior.sugestao.numero = 7;
   menor.sugestao.numero = 3;
-  // O CSS da página não carrega fora do navegador: nesta checagem ele vira módulo vazio.
-  register('data:text/javascript,' + encodeURIComponent(
-    'export async function load(url, ctx, next) { return url.endsWith(".css") ? { format: "module", source: "", shortCircuit: true } : next(url, ctx); }'
-  ));
-  const { default: PainelCriativos } = await import('../src/criativos/PainelCriativos.tsx');
+  // O CSS da página não carrega fora do navegador: a página é empacotada com o CSS vazio
+  // (esbuild) e importada do pacote — não depende de gancho de carregamento do Node,
+  // que muda de versão para versão (o da Vercel devolvia o módulo vazio).
+  const pacote = await build({
+    entryPoints: [fileURLToPath(new URL('../src/criativos/PainelCriativos.tsx', import.meta.url))],
+    bundle: true, write: false, format: 'esm', platform: 'node', packages: 'external',
+    jsx: 'automatic', loader: { '.css': 'empty' }, logLevel: 'silent',
+  });
+  // Em node_modules (descartável, fora do Git), para o pacote achar o react do projeto;
+  // nome fixo, sobrescrito a cada execução.
+  const pastaPacote = fileURLToPath(new URL('../node_modules/.cache/verifica-criativos/', import.meta.url));
+  mkdirSync(pastaPacote, { recursive: true });
+  const arquivoPacote = join(pastaPacote, 'painel.mjs');
+  writeFileSync(arquivoPacote, pacote.outputFiles[0].text);
+  const { default: PainelCriativos } = await import(pathToFileURL(arquivoPacote).href);
+  assert.equal(typeof PainelCriativos, 'function', 'a página carregou fora do navegador');
   const html = renderToStaticMarkup(createElement(PainelCriativos as any, { resposta: comNumero }));
   const aPartirDasPausas = html.slice(html.indexOf('cp-t-pausas'));
   assert.ok(aPartirDasPausas.includes('aria-label="Sugestão 3"') && aPartirDasPausas.includes('aria-label="Sugestão 7"'), 'a página mostra o número gravado');
