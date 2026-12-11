@@ -14,7 +14,7 @@
  */
 import type { AnaliseCriativos, DadosCriativos } from './tipos';
 
-export const CAMPOS_INTERNOS = ['sugestao', 'pausar_substituir', 'notas_internas', 'pausa', 'resumo_whatsapp', 'uso', 'verba_concentrada'] as const;
+export const CAMPOS_INTERNOS = ['sugestao', 'pausar_substituir', 'notas_internas', 'pausa', 'resumo_whatsapp', 'uso', 'verba_concentrada', 'pausado'] as const;
 
 /** Sinais que só a equipe vê (11/12/2026): "verba concentrada" fala do que a Dácora ajusta. */
 export const SINAIS_INTERNOS = ['verba_concentrada'] as const;
@@ -25,6 +25,8 @@ export function dadosDoCliente(dados: DadosCriativos): DadosCriativos {
     for (const peca of copia.pecas) {
       if (!peca || typeof peca !== 'object') continue;
       delete peca.sugestao;
+      /* "Pausado" fala do que a Dácora operou na conta (11/12/2026): só a equipe vê. */
+      delete peca.pausado;
       if (Array.isArray(peca.sinais)) {
         peca.sinais = peca.sinais.filter(s => !(SINAIS_INTERNOS as readonly string[]).includes(s?.tipo));
       }

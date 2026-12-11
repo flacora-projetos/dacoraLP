@@ -319,3 +319,10 @@
 .cp-raiz .cp-sinal { font-size: 14px; line-height: 1.4; color: var(--tx); padding: 8px 12px; border-radius: 12px; background: var(--sf); border-left: 4px solid var(--hl); }
 .cp-raiz .cp-sinal--verba_concentrada { border-left-color: var(--acc); }
 .cp-raiz .cp-sinal-nome { font-weight: 700; }
+
+/* Público novo × quem já conhece a marca (11/12/2026, Aphase). */
+.cp-publicos { margin-top: 28px; }
+.cp-publicos-lista { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.cp-publico { background: var(--sf); border: 1px solid var(--ln); border-radius: var(--raio-c); padding: 14px 16px; }
+.cp-publico-nome { margin: 0 0 8px; font-weight: 700; }
+.cp-publico-conta { font-weight: 400; font-size: 13px; opacity: .7; }
