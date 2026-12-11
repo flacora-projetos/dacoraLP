@@ -27,6 +27,9 @@ const dadosRecente = structuredClone(demo.semana.dados);
 dadosRecente.pecas[0].miniatura = { src: `storage://criativos-miniaturas/${SLUG}/2026-12-03/demo-v01.jpg`, alt: 'a' };
 dadosRecente.pecas[1].miniatura = { src: `storage://criativos-miniaturas/outro_cliente/2026-12-03/demo-v02.jpg`, alt: 'b' };
 dadosRecente.pecas[2].miniatura = { src: 'https://cdn.exemplo.com/x.jpg', alt: 'c' };
+/* Posts orgânicos (Avlon, 11/12/2026): mesma assinatura e mesma conferência de caminho. */
+dadosRecente.organico!.posts[0].miniatura = { src: `storage://criativos-miniaturas/${SLUG}/2026-12-03/ig_demo1.jpg`, alt: 'p' };
+dadosRecente.organico!.posts[1].miniatura = { src: `storage://criativos-miniaturas/outro_cliente/2026-12-03/ig_demo2.jpg`, alt: 'q' };
 const analiseRecente = structuredClone(demo.semana.analise);
 const SEMANAS = [
   { semana_inicio: '2026-12-03', semana_fim: '2026-12-09', dados: dadosRecente, analise: analiseRecente },
@@ -103,6 +106,8 @@ try {
   assert.equal(ci.semana.dados.pecas[1].miniatura, null, 'caminho de outro cliente não é assinado');
   assert.ok(ci.semana.dados.pecas[1].motivo_sem_miniatura);
   assert.equal(ci.semana.dados.pecas[2].miniatura, null, 'endereço fora do bucket privado não é servido');
+  assert.match(ci.semana.dados.organico.posts[0].miniatura.src, /sign\/criativos-miniaturas\/loja_exemplo\/2026-12-03\/ig_demo1\.jpg/, 'post orgânico é assinado');
+  assert.equal(ci.semana.dados.organico.posts[1].miniatura, null, 'post de outro cliente não é assinado');
 
   /* 4. Cliente: NENHUM campo interno, em nenhum nível. */
   const cliente = await lerPainelCriativos(`${SLUG}-${TOKEN_CLIENTE}`, null, { assinar });
@@ -121,6 +126,10 @@ try {
     'tokens_entrada',
   ]) assert.ok(!texto.includes(pedaco), `texto interno apareceu na versão do cliente: ${pedaco.slice(0, 40)}`);
   assert.ok(cc.semana.analise.resumo_semana, 'o resto da análise continua');
+  /* Avlon (PO, 11/12/2026: "o cliente também precisa"): loja, linhas, orgânico e o post sugerido chegam ao cliente. */
+  assert.ok(cc.semana.dados.loja && cc.semana.dados.linhas?.length && cc.semana.dados.organico?.posts?.length);
+  assert.ok(cc.semana.analise.organico_para_anuncio?.length, 'o post que vale virar anúncio chega ao cliente');
+  assert.ok(cc.semana.dados.pecas.some((p: any) => p.estreante) && cc.semana.dados.pecas.some((p: any) => p.publicos?.length > 1));
   /* Sinais (11/12/2026): "verba concentrada" é só da equipe; "cansaço" o cliente vê. */
   const sinaisCliente = cc.semana.dados.pecas.flatMap((p: any) => (p.sinais ?? []).map((s: any) => s.tipo));
   assert.ok(!sinaisCliente.includes('verba_concentrada'), 'sinal interno vazou para o cliente');

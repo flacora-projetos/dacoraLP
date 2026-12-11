@@ -342,3 +342,18 @@
 .cp-publico { background: var(--sf); border: 1px solid var(--ln); border-radius: var(--raio-c); padding: 14px 16px; }
 .cp-publico-nome { margin: 0 0 8px; font-weight: 700; }
 .cp-publico-conta { font-weight: 400; font-size: 13px; opacity: .7; }
+/* Avlon (11/12/2026): loja ao lado das compras da Meta, peça juntada por público, linhas e orgânico. */
+.cp-loja { margin-top: 14px; padding: 12px 14px; border-radius: var(--raio-c); border: 1px solid var(--ln); background: var(--sf); }
+.cp-loja-numeros { font-size: 16px; margin: 4px 0; }
+.cp-loja-detalhe { color: var(--t2); font-size: 14px; }
+.cp-por-publico { margin-top: 6px; font-size: 13px; color: var(--t2); }
+.cp-por-publico summary { cursor: pointer; }
+.cp-por-publico ul { display: grid; gap: 2px; margin-top: 6px; }
+.cp-por-publico li { display: flex; justify-content: space-between; gap: 12px; }
+.cp-compacta-detalhe { display: block; font-size: 13px; color: var(--t2); }
+.cp-linhas { display: grid; gap: 10px; margin-top: 14px; }
+.cp-linha-produto { padding: 12px 0; border-bottom: 1px solid var(--ln); }
+.cp-linha-produto:last-child { border-bottom: 0; }
+.cp-linha-produto-cabeca { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.cp-organico { display: grid; gap: 14px; margin-top: 14px; }
+@media (min-width: 760px) { .cp-organico { grid-template-columns: 1fr 1fr; } }

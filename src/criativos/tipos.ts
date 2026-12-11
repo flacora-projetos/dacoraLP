@@ -88,6 +88,12 @@ export interface PecaCriativa {
   sinais?: SinalPeca[];
   /** Só na versão interna: a rota do portal remove na versão do cliente. */
   sugestao?: SugestaoPeca | null;
+  /** Peça no ar há poucos dias (Avlon, 11/12/2026): não é julgada. */
+  estreante?: boolean;
+  /** Linha de produto achada pelo nome (Avlon). */
+  linha?: string | null;
+  /** A mesma peça em vários públicos, juntada numa linha (Avlon). */
+  publicos?: Array<{ anuncio_id: string; conjunto: string | null; investimento: number | null; resultados: number | null }>;
   /** Público do conjunto (cliente com públicos ligados). */
   publico?: 'novo' | 'base' | 'nao_identificado' | string;
   /** Pausado durante a semana (lido na Meta). Só na versão interna. */
@@ -121,13 +127,36 @@ export interface AnotacoesDeLeads {
   avisos: string[];
 }
 
+/** Resumo por linha de produto (Avlon, 11/12/2026). */
+export interface LinhaDeProduto {
+  nome: string;
+  investimento: number | null;
+  anuncios: number;
+  por_grupo: Array<{ grupo: string; rotulo: string | null; resultado_rotulo: string | null; investimento: number | null; resultados: number | null }>;
+  lider_anuncio_id: string | null;
+}
+
+/** Instagram orgânico da semana (Avlon, 11/12/2026). */
+export interface PostOrganico {
+  id: string;
+  tipo: string;
+  data: string;
+  titulo: string;
+  link: string | null;
+  miniatura: { src: string; alt: string } | null;
+  metricas: {
+    visualizacoes: number | null; alcance: number | null; interacoes: number | null; curtidas: number | null;
+    comentarios: number | null; salvamentos: number | null; compartilhamentos: number | null;
+  };
+}
+
 export interface DadosCriativos {
   versao: 1;
   cliente: { slug: string; nome: string };
   periodo: { inicio: string; fim: string; rotulo: string };
   moeda: string;
   fonte: string;
-  resumo: { investimento: number | null; anuncios: number; com_dado: number; sem_dado: number };
+  resumo: { investimento: number | null; anuncios: number; com_dado: number; sem_dado: number; estreantes?: number };
   grupos: GrupoCriativos[];
   pecas: PecaCriativa[];
   criterios: {
@@ -142,11 +171,17 @@ export interface DadosCriativos {
     publicos?: string;
     /** Explicação de finalização de compra, quando algum grupo mede isso. */
     finalizacao?: string;
+    estreantes?: string;
+    mesma_peca?: string;
     /** Grupos por cidade (Dr. Lucas). */
     cidade?: string;
     /** O que é o bloco de anotações. */
     anotacoes?: string;
   };
+  linhas?: LinhaDeProduto[];
+  organico?: { fonte: string; publicacoes: number; completo: boolean; criterio: string; posts: PostOrganico[] };
+  /** Total da loja pelo Google Analytics: nunca se soma às compras da Meta. */
+  loja?: { fonte: string; compras: number | null; receita: number | null; origem_facebook_instagram: { compras: number; receita: number } | null; explicacao: string };
   /** Janela de julgamento, quando o cliente tem uma (Dr. Lucas: 28 dias). */
   janela?: { dias: number; inicio: string | null; fim: string };
   /** O que o cliente anotou sobre os contatos do formulário. */
@@ -163,6 +198,8 @@ export interface AnaliseCriativos {
   destaques: Array<{ anuncio_id: string; por_que: string }>;
   o_que_produzir: string[];
   sem_dado: string;
+  /** Posts orgânicos que valem virar anúncio (Avlon); o cliente vê. */
+  organico_para_anuncio?: Array<{ post_id: string; por_que: string }>;
   /** Só na versão interna. */
   pausar_substituir?: Array<{ anuncio_id: string; por_que: string; substituir_por: string }>;
   /** Só na versão interna. */
