@@ -11,7 +11,7 @@
  */
 import { useEffect, useMemo, useState } from 'react';
 import './criativos.css';
-import type { DadosCriativos, GrupoCriativos, PecaCriativa, PostOrganico, RespostaPainelCriativos } from './tipos';
+import type { AnotacoesDeLeads, DadosCriativos, GrupoCriativos, LadoDoPublico, PecaCriativa, PostOrganico, RespostaPainelCriativos } from './tipos';
 import {
   FORMATOS,
   VAZIO,
@@ -47,8 +47,10 @@ const ORDENS: Array<{ id: Ordem; rotulo: string }> = [
   { id: 'investimento', rotulo: 'Investimento' },
 ];
 
+/* Com janela de julgamento (conta pequena), o ranking segue os números da janela, os
+   mesmos que decidiram "dado suficiente"; a semana continua visível em cada linha. */
 function valorParaOrdem(peca: PecaCriativa, ordem: Ordem): number | null {
-  const m = peca.metricas ?? ({} as PecaCriativa['metricas']);
+  const m = (peca.metricas_janela ?? peca.metricas ?? {}) as Partial<PecaCriativa['metricas']>;
   const v = ordem === 'custo' ? m.custo_por_resultado : ordem === 'ctr' ? m.ctr : ordem === 'cpc' ? m.cpc : m.investimento;
   return typeof v === 'number' && Number.isFinite(v) ? v : null;
 }
@@ -87,10 +89,12 @@ export default function PainelCriativos({ resposta, aoTrocarSemana, trocandoSema
   const { versao, cliente, semanas, semana } = resposta;
   const { dados, analise } = semana;
   const interna = versao === 'interna';
-  /* Maior investimento primeiro: grupos com pouco gasto vão para o fim das abas. */
+  /* Maior investimento primeiro: grupos com pouco gasto vão para o fim das abas. Com janela
+     de julgamento (conta pequena), vale o investimento da janela: uma semana de R$ 40 por
+     grupo não diz qual é o principal. */
   const grupos = useMemo(
     () => (Array.isArray(dados.grupos) ? [...dados.grupos] : [])
-      .sort((a, b) => (b.investimento ?? -1) - (a.investimento ?? -1)),
+      .sort((a, b) => ((b.janela?.investimento ?? b.investimento) ?? -1) - ((a.janela?.investimento ?? a.investimento) ?? -1)),
     [dados.grupos],
   );
   const pecas = Array.isArray(dados.pecas) ? dados.pecas : [];
@@ -114,10 +118,13 @@ export default function PainelCriativos({ resposta, aoTrocarSemana, trocandoSema
   /* Mesma peça em públicos diferentes (frio × remarketing) aparece duas vezes no grupo:
      só nesse caso a linha ganha o nome do conjunto, para não parecer repetida. */
   const nomesRepetidos = new Set(pecasDoGrupo.map(p => p.nome).filter((n, i, todos) => todos.indexOf(n) !== i));
+  const rotuloDoPublico = new Map((grupo?.publicos ?? []).map(l => [l.id, l.rotulo]));
   const metaDaPeca = (peca: PecaCriativa) => [
+    peca.pausado ? 'Já pausado' : null,
     peca.estreante ? 'Nova' : null,
     FORMATOS[peca.formato] ?? FORMATOS.desconhecido,
     rotuloIdade(peca.idade),
+    peca.publico ? rotuloDoPublico.get(peca.publico) ?? null : null,
     peca.linha ?? null,
     Array.isArray(peca.publicos) && peca.publicos.length > 1 ? `em ${peca.publicos.length} públicos` : null,
     nomesRepetidos.has(peca.nome) && peca.conjunto ? peca.conjunto : null,
@@ -244,6 +251,17 @@ export default function PainelCriativos({ resposta, aoTrocarSemana, trocandoSema
                 {ehVendas(grupo) && <Numero rotulo="Retorno" valor={fmtRetorno(retornoDoGrupo(grupo))} detalhe={`Receita ${fmtMoeda(grupo.receita)}`} />}
               </dl>
             )}
+            {grupo.janela && (
+              <p className="cp-miudo cp-janela-grupo">
+                Nos últimos {grupo.janela.dias} dias: {fmtMoeda(grupo.janela.investimento)} investidos,
+                {' '}{fmtInteiro(grupo.janela.resultados)} {(grupo.resultado?.rotulo || 'resultados').toLowerCase()} e
+                {' '}{(grupo.resultado?.custo_rotulo || 'custo por resultado').toLowerCase()} de {fmtMoeda(grupo.janela.custo_medio_por_resultado)}.
+              </p>
+            )}
+
+            {Array.isArray(grupo.publicos) && grupo.publicos.length > 0 && (
+              <Publicos grupo={grupo} lados={grupo.publicos} />
+            )}
 
             <section className="cp-secao" aria-labelledby="cp-t-destaques">
               <h2 id="cp-t-destaques" className="cp-disp cp-h2">O que mais funcionou</h2>
@@ -261,6 +279,7 @@ export default function PainelCriativos({ resposta, aoTrocarSemana, trocandoSema
                         <p className="cp-meta">{metaDaPeca(d.peca)}</p>
                         <Sinais peca={d.peca} />
                         <Metricas peca={d.peca} grupo={grupo} />
+                        <Janela peca={d.peca} grupo={grupo} />
                         <p className="cp-porque"><span className="cp-porque-rotulo">Por que funcionou</span>{d.por_que}</p>
                       </div>
                     </li>
@@ -271,7 +290,10 @@ export default function PainelCriativos({ resposta, aoTrocarSemana, trocandoSema
 
             <section className="cp-secao" aria-labelledby="cp-t-ranking">
               <h2 id="cp-t-ranking" className="cp-disp cp-h2">Ranking dos anúncios</h2>
-              <p className="cp-sub">Só os anúncios com dado suficiente, comparados dentro de {grupo.rotulo.toLowerCase()}.</p>
+              <p className="cp-sub">
+                Só os anúncios com dado suficiente, comparados dentro de {dados.criterios?.cidade ? grupo.rotulo : grupo.rotulo.toLowerCase()}.
+                {grupo.janela ? ` A ordem segue os últimos ${grupo.janela.dias} dias; cada linha mostra a semana e, embaixo, os ${grupo.janela.dias} dias.` : ''}
+              </p>
               {comDado.length === 0 ? (
                 <p className="cp-vazio">Nenhum anúncio deste grupo teve dado suficiente nesta semana.</p>
               ) : (
@@ -299,9 +321,10 @@ export default function PainelCriativos({ resposta, aoTrocarSemana, trocandoSema
                           <p className="cp-linha-nome">{peca.nome}</p>
                           <p className="cp-meta">{metaDaPeca(peca)}</p>
                           <Sinais peca={peca} />
-                          <Publicos peca={peca} grupo={grupo} />
+                          <PorPublico peca={peca} grupo={grupo} />
                         </div>
                         <Metricas peca={peca} grupo={grupo} realce={ordem} />
+                        <Janela peca={peca} grupo={grupo} />
                       </li>
                     ))}
                   </ol>
@@ -336,7 +359,7 @@ export default function PainelCriativos({ resposta, aoTrocarSemana, trocandoSema
                   {semDado.map(peca => (
                     <li key={peca.anuncio_id}>
                       <Miniatura peca={peca} mini />
-                      <span className="cp-compacta-nome">{peca.nome}</span>
+                      <span className="cp-compacta-nome">{peca.nome}{peca.pausado ? ' · já pausado' : ''}</span>
                       <span className="cp-compacta-valor">{fmtMoeda(peca.metricas?.investimento)}</span>
                     </li>
                   ))}
@@ -372,7 +395,7 @@ export default function PainelCriativos({ resposta, aoTrocarSemana, trocandoSema
                           <Miniatura peca={peca} mini />
                           <div>
                             <p className="cp-linha-nome">{peca.nome}</p>
-                            <p className="cp-meta">{grupoPorId.get(peca.grupo)?.rotulo ?? peca.grupo} · {fmtMoeda(peca.metricas?.investimento)} investidos</p>
+                            <p className="cp-meta">{grupoPorId.get(peca.grupo)?.rotulo ?? peca.grupo} · {fmtMoeda(peca.metricas?.investimento)} investidos{dados.janela ? ' na semana' : ''}</p>
                           </div>
                         </div>
                         <p className="cp-pausa-motivo">{peca.sugestao?.motivo}</p>
@@ -397,6 +420,8 @@ export default function PainelCriativos({ resposta, aoTrocarSemana, trocandoSema
           </section>
         )}
 
+        {dados.anotacoes && <Anotacoes anotacoes={dados.anotacoes} />}
+
         <section className="cp-secao cp-como-ler" aria-labelledby="cp-t-como-ler">
           <h2 id="cp-t-como-ler" className="cp-disp cp-h3">Como ler este painel</h2>
           <dl className="cp-glossario">
@@ -410,8 +435,17 @@ export default function PainelCriativos({ resposta, aoTrocarSemana, trocandoSema
             {pecas.some(p => Array.isArray(p.sinais)) && (
               <div><dt>Frequência</dt><dd>Quantas vezes, em média, cada pessoa viu o anúncio na semana. Muito alta indica que o público já cansou da peça.</dd></div>
             )}
+            {dados.criterios?.cidade && (
+              <div><dt>Cidades</dt><dd>{dados.criterios.cidade}</dd></div>
+            )}
+            {dados.criterios?.anotacoes && (
+              <div><dt>Anotações sobre os contatos</dt><dd>{dados.criterios.anotacoes}</dd></div>
+            )}
             {dados.criterios?.verba_concentrada && (
               <div><dt>Verba concentrada</dt><dd>{dados.criterios.verba_concentrada}</dd></div>
+            )}
+            {dados.criterios?.publicos && (
+              <div><dt>Público novo × quem já conhece a marca</dt><dd>{dados.criterios.publicos}</dd></div>
             )}
             {dados.criterios?.cansaco && (
               <div><dt>Cansaço</dt><dd>{dados.criterios.cansaco}</dd></div>
@@ -446,6 +480,29 @@ export default function PainelCriativos({ resposta, aoTrocarSemana, trocandoSema
   );
 }
 
+/** Público novo × quem já conhece a marca, com os números que o OpenClaw calculou. */
+function Publicos({ grupo, lados }: { grupo: GrupoCriativos; lados: LadoDoPublico[] }) {
+  const vendas = ehVendas(grupo);
+  return (
+    <section className="cp-publicos" aria-labelledby={`cp-t-publicos-${grupo.id}`}>
+      <h2 id={`cp-t-publicos-${grupo.id}`} className="cp-disp cp-h3">Público novo × quem já conhece a marca</h2>
+      <ul className="cp-publicos-lista">
+        {lados.map(lado => (
+          <li key={lado.id} className={`cp-publico cp-publico--${lado.id}`}>
+            <p className="cp-publico-nome">{lado.rotulo} <span className="cp-publico-conta">{fmtInteiro(lado.anuncios)} anúncios</span></p>
+            <dl className="cp-metricas">
+              <div className="cp-metrica"><dt>Investimento</dt><dd>{fmtMoeda(lado.investimento)}</dd></div>
+              <div className="cp-metrica"><dt>{grupo.resultado?.rotulo || 'Resultados'}</dt><dd>{fmtInteiro(lado.resultados)}</dd></div>
+              <div className="cp-metrica"><dt>{grupo.resultado?.custo_rotulo || 'Custo por resultado'}</dt><dd>{fmtMoeda(lado.custo_por_resultado)}</dd></div>
+              {vendas && <div className="cp-metrica"><dt>Receita</dt><dd>{fmtMoeda(lado.receita)}</dd></div>}
+            </dl>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 const NOMES_DOS_SINAIS: Record<string, string> = {
   verba_concentrada: 'Verba concentrada',
   cansaco: 'Sinal de cansaço',
@@ -463,6 +520,77 @@ function Sinais({ peca }: { peca: PecaCriativa }) {
         </li>
       ))}
     </ul>
+  );
+}
+
+/** Os números da janela de julgamento, embaixo dos da semana. */
+function Janela({ peca, grupo }: { peca: PecaCriativa; grupo: GrupoCriativos }) {
+  const j = peca.metricas_janela;
+  if (!j || !grupo.janela) return null;
+  return (
+    <p className="cp-janela">
+      <span className="cp-porque-rotulo">Últimos {grupo.janela.dias} dias</span>
+      {fmtMoeda(j.investimento)} investidos · {fmtInteiro(j.resultados)} {(grupo.resultado?.rotulo || 'resultados').toLowerCase()} · {(grupo.resultado?.custo_rotulo || 'custo por resultado').toLowerCase()} de {fmtMoeda(j.custo_por_resultado)}
+    </p>
+  );
+}
+
+/* A coluna "Contatos" vem sempre primeiro, fora desta lista. */
+const COLUNAS_DAS_ANOTACOES: Array<{ id: 'agendou' | 'agendou_nao_veio' | 'conversou_sem_agendar' | 'nao_respondeu' | 'numero_errado' | 'outra' | 'sem_anotacao'; rotulo: string }> = [
+  { id: 'agendou', rotulo: 'Agendaram' },
+  { id: 'agendou_nao_veio', rotulo: 'Agendaram e faltaram' },
+  { id: 'conversou_sem_agendar', rotulo: 'Conversaram, sem agendar' },
+  { id: 'nao_respondeu', rotulo: 'Não responderam' },
+  { id: 'numero_errado', rotulo: 'Número errado' },
+  { id: 'outra', rotulo: 'Outra anotação' },
+  { id: 'sem_anotacao', rotulo: 'Sem anotação' },
+];
+
+/** O que o cliente anotou sobre os contatos. Retorno dele: separado dos números da Meta. */
+function Anotacoes({ anotacoes }: { anotacoes: AnotacoesDeLeads }) {
+  const linhas = (Array.isArray(anotacoes.pecas) ? anotacoes.pecas : [])
+    .flatMap(p => (Array.isArray(p.cidades) ? p.cidades : []).map((c, i) => ({ peca: p.nome, primeira: i === 0, total: p.cidades.length, c })));
+  /* Coluna toda zerada (ex.: "outra anotação") não entra; "agendaram" e "sem anotação" ficam sempre. */
+  const colunas = COLUNAS_DAS_ANOTACOES.filter(col => col.id === 'agendou' || col.id === 'sem_anotacao'
+    || linhas.some(l => typeof l.c[col.id] === 'number' && (l.c[col.id] as number) > 0));
+  return (
+    <section className="cp-secao cp-secao--anotacoes" aria-labelledby="cp-t-anotacoes">
+      <h2 id="cp-t-anotacoes" className="cp-disp cp-h2">O que aconteceu com os contatos</h2>
+      <p className="cp-sub">
+        {anotacoes.fonte}. Contatos de {diaMes(anotacoes.periodo?.inicio)} a {diaMes(anotacoes.periodo?.fim)}, pela cidade escolhida no formulário.
+        {' '}{fmtInteiro(anotacoes.anotados)} de {fmtInteiro(anotacoes.leads)} com anotação.
+        {' '}Não é número da Meta e não entra no julgamento das peças.
+      </p>
+      {linhas.length === 0 ? (
+        <p className="cp-vazio">Nenhum contato pelo formulário neste período.</p>
+      ) : (
+        <div className="cp-tabela-rolagem">
+          <table className="cp-tabela">
+            <thead>
+              <tr>
+                <th scope="col">Peça</th>
+                <th scope="col">Cidade</th>
+                <th scope="col">Contatos</th>
+                {colunas.map(col => <th key={col.id} scope="col">{col.rotulo}</th>)}
+              </tr>
+            </thead>
+            <tbody>
+              {linhas.map(({ peca, primeira, total, c }) => (
+                <tr key={`${peca}|${c.cidade}`}>
+                  {primeira && <th scope="row" rowSpan={total}>{peca}</th>}
+                  <td>{c.cidade}</td>
+                  <td>{fmtInteiro(c.leads)}</td>
+                  {colunas.map(col => <td key={col.id}>{fmtInteiro(c[col.id])}</td>)}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      {Array.isArray(anotacoes.avisos) && anotacoes.avisos.length > 0 && (
+        <ul className="cp-avisos-anotacoes">{anotacoes.avisos.map((a, i) => <li key={i}>{a}</li>)}</ul>
+      )}
+    </section>
   );
 }
 
@@ -546,10 +674,10 @@ function Loja({ loja }: { loja: DadosCriativos['loja'] }) {
 }
 
 /** Abertura da peça juntada por público (Avlon): o conjunto de cada anúncio. */
-function Publicos({ peca, grupo }: { peca: PecaCriativa; grupo: GrupoCriativos }) {
+function PorPublico({ peca, grupo }: { peca: PecaCriativa; grupo: GrupoCriativos }) {
   if (!Array.isArray(peca.publicos) || peca.publicos.length < 2) return null;
   return (
-    <details className="cp-publicos">
+    <details className="cp-por-publico">
       <summary>Ver por público ({peca.publicos.length})</summary>
       <ul>
         {peca.publicos.map(p => (

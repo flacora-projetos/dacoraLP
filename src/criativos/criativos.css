@@ -320,14 +320,36 @@
 .cp-raiz .cp-sinal--verba_concentrada { border-left-color: var(--acc); }
 .cp-raiz .cp-sinal-nome { font-weight: 700; }
 
+/* Janela de julgamento e anotações do cliente sobre os contatos (Dr. Lucas, 11/12/2026). */
+.cp-janela { margin-top: 8px; padding: 8px 12px; border-radius: 12px; background: var(--sf); font-size: 14px; color: var(--tx); font-variant-numeric: tabular-nums; }
+.cp-linha .cp-janela { grid-column: 1 / -1; }
+@media (min-width: 900px) { .cp-linha .cp-janela { grid-column: 3; } }
+.cp-janela-grupo { margin: -8px 0 18px; }
+.cp-tabela-rolagem { margin-top: 14px; overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--ln); border-radius: var(--raio-b); }
+.cp-tabela { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+.cp-tabela th, .cp-tabela td { padding: 10px 12px; text-align: right; border-bottom: 1px solid var(--ln); white-space: nowrap; }
+.cp-tabela thead th { font: 600 12px/1.3 var(--f-t); letter-spacing: .06em; text-transform: uppercase; color: var(--t2); background: var(--sf); white-space: normal; min-width: 84px; vertical-align: bottom; }
+.cp-tabela th:first-child, .cp-tabela td:first-child, .cp-tabela tbody th, .cp-tabela tbody th + td { text-align: left; }
+.cp-tabela tbody th { font-weight: 600; vertical-align: top; }
+.cp-tabela tbody tr:last-child th, .cp-tabela tbody tr:last-child td { border-bottom: 0; }
+.cp-avisos-anotacoes { margin-top: 10px; display: grid; gap: 4px; font-size: 14px; color: var(--t2); }
+.cp-tabela tbody th, .cp-tabela thead th:first-child { position: sticky; left: 0; z-index: 1; white-space: normal; min-width: 104px; max-width: 132px; background: var(--bg); box-shadow: 1px 0 0 var(--ln); }
+.cp-tabela thead th:first-child { background: var(--sf); }
+@media (min-width: 900px) { .cp-tabela tbody th, .cp-tabela thead th:first-child { max-width: none; } }
+/* Público novo × quem já conhece a marca (11/12/2026, Aphase). */
+.cp-publicos { margin-top: 28px; }
+.cp-publicos-lista { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.cp-publico { background: var(--sf); border: 1px solid var(--ln); border-radius: var(--raio-c); padding: 14px 16px; }
+.cp-publico-nome { margin: 0 0 8px; font-weight: 700; }
+.cp-publico-conta { font-weight: 400; font-size: 13px; opacity: .7; }
 /* Avlon (11/12/2026): loja ao lado das compras da Meta, peça juntada por público, linhas e orgânico. */
 .cp-loja { margin-top: 14px; padding: 12px 14px; border-radius: var(--raio-c); border: 1px solid var(--ln); background: var(--sf); }
 .cp-loja-numeros { font-size: 16px; margin: 4px 0; }
 .cp-loja-detalhe { color: var(--t2); font-size: 14px; }
-.cp-publicos { margin-top: 6px; font-size: 13px; color: var(--t2); }
-.cp-publicos summary { cursor: pointer; }
-.cp-publicos ul { display: grid; gap: 2px; margin-top: 6px; }
-.cp-publicos li { display: flex; justify-content: space-between; gap: 12px; }
+.cp-por-publico { margin-top: 6px; font-size: 13px; color: var(--t2); }
+.cp-por-publico summary { cursor: pointer; }
+.cp-por-publico ul { display: grid; gap: 2px; margin-top: 6px; }
+.cp-por-publico li { display: flex; justify-content: space-between; gap: 12px; }
 .cp-compacta-detalhe { display: block; font-size: 13px; color: var(--t2); }
 .cp-linhas { display: grid; gap: 10px; margin-top: 14px; }
 .cp-linha-produto { padding: 12px 0; border-bottom: 1px solid var(--ln); }
