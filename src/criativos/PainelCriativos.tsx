@@ -3,8 +3,8 @@
  *
  * Só apresenta: tudo o que decide (grupo, dado suficiente, sugestão de pausa)
  * vem pronto do OpenClaw, e o que é interno já chega removido pelo servidor
- * na versão do cliente. A ordem das pausas (maior investimento primeiro) é a
- * numeração que a aprovação pelo WhatsApp vai usar na fase 2.
+ * na versão do cliente. O número de cada sugestão de pausa vem gravado na semana
+ * (`sugestao.numero`) e é o que a aprovação pelo WhatsApp resolve.
  *
  * Identidade "Boca do Povo" (a mesma da Nomilume), escopada em `.cp-raiz`
  * (`criativos.css`) para não vazar para o resto do portal.
@@ -113,12 +113,16 @@ export default function PainelCriativos({ resposta, aoTrocarSemana, trocandoSema
     .map(d => ({ ...d, peca: porId.get(d.anuncio_id) }))
     .filter((d): d is typeof d & { peca: PecaCriativa } => Boolean(d.peca) && d.peca!.grupo === grupo?.id);
 
-  /* A numeração das pausas é global (vale para todos os grupos) e segue o
-     maior investimento: é o número que a Fernanda vai responder no WhatsApp. */
+  /* O número de cada sugestão vem GRAVADO pelo OpenClaw (`sugestao.numero`, fase 2,
+     11/12/2026): é o número que a Fernanda responde no grupo e que o código resolve
+     para pausar. A página só mostra. Semana gravada antes da fase 2 não tem o campo;
+     aí vale a ordem antiga (maior investimento), que é a mesma regra. */
   const pausas = interna
     ? pecas
       .filter(p => p.sugestao && p.sugestao.acao === 'pausar')
       .sort((a, b) => (b.metricas?.investimento ?? -1) - (a.metricas?.investimento ?? -1))
+      .map((peca, i) => ({ peca, numero: peca.sugestao?.numero ?? i + 1 }))
+      .sort((a, b) => a.numero - b.numero)
     : [];
   const explicacaoPausa = new Map((analise?.pausar_substituir ?? []).map(p => [p.anuncio_id, p]));
   const grupoPorId = new Map(grupos.map(g => [g.id, g]));
@@ -321,11 +325,11 @@ export default function PainelCriativos({ resposta, aoTrocarSemana, trocandoSema
               <p className="cp-vazio">Nenhuma sugestão de pausa nesta semana.</p>
             ) : (
               <ol className="cp-pausas">
-                {pausas.map((peca, i) => {
+                {pausas.map(({ peca, numero }) => {
                   const explicacao = explicacaoPausa.get(peca.anuncio_id);
                   return (
                     <li key={peca.anuncio_id} className="cp-pausa">
-                      <span className="cp-pausa-numero" aria-label={`Sugestão ${i + 1}`}>{i + 1}</span>
+                      <span className="cp-pausa-numero" aria-label={`Sugestão ${numero}`}>{numero}</span>
                       <div className="cp-pausa-corpo">
                         <div className="cp-pausa-cabeca">
                           <Miniatura peca={peca} mini />
