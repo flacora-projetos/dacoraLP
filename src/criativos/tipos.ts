@@ -23,6 +23,8 @@ export interface GrupoCriativos {
   custo_medio_por_resultado: number | null;
   ctr_medio: number | null;
   cpc_medio: number | null;
+  /** Números da janela de julgamento (cliente com `janela_dias`; Dr. Lucas, 11/12/2026). */
+  janela?: { dias: number; investimento: number | null; resultados: number | null; custo_medio_por_resultado: number | null };
   /** Público novo × quem já conhece a marca, calculado pelo OpenClaw (11/12/2026, Aphase). Opcional. */
   publicos?: LadoDoPublico[];
 }
@@ -90,6 +92,33 @@ export interface PecaCriativa {
   publico?: 'novo' | 'base' | 'nao_identificado' | string;
   /** Pausado durante a semana (lido na Meta). Só na versão interna. */
   pausado?: boolean;
+  /** Os mesmos números nos últimos N dias: é por eles que a peça foi julgada (cliente com janela). */
+  metricas_janela?: Pick<MetricasPeca, 'investimento' | 'impressoes' | 'cliques' | 'ctr' | 'cpc' | 'resultados' | 'custo_por_resultado'>;
+}
+
+/** Contagem do que o cliente anotou sobre os contatos (retorno dele, nunca número da Meta). */
+export interface CelulaAnotacoes {
+  cidade: string;
+  leads: number;
+  anotados: number;
+  agendou: number;
+  agendou_nao_veio: number;
+  conversou_sem_agendar: number;
+  nao_respondeu: number;
+  numero_errado: number;
+  outra: number;
+  /** null quando as abas da planilha não batem: nunca vira zero. */
+  sem_anotacao: number | null;
+}
+
+export interface AnotacoesDeLeads {
+  fonte: string;
+  periodo: { inicio: string; fim: string };
+  leads: number;
+  anotados: number;
+  ultima_anotacao: string | null;
+  pecas: Array<{ nome: string; cidades: CelulaAnotacoes[] }>;
+  avisos: string[];
 }
 
 export interface DadosCriativos {
@@ -113,7 +142,15 @@ export interface DadosCriativos {
     publicos?: string;
     /** Explicação de finalização de compra, quando algum grupo mede isso. */
     finalizacao?: string;
+    /** Grupos por cidade (Dr. Lucas). */
+    cidade?: string;
+    /** O que é o bloco de anotações. */
+    anotacoes?: string;
   };
+  /** Janela de julgamento, quando o cliente tem uma (Dr. Lucas: 28 dias). */
+  janela?: { dias: number; inicio: string | null; fim: string };
+  /** O que o cliente anotou sobre os contatos do formulário. */
+  anotacoes?: AnotacoesDeLeads;
   /** Conferência da medição dia a dia (11/12/2026). Os avisos já trazem o texto. */
   medicao?: { conferida: boolean; dias_com_falha: Array<{ dia: string; rotulo: string; gasto: number; registrados: number; esperado: number }> };
   avisos: string[];
