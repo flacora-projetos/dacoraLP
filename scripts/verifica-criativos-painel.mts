@@ -130,6 +130,7 @@ try {
     analiseRecente.destaques![0].por_que,
   ]) assert.ok(!texto.includes(pedaco), `texto interno apareceu na versão do cliente: ${pedaco.slice(0, 40)}`);
   assert.equal(cc.semana.analise, null, 'a versão do cliente não leva texto da análise escrita');
+  assert.ok(cc.semana.dados.pecas.every((p: any) => !p.motivo_sem_miniatura), 'motivo técnico da miniatura vazou para o cliente');
   /* Avlon (PO, 11/12/2026: "o cliente também precisa"): loja, linhas e orgânico chegam ao cliente; o post sugerido pela IA não (análise escrita é só da equipe). */
   assert.ok(cc.semana.dados.loja && cc.semana.dados.linhas?.length && cc.semana.dados.organico?.posts?.length);
   assert.ok(cc.semana.dados.pecas.some((p: any) => p.estreante) && cc.semana.dados.pecas.some((p: any) => p.publicos?.length > 1));

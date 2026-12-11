@@ -162,15 +162,16 @@ export async function lerPainelCriativos(
 
     let dados = structuredClone(semana.dados);
     let analise = semana.analise && typeof semana.analise === 'object' ? structuredClone(semana.analise) : null;
-    if (versao === 'cliente') {
-      dados = dadosDoCliente(dados);
-      analise = analiseDoCliente(analise);
-    }
     dados = await assinarMiniaturas(dados, painel.cliente_slug, semana.semana_inicio, {
       assinar: opcoes.assinar,
       urlSupabase,
       chaveDeServico,
     });
+    /* Depois da assinatura: ela pode anotar um motivo técnico na peça, que é só da equipe. */
+    if (versao === 'cliente') {
+      dados = dadosDoCliente(dados);
+      analise = analiseDoCliente(analise);
+    }
 
     return {
       status: 200,
