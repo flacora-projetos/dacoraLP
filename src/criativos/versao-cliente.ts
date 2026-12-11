@@ -46,6 +46,7 @@ export function dadosDoCliente(dados: DadosCriativos): DadosCriativos {
       if (!peca || typeof peca !== 'object') continue;
       delete peca.sugestao;
       peca.nome = semMarcasInternas(peca.nome);
+      if (peca.miniatura && typeof peca.miniatura.alt === 'string') peca.miniatura.alt = semMarcasInternas(peca.miniatura.alt);
       if (typeof peca.conjunto === 'string') peca.conjunto = semMarcasInternas(peca.conjunto);
       if (Array.isArray(peca.publicos)) for (const p of peca.publicos) if (p && typeof p.conjunto === 'string') p.conjunto = semMarcasInternas(p.conjunto);
       /* "Pausado" fala do que a Dácora operou na conta (11/12/2026): só a equipe vê. */
