@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { Fragment, useEffect, useMemo, useState } from 'react';
 import type React from 'react';
 import type { Catalogo } from './data-hub-catalogo';
 
@@ -35,6 +35,35 @@ function valorCelula(row: Record<string, unknown>, field: string) {
   if (value === null) return <span title="Valor nulo retornado pela fonte">null</span>;
   if (typeof value === 'object') return JSON.stringify(value);
   return String(value);
+}
+
+/**
+ * O resultado se monta coluna a coluna, na ordem escolhida (identidade Boca do
+ * Povo). Só as primeiras linhas entram com atraso, para a tabela nunca demorar.
+ */
+function celulaQueEntra(coluna: number, linha: number): React.CSSProperties {
+  return { '--c': Math.min(coluna, 12), '--r': Math.min(linha, 10) } as React.CSSProperties;
+}
+
+/** Planilha em miniatura: enche quando a entrega é confirmada. Só decoração. */
+function PlanilhaMiniatura({ cheia, colunas }: { cheia: boolean; colunas: number }) {
+  const letras = ['A', 'B', 'C', 'D', 'E'];
+  const ocupadas = Math.min(Math.max(colunas, 1), letras.length);
+  return (
+    <div className={`dch-mini${cheia ? ' dch-mini--cheia' : ''}`} aria-hidden="true">
+      <span />
+      {letras.map((letra) => <span key={letra} className="dch-mini__cab">{letra}</span>)}
+      {[1, 2, 3, 4, 5].map((linha) => (
+        <Fragment key={linha}>
+          <span className="dch-mini__cab">{linha}</span>
+          {letras.map((letra, indice) => (
+            <span key={letra} style={{ '--k': (linha - 1) * 5 + indice } as React.CSSProperties}
+              className={indice < ocupadas ? `dch-mini__cel${linha === 1 && indice === 0 ? ' dch-mini__cel--a1' : ''}` : undefined} />
+          ))}
+        </Fragment>
+      ))}
+    </div>
+  );
 }
 
 function termoNormalizado(value: string) {
@@ -372,17 +401,21 @@ export function ConsultaQueryV2({
           <p className="dch-status dch-status--ok">Consulta concluída. Referência desta consulta: <code>{resultado.queryRunId}</code></p>
           <p className="dcp-secao__apoio">Nível dos dados: {resultado.result.resolvedGrain} · Dados completos: {resultado.result.sourceComplete && resultado.result.pagingComplete ? 'sim' : 'não'}</p>
           <div className="dch-query-v2__tabela-wrap">
-            <table className="dch-query-v2__tabela">
-              <thead><tr>{resultado.result.columns.map((field) => <th key={field} scope="col">{field}</th>)}</tr></thead>
+            <table className="dch-query-v2__tabela" key={resultado.queryRunId}>
+              <thead><tr>{resultado.result.columns.map((field, coluna) => <th key={field} scope="col" style={celulaQueEntra(coluna, 0)}>
+                <span className="dch-query-v2__coluna" aria-hidden="true">{coluna + 1}</span>{field}</th>)}</tr></thead>
               <tbody>
-                {resultado.result.rows.map((row, index) => <tr key={index}>{resultado.result.columns.map((field) => <td key={field}>{valorCelula(row, field)}</td>)}</tr>)}
+                {resultado.result.rows.map((row, index) => <tr key={index}>{resultado.result.columns.map((field, coluna) => <td key={field} style={celulaQueEntra(coluna, index + 1)}>{valorCelula(row, field)}</td>)}</tr>)}
               </tbody>
             </table>
           </div>
 
           {entregaDisponivel ? (
             <div className="dch-entrega">
-              <span className="dch-etapa">Entregar na planilha</span>
+              <div className="dch-entrega__topo">
+                <span className="dch-etapa">Entregar na planilha</span>
+                <PlanilhaMiniatura cheia={entrega.tipo === 'entregue' || entrega.tipo === 'repetida'} colunas={resultado.result.columns.length} />
+              </div>
               <p className="dcp-secao__apoio">
                 Uma planilha por cliente, uma aba por tipo de consulta. O destino fica guardado para esta conta e a
                 consulta seguinte substitui a anterior na mesma aba — é isso que deixa o Looker Studio se atualizar sozinho.

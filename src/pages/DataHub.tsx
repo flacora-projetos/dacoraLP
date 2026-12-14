@@ -11,6 +11,7 @@ import { CATALOGO_PADRAO, normalizarCatalogo, RASCUNHO_INICIAL, campoCriativoLeg
 import '../painel/painel.css';
 import './data-hub.css';
 import './data-hub-query-v2.css';
+import './data-hub-boca.css';
 
 const CELULA = /^[A-Z]{1,3}[1-9][0-9]{0,6}$/;
 const MEMORIA_DESTINO = 'dacora.datahub.destinoPorConta.v1';
@@ -51,8 +52,25 @@ type EstadoGoogle =
   | { tipo: 'indisponivel'; mensagem: string };
 
 
+// Identidade Boca do Povo (GO do PO em 14/12/2026): títulos em Schibsted
+// Grotesk, texto em Inter Tight. Carregadas só nesta rota.
+const FONTES_ID = 'dch-fontes-boca-do-povo';
+const FONTES_URL = 'https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@700;800;900&family=Inter+Tight:wght@400;500;600;700&display=swap';
+
+function useFontesBocaDoPovo() {
+  useEffect(() => {
+    if (typeof document === 'undefined' || document.getElementById(FONTES_ID)) return;
+    const link = document.createElement('link');
+    link.id = FONTES_ID;
+    link.rel = 'stylesheet';
+    link.href = FONTES_URL;
+    document.head.appendChild(link);
+  }, []);
+}
+
 export default function DataHub() {
   usaPaginaPrivada('Data Hub | Dácora');
+  useFontesBocaDoPovo();
   return (
     <div className="dc-painel dc-data-hub">
       <div className="dcp-portal" />
@@ -451,6 +469,11 @@ function DataHubInicio() {
           destinoLembrado={(accountId) => lerMemoriaDestino()[accountId] ?? null}
         /> : null}
 
+      </main>
+
+      <div className="dch-faixa-escura">
+        <div className="dch-faixa-escura__conteudo">
+        <h2 className="dch-faixa-escura__titulo">Para onde os dados vão</h2>
         <section className="dch-conexao" aria-labelledby="google-titulo">
           <div>
             <span className="dch-etapa">Destino</span>
@@ -490,7 +513,8 @@ function DataHubInicio() {
             <EstadoDaConexao estado={estado} />
           </div>
         </section>
-      </main>
+        </div>
+      </div>
     </>
   );
 }
