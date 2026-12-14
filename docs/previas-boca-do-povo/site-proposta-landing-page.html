@@ -306,6 +306,53 @@ h2.d{font-size:clamp(32px,6vw,84px)}
 .flutua:hover{transform:translateY(-3px)}
 .flutua svg{width:30px;height:30px}
 
+
+/* topo: jornada do anúncio ao contato (padrão) ou página de pontos */
+.topo-modo{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.topo-modo button{min-height:34px;padding:4px 14px;border:1.5px solid #4F4B45;border-radius:999px;background:transparent;color:var(--sf);cursor:pointer;font-size:14px}
+.topo-modo button[aria-pressed=true]{background:var(--am);border-color:var(--am);color:var(--tx);font-weight:700}
+.palco[data-topo=jornada] canvas,.palco[data-topo=jornada] .d-pontos,.palco[data-topo=pontos] .jornada,.palco[data-topo=pontos] .d-jornada{display:none}
+.jornada{position:absolute;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr);gap:14px;padding:18px 18px 64px}
+.j-passos{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.j-passos button{min-height:36px;padding:4px 12px;border:2px solid var(--az);border-radius:999px;background:var(--bg);font-weight:700;font-size:13.5px;cursor:pointer;transition:background-color .3s,color .3s}
+.j-passos button[aria-current=step]{background:var(--az);color:var(--sf)}
+.j-passos button.feito{background:var(--am-cl)}
+.j-passos .pausa{margin-left:auto;border-style:dashed;background:transparent}
+.j-meio{display:flex;align-items:center;justify-content:center;gap:28px;min-height:0}
+.j-fone{position:relative;width:min(232px,72%);height:100%;max-height:400px;background:var(--tx);border-radius:34px;padding:9px;box-shadow:0 8px 0 var(--az);flex:none}
+.j-tela{position:relative;height:100%;background:var(--bg);border-radius:26px;overflow:hidden}
+.j-cena{position:absolute;inset:0;display:flex;flex-direction:column;gap:9px;padding:14px 13px;opacity:0;transform:translateX(24px);transition:opacity .45s var(--curva),transform .45s var(--curva);pointer-events:none}
+.j-cena.vista{opacity:1;transform:none}
+.j-cena.saiu{opacity:0;transform:translateX(-24px);transition-duration:.2s}
+.j-cena.vista{transition-delay:.12s}
+.j-top{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700}
+.j-top i{width:24px;height:24px;border-radius:50%;background:var(--lar);border:2px solid var(--az);flex:none}
+.j-top small{display:block;font-weight:500;color:var(--t2);font-size:11px}
+.j-img{flex:1;min-height:60px;border-radius:14px;background:var(--am);border:2px solid var(--az);display:grid;place-items:center;padding:10px;text-align:center;font:800 19px/1.05 var(--f-d);font-stretch:var(--d-larg);letter-spacing:-.02em}
+.j-bt{position:relative;display:flex;align-items:center;justify-content:center;min-height:40px;border-radius:999px;border:2px solid var(--az);background:var(--lar);font-weight:700;font-size:13.5px}
+.j-bt.claro{background:var(--sf);justify-content:space-between;padding:0 14px}
+.j-t{font:800 20px/1.02 var(--f-d);font-stretch:var(--d-larg);letter-spacing:-.03em}
+.j-l{height:8px;border-radius:5px;background:var(--ln)}
+.j-l.c{width:70%}
+.j-zap{position:absolute;inset:0;display:flex;flex-direction:column;gap:9px;background:#EFE7DC;padding:14px 12px}
+.j-zap .j-top{padding-bottom:8px;border-bottom:1px solid #DDD3C5}
+.j-zap .j-top i{background:var(--az)}
+.j-msg{align-self:flex-end;max-width:92%;background:#D6F5C5;border-radius:14px 14px 4px 14px;padding:9px 11px;font-size:13px;line-height:1.4;opacity:0;transform:translateY(10px);transition:opacity .4s var(--curva) .35s,transform .4s var(--curva) .35s}
+.j-cena.vista .j-msg{opacity:1;transform:none}
+.j-ct{border:2px solid var(--az);border-radius:14px;padding:10px 11px;font-size:12.5px;line-height:1.35;background:var(--bg)}
+.j-ct b{display:block;font-size:13.5px}
+.j-ct.novo{background:var(--am-cl);opacity:0;transform:translateY(-8px);transition:opacity .4s var(--curva) .35s,transform .4s var(--curva) .35s}
+.j-cena.vista .j-ct.novo{opacity:1;transform:none}
+.j-ct .tag-q{margin-top:6px}
+.j-ct.velho{color:var(--t2)}
+.alvo-t.tocando::after{content:"";position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;border:3px solid var(--az);background:rgba(19,41,75,.18);animation:toque .7s var(--curva) both}
+@keyframes toque{0%{transform:scale(.4);opacity:0}40%{opacity:1}100%{transform:scale(1.5);opacity:0}}
+.j-nota{max-width:250px}
+@media(max-width:619px){.j-meio{flex-direction:column-reverse;gap:12px}.j-fone{flex:1;height:auto;min-height:0}.j-nota{max-width:none;align-self:stretch}.j-nota span{display:none}.j-nota p{font-size:18px}.palco .moldura{height:560px}}
+.j-nota span{display:block;font:800 clamp(40px,4vw,56px)/.9 var(--f-d);font-stretch:var(--d-larg);color:var(--lar);margin-bottom:8px;font-variant-numeric:tabular-nums}
+.j-nota p{font:800 clamp(20px,1.9vw,26px)/1.1 var(--f-d);font-stretch:var(--d-larg);letter-spacing:-.02em}
+.j-nota p.troca{animation:troca .45s var(--curva)}
+
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
@@ -315,7 +362,11 @@ h2.d{font-size:clamp(32px,6vw,84px)}
 <div class="previa" role="note">
   <div class="env">
     <span><b>Prévia</b> · inspirada na Boca do Povo · nível manifesto · não está no ar</span>
-    <span>Letra dos títulos: Archivo</span>
+    <div class="topo-modo" role="group" aria-label="Animação do topo">
+      <span>Animação do topo:</span>
+      <button type="button" id="topo-jornada" data-topo="jornada" aria-pressed="true">Jornada</button>
+      <button type="button" id="topo-pontos" data-topo="pontos" aria-pressed="false">Pontos</button>
+    </div>
   </div>
 </div>
 
@@ -349,10 +400,45 @@ h2.d{font-size:clamp(32px,6vw,84px)}
         <span class="miudo">Atendimento personalizado para empresas e profissionais.</span>
       </div>
     </div>
-    <figure class="palco" id="palco">
+    <figure class="palco" id="palco" data-topo="jornada">
       <div class="moldura">
+        <div class="jornada" id="jornada" role="group" aria-label="Do anúncio ao contato, em quatro passos">
+          <div class="j-passos">
+            <button type="button" data-p="0" aria-current="step">1 Anúncio</button>
+            <button type="button" data-p="1">2 Página</button>
+            <button type="button" data-p="2">3 WhatsApp</button>
+            <button type="button" data-p="3">4 Contato</button>
+            <button type="button" class="pausa" id="j-pausa" aria-pressed="false">Pausar</button>
+          </div>
+          <div class="j-meio">
+            <div class="j-fone"><div class="j-tela">
+              <div class="j-cena vista" data-c="0">
+                <div class="j-top"><i></i><span>sua empresa<small>Patrocinado</small></span></div>
+                <div class="j-img">A sua oferta, num anúncio.</div>
+                <div class="j-bt claro alvo-t">Saiba mais <span aria-hidden="true">›</span></div>
+              </div>
+              <div class="j-cena" data-c="1">
+                <div class="j-t">Sua empresa, sua oferta.</div>
+                <div class="j-l"></div><div class="j-l c"></div>
+                <div class="j-img" style="background:var(--am-cl)"></div>
+                <div class="j-l"></div><div class="j-l c"></div>
+                <div class="j-bt alvo-t">Falar no WhatsApp</div>
+              </div>
+              <div class="j-cena" data-c="2"><div class="j-zap">
+                <div class="j-top"><i></i><span>Sua empresa</span></div>
+                <div class="j-msg">Olá! Vim pelo anúncio e quero um orçamento.</div>
+              </div></div>
+              <div class="j-cena" data-c="3">
+                <div class="j-top"><i style="background:var(--am)"></i><span>Seus contatos</span></div>
+                <div class="j-ct novo"><b>Novo contato</b>Veio do anúncio no Instagram. Procura um orçamento.<br><span class="tag-q">chegou agora</span></div>
+                <div class="j-ct velho"><b>Contato de ontem</b>Veio do Google. Quer agendar uma visita.</div>
+              </div>
+            </div></div>
+            <div class="j-nota" aria-live="polite"><span id="j-num">1</span><p id="j-txt">A pessoa vê o anúncio e se interessa.</p></div>
+          </div>
+        </div>
         <canvas id="pontos" role="img" aria-label="Desenho de uma landing page feito de pontos: topo, título, texto, imagem e botão. Ele se desmancha ao passar o mouse ou tocar e volta para o lugar."></canvas>
-        <figcaption class="dica"><b>Passe o mouse ou toque.</b> A estrutura se desmancha e volta para o lugar.</figcaption>
+        <figcaption class="dica"><span class="d-jornada"><b>Do anúncio ao contato.</b> É esse caminho que a página precisa conduzir.</span><span class="d-pontos"><b>Passe o mouse ou toque.</b> A estrutura se desmancha e volta para o lugar.</span></figcaption>
       </div>
     </figure>
   </div>
@@ -693,6 +779,7 @@ const alvos = () => {
 
 const monta = espalhar => {
   const r = cv.getBoundingClientRect();
+  if (r.width < 10) return;
   W = r.width; H = r.height;
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
@@ -879,6 +966,54 @@ botoesPlano.forEach(b => b.addEventListener('click', () => {
 }));
 document.getElementById('sim-recomeca').addEventListener('click', () => { etapa = 0; resp = []; desenhaSim(); });
 desenhaSim();
+
+/* ===== topo: jornada do anúncio ao contato ===== */
+{
+const jor = document.getElementById('jornada');
+const cenas = [...jor.querySelectorAll('.j-cena')];
+const botoesP = [...jor.querySelectorAll('.j-passos button[data-p]')];
+const pausaB = document.getElementById('j-pausa');
+const jNum = document.getElementById('j-num'), jTxt = document.getElementById('j-txt');
+const notas = ['A pessoa vê o anúncio e se interessa.', 'Chega numa página que explica a oferta e mostra o próximo passo.', 'Toca no botão e a conversa já começa com contexto.', 'Você recebe o contato sabendo de onde ele veio e o que procura.'];
+let atual = 0, timers = [], pausado = calmo, visivelJ = true;
+const limpa = () => { timers.forEach(clearTimeout); timers = []; };
+const mostra = n => {
+  cenas.forEach((c, k) => { c.classList.toggle('vista', k === n); c.classList.toggle('saiu', k < n && k === atual); });
+  cenas.forEach(c => c.querySelectorAll('.tocando').forEach(t => t.classList.remove('tocando')));
+  botoesP.forEach((b, k) => { b.toggleAttribute('aria-current', false); if (k === n) b.setAttribute('aria-current', 'step'); b.classList.toggle('feito', k < n); });
+  jNum.textContent = n + 1; jTxt.textContent = notas[n];
+  jTxt.classList.remove('troca'); void jTxt.offsetWidth; jTxt.classList.add('troca');
+  atual = n;
+  setTimeout(() => cenas.forEach(c => c.classList.remove('saiu')), 460);
+};
+const agenda = () => {
+  limpa();
+  if (pausado || !visivelJ || document.getElementById('palco').dataset.topo !== 'jornada') return;
+  const alvo = cenas[atual].querySelector('.alvo-t');
+  if (alvo) timers.push(setTimeout(() => alvo.classList.add('tocando'), 1700));
+  timers.push(setTimeout(() => { mostra((atual + 1) % cenas.length); agenda(); }, atual === cenas.length - 1 ? 3400 : 2500));
+};
+botoesP.forEach(b => b.addEventListener('click', () => { mostra(+b.dataset.p); agenda(); }));
+pausaB.addEventListener('click', () => {
+  pausado = !pausado;
+  pausaB.setAttribute('aria-pressed', String(pausado));
+  pausaB.textContent = pausado ? 'Continuar' : 'Pausar';
+  agenda();
+});
+if (calmo) { pausaB.textContent = 'Continuar'; pausaB.setAttribute('aria-pressed', 'true'); }
+const vigiaJ = new IntersectionObserver(es => { visivelJ = es[0].isIntersecting; agenda(); });
+vigiaJ.observe(jor);
+document.addEventListener('visibilitychange', () => { visivelJ = !document.hidden; agenda(); });
+
+const palcoT = document.getElementById('palco');
+const botoesTopo = document.querySelectorAll('.topo-modo button');
+botoesTopo.forEach(b => b.addEventListener('click', () => {
+  palcoT.dataset.topo = b.dataset.topo;
+  botoesTopo.forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  if (b.dataset.topo === 'pontos') { limpa(); setTimeout(() => window.refazPontos && window.refazPontos(), 30); }
+  else agenda();
+}));
+}
 }
 </script>
 </body>
