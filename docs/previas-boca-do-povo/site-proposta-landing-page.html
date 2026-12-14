@@ -8,17 +8,15 @@
 <script>document.documentElement.classList.add('js');if(matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('calmo')</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,500..900&family=Archivo:wdth,wght@62..125,500..900&family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,500..800&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* Prévia "Boca do Povo", nível manifesto — página /proposta-landing-page da Dácora. Só prévia: nada aqui está no ar. */
 :root{color-scheme:light;
   --bg:#FFFFFF;--sf:#FFF8EE;--tx:#1A1A1A;--t2:#4F4B45;--ln:#F1E4CF;--lnf:#E2CFAF;
   --lar:#FF5A1F;--lar-h:#FF7440;--am:#FFB020;--am-cl:#FFE7B8;--az:#13294B;--az-l:#2F4670;--az-t:#C9D3E3;
-  --f-d:'Bricolage Grotesque',system-ui,sans-serif;--d-larg:92%;--d-esp:-.04em;
+  --f-d:'Archivo',system-ui,sans-serif;--d-larg:112%;--d-esp:-.03em;
   --f-t:'Inter Tight',system-ui,sans-serif;
   --sombra:0 8px 0 #13294B;--sombra-p:0 6px 0 #13294B;--curva:cubic-bezier(.22,1,.36,1)}
-:root[data-letra=anybody]{--f-d:'Anybody',system-ui,sans-serif;--d-larg:118%;--d-esp:-.03em}
-:root[data-letra=archivo]{--f-d:'Archivo',system-ui,sans-serif;--d-larg:112%;--d-esp:-.03em}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:84px;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--tx);font:400 17px/1.6 var(--f-t);overflow-x:clip}
@@ -33,7 +31,7 @@ img{max-width:100%;display:block}
 .env{max-width:1240px;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
 .d{font-family:var(--f-d);font-weight:800;font-stretch:var(--d-larg);letter-spacing:var(--d-esp);line-height:.98;text-wrap:balance}
 .rot{display:inline-block;font:600 13px/1.4 var(--f-t);letter-spacing:.08em;text-transform:uppercase;color:var(--t2);margin-bottom:18px}
-h2.d{font-size:clamp(36px,6vw,84px)}
+h2.d{font-size:clamp(32px,6vw,84px)}
 .faixa{position:relative;padding-block:clamp(80px,11vw,140px)}
 .escura{background:var(--az);color:var(--sf)}
 .escura .rot{color:var(--am)}
@@ -164,7 +162,7 @@ h2.d{font-size:clamp(36px,6vw,84px)}
 .plano h3{font:800 clamp(21px,2.2vw,26px)/1.12 var(--f-d);font-stretch:var(--d-larg);letter-spacing:var(--d-esp);margin-bottom:20px}
 .preco{display:flex;flex-direction:column;gap:2px;margin-bottom:20px}
 .preco small{font-weight:600;color:var(--t2);font-size:15px}
-.preco b{font:800 clamp(56px,7vw,96px)/.95 var(--f-d);font-stretch:var(--d-larg);letter-spacing:-.04em;font-variant-numeric:lining-nums tabular-nums;white-space:nowrap}
+.preco b{font:800 clamp(46px,7vw,96px)/.95 var(--f-d);font-stretch:var(--d-larg);letter-spacing:-.04em;font-variant-numeric:lining-nums tabular-nums;white-space:nowrap}
 .plano.top .preco small{color:var(--az-t)}
 .plano.top .preco b{color:var(--am)}
 .ind{padding-bottom:22px;margin-bottom:22px;border-bottom:2px dashed var(--lnf);color:var(--t2)}
@@ -289,7 +287,7 @@ h2.d{font-size:clamp(36px,6vw,84px)}
 .final{overflow:clip}
 .final .env{position:relative;z-index:1;display:grid;gap:26px;justify-items:start}
 .final .mk{font:800 26px/1 var(--f-d);font-stretch:var(--d-larg);letter-spacing:-.04em;color:var(--az-t)}
-.final h2{font-size:clamp(44px,8vw,128px);max-width:14ch;line-height:.94}
+.final h2{font-size:clamp(38px,8vw,128px);max-width:14ch;line-height:.94}
 .final p{font-size:clamp(18px,1.7vw,21px);color:var(--az-t);max-width:52ch}
 .final .miudo{color:var(--az-t)}
 .final::before,.final::after{content:"";position:absolute;border-radius:50%;z-index:0;pointer-events:none}
@@ -317,12 +315,7 @@ h2.d{font-size:clamp(36px,6vw,84px)}
 <div class="previa" role="note">
   <div class="env">
     <span><b>Prévia</b> · inspirada na Boca do Povo · nível manifesto · não está no ar</span>
-    <div class="letras" role="group" aria-label="Letra dos títulos">
-      <span>Letra dos títulos:</span>
-      <button type="button" id="letra-bricolage" data-letra="bricolage" aria-pressed="true">Bricolage</button>
-      <button type="button" id="letra-anybody" data-letra="anybody" aria-pressed="false">Anybody</button>
-      <button type="button" id="letra-archivo" data-letra="archivo" aria-pressed="false">Archivo</button>
-    </div>
+    <span>Letra dos títulos: Archivo</span>
   </div>
 </div>
 
