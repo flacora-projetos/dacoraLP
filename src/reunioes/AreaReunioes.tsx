@@ -11,6 +11,7 @@ import type {
 } from './tipos';
 import VisaoGeral, { Contador, type DadosVisao } from './VisaoGeral';
 import { aplicarCorrecoes, partirTitulo, placarDaVisao } from './visao';
+import CampoPontos from './CampoPontos';
 
 interface Props {
   usuario: IdentidadeReunioes;
@@ -76,6 +77,27 @@ export default function AreaReunioes({ usuario, token, aoSair }: Props) {
   // Sem escolha da pessoa, a reunião que já tem visão geral abre nela (equipe, roteiro interno).
   const [abaEscolhida, setAba] = useState<Aba | null>(null);
   const [indice, setIndice] = useState(0);
+  // Sentido da troca de etapa: a folha entra pelo lado de onde se veio (só visual).
+  const [sentido, setSentido] = useState<1 | -1>(1);
+  const irParaEtapa = (i: number) => {
+    setSentido(i >= indice ? 1 : -1);
+    setIndice(i);
+  };
+  // Ficha branca que desliza até a aba escolhida.
+  const ficha = useRef<HTMLSpanElement>(null);
+  const posicionarFicha = useCallback(() => {
+    const f = ficha.current;
+    const a = f?.parentElement?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!f) return;
+    f.style.width = a ? `${a.offsetWidth}px` : '0px';
+    f.style.transform = `translateX(${a ? a.offsetLeft : 0}px)`;
+  }, []);
+  useEffect(posicionarFicha);
+  useEffect(() => {
+    window.addEventListener('resize', posicionarFicha);
+    void document.fonts?.ready.then(posicionarFicha);
+    return () => window.removeEventListener('resize', posicionarFicha);
+  }, [posicionarFicha]);
   const [acesa, setAcesa] = useState<string | null>(null);
   const [atualizado, setAtualizado] = useState('');
   // Visão geral carregada aqui: a aba mostra o conteúdo e o topo mostra o placar.
@@ -289,12 +311,21 @@ export default function AreaReunioes({ usuario, token, aoSair }: Props) {
         ) : !slug ? (
           <>
             <section className="dcr-heroi">
+              <CampoPontos tom="claro" />
               <div className="dcr-miolo">
                 <div className="dcr-abertura">
                   <div>
                     <p className="dcr-sobrancelha">CONVERSAS QUE VIRAM CAMINHO</p>
-                    <h1>
-                      À mesma <span className="dcr-leve">mesa.</span>
+                    <h1 aria-label="À mesma mesa.">
+                      <span className="dcr-palavra" style={{ '--i': 0 } as CSSProperties} aria-hidden="true">
+                        À
+                      </span>{' '}
+                      <span className="dcr-palavra" style={{ '--i': 1 } as CSSProperties} aria-hidden="true">
+                        mesma
+                      </span>{' '}
+                      <span className="dcr-palavra" style={{ '--i': 2 } as CSSProperties} aria-hidden="true">
+                        <span className="dcr-grifo">mesa</span>.
+                      </span>
                     </h1>
                     <p>Pautas, decisões e próximos passos. Tudo no mesmo lugar.</p>
                   </div>
@@ -360,6 +391,7 @@ export default function AreaReunioes({ usuario, token, aoSair }: Props) {
           detalhe && (
             <>
               <section className="dcr-heroi dcr-heroi--reuniao">
+                <CampoPontos tom="escuro" />
                 <div className="dcr-miolo">
                   <Link className="dcr-voltar" to="/reunioes">
                     ← Todas as reuniões
@@ -428,6 +460,7 @@ export default function AreaReunioes({ usuario, token, aoSair }: Props) {
                   </div>
                   <div className="dcr-linha-abas">
                     <nav className="dcr-abas" aria-label="Área da reunião">
+                      <span ref={ficha} className="dcr-ficha" aria-hidden="true" />
                       {usuario.equipe && modo === 'interno' && (
                         <button
                           aria-current={aba === 'visao' ? 'page' : undefined}
@@ -521,7 +554,7 @@ export default function AreaReunioes({ usuario, token, aoSair }: Props) {
                           {secoes.map((s, i) => (
                             <button
                               key={s.id}
-                              onClick={() => setIndice(i)}
+                              onClick={() => irParaEtapa(i)}
                               aria-current={indice === i ? 'step' : undefined}
                             >
                               <span>{String(i + 1).padStart(2, '0')}</span>
@@ -529,7 +562,15 @@ export default function AreaReunioes({ usuario, token, aoSair }: Props) {
                             </button>
                           ))}
                         </nav>
-                        <article key={`${modo}-${secao?.id}`}>
+                        <article
+                          key={`${modo}-${secao?.id}`}
+                          className={sentido === 1 ? 'dcr-vai' : 'dcr-vem'}
+                        >
+                          {secao && (
+                            <span className="dcr-grande" aria-hidden="true">
+                              {indice + 1}/{secoes.length}
+                            </span>
+                          )}
                           <p className="dcr-sobrancelha">
                             {secao ? `${indice + 1} DE ${secoes.length}` : 'PAUTA'}
                           </p>
@@ -550,13 +591,13 @@ export default function AreaReunioes({ usuario, token, aoSair }: Props) {
                             }
                           />
                           <div className="dcr-passos">
-                            <button disabled={indice === 0} onClick={() => setIndice((i) => i - 1)}>
+                            <button disabled={indice === 0} onClick={() => irParaEtapa(indice - 1)}>
                               ← Anterior
                             </button>
                             <button
                               className="dcr-primario"
                               disabled={indice >= secoes.length - 1}
-                              onClick={() => setIndice((i) => i + 1)}
+                              onClick={() => irParaEtapa(indice + 1)}
                             >
                               Próximo ponto →
                             </button>

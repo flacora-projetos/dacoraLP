@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prévia Reuniões Dácora</title>
+<meta name="claude:search" content="Prévia visual da área de reuniões de um portal interno: lista de reuniões com a próxima conversa e a semana, e a página de uma reunião com roteiro por etapas, registros da conversa, visão geral, respostas rápidas e convidados. Título gigante com grifo amarelo, campo de pontos que reage ao cursor, faixa azul-marinho, botões em pílula laranja e seletor de três opções de letra. Conteúdo de exemplo inventado.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,600..800&family=Inter+Tight:wght@400;500;600;700&family=Anybody:wdth,wght@50..150,600..900&family=Schibsted+Grotesk:wght@600..900&display=swap" rel="stylesheet">
+<style>
+/* ===== nível manifesto: tipografia gigante, campo de pontos (espetáculo), título que se monta,
+   placar que conta, abas com ficha deslizante e etapa que vira (marcantes). ===== */
+:root{--fs:92%;--ls:-.035em}
+:root[data-tipo=anybody]{--fd:'Anybody',system-ui,sans-serif;--fs:78%;--ls:-.03em}
+:root[data-tipo=schibsted]{--fd:'Schibsted Grotesk',system-ui,sans-serif;--fs:100%;--ls:-.045em}
+:root{
+  color-scheme:light;
+  --bg:#FFFFFF;--sf:#FFF8EE;--tx:#1A1A1A;--t2:#4F4B45;--ln:#F1E4CF;--ln2:#E2CFAF;
+  --acc:#FF5A1F;--acc-h:#FF7440;--hl:#FFB020;--mar:#13294B;--mar-tx:#FFF8EE;--mar-t2:#C9D3E3;--mar-ln:#2F4670;
+  --pill:999px;--rc:24px;--rb:20px;
+  --fd:'Bricolage Grotesque',system-ui,sans-serif;--ft:'Inter Tight',system-ui,sans-serif;
+  --sombra:0 6px 0 rgba(19,41,75,.18);--sombra-dura:0 8px 0 var(--mar);
+  --t:160ms cubic-bezier(.2,.7,.2,1);
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--tx);font:400 16px/1.55 var(--ft);overflow-x:clip;-webkit-text-size-adjust:100%}
+h1,h2,h3,p,ul{margin:0}ul{padding:0;list-style:none}
+button,select,input,textarea{font:inherit;color:inherit}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--mar);outline-offset:3px}
+.escuro :focus-visible{outline-color:var(--hl)}
+.miolo{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.disp{font-family:var(--fd);font-weight:800;font-stretch:var(--fs);letter-spacing:var(--ls);line-height:1.02;text-wrap:balance}
+.rot{font:600 12px/1.4 var(--ft);letter-spacing:.1em;text-transform:uppercase;color:var(--t2)}
+.escuro .rot{color:var(--mar-t2)}
+.ajuda{font-size:14px;color:var(--t2)}
+.grifo{background:linear-gradient(var(--hl),var(--hl)) no-repeat 0 85%/100% 62%;color:var(--tx);border-radius:.3em;padding:0 .18em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.num{font-variant-numeric:tabular-nums}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* botões */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 20px;border:0;border-radius:var(--pill);background:transparent;box-shadow:inset 0 0 0 1.5px var(--ln2);font-weight:600;font-size:15px;cursor:pointer;text-decoration:none;transition:background-color var(--t),box-shadow var(--t),transform var(--t)}
+.btn:hover{box-shadow:inset 0 0 0 1.5px var(--tx)}
+.btn:disabled{opacity:.45;cursor:default}
+.prim{background:var(--acc);color:var(--tx);box-shadow:0 4px 0 var(--mar)}
+.prim:hover{background:var(--acc-h);box-shadow:0 4px 0 var(--mar);transform:translateY(-1px)}
+.prim:active{transform:translateY(2px);box-shadow:0 2px 0 var(--mar)}
+.escuro .btn{box-shadow:inset 0 0 0 1.5px var(--mar-ln);color:var(--mar-tx)}
+.escuro .btn:hover{box-shadow:inset 0 0 0 1.5px var(--mar-tx)}
+.escuro .prim{color:var(--tx);box-shadow:none}
+
+/* aviso de prévia */
+.previa{background:var(--mar);color:var(--mar-tx);font-size:13px;text-align:center;padding:6px 16px}
+.previa b{color:var(--hl)}
+
+/* topo */
+.topo{border-bottom:1px solid var(--ln);background:var(--bg);position:sticky;top:0;z-index:20}
+.topo .miolo{display:flex;align-items:center;gap:14px;min-height:60px}
+.marca{font-family:'Bricolage Grotesque',system-ui,sans-serif;font-weight:800;font-stretch:92%;font-size:24px;letter-spacing:-.04em;text-decoration:none}
+.marca span{font-size:.5em;vertical-align:super}
+.area{border-left:1.5px solid var(--ln2);padding-left:14px;font-weight:600;color:var(--t2)}
+.quem{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:14px}
+.quem span{color:var(--t2)}
+.quem .btn{min-height:38px;padding:6px 14px;font-size:14px}
+@media(max-width:520px){.quem span{display:none}}
+
+/* LISTA — herói */
+.heroi{position:relative;overflow:hidden;background:var(--sf);border-bottom:1px solid var(--ln);padding:clamp(28px,5vw,56px) 0 clamp(28px,4vw,44px)}
+.abertura{position:relative;display:grid;gap:20px;align-items:end}
+@media(min-width:860px){.abertura{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}.abertura h1{grid-column:1/-1}.abertura .proxima{margin-top:-7vw;margin-right:2vw}}
+.abertura h1{font-size:clamp(54px,11.5vw,170px);line-height:.92;margin-top:12px;padding-bottom:.06em}
+.abertura .lead{margin-top:14px;font-size:18px;color:var(--t2);max-width:44ch}
+.proxima{display:block;text-decoration:none;background:var(--mar);color:var(--mar-tx);border-radius:var(--rc);padding:22px 24px;box-shadow:0 8px 0 var(--acc);transform:rotate(-2deg);transition:transform 260ms cubic-bezier(.2,.7,.2,1)}
+.proxima:hover{transform:rotate(0) translateY(-3px)}
+.proxima strong{display:block;font-family:var(--fd);font-weight:800;font-stretch:var(--fs);letter-spacing:var(--ls);font-size:clamp(40px,6vw,60px);line-height:1;margin:8px 0 10px;color:var(--hl)}
+.proxima p{color:var(--mar-t2)}
+.proxima p b{color:var(--mar-tx);font-weight:600}
+.proxima .ir{display:inline-flex;margin-top:14px;font-weight:600;font-size:14px;color:var(--mar-tx);border-bottom:2px solid var(--acc)}
+
+.semana{margin-top:clamp(24px,4vw,36px);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.dia{background:var(--bg);border:1px solid var(--ln2);border-radius:var(--rb);padding:10px 10px 12px;min-height:104px;display:flex;flex-direction:column;gap:8px}
+.dia.passado{background:transparent;border-style:dashed}
+.dia.passado .pontos{opacity:.7}
+.dia.hoje{border:2px solid var(--tx);box-shadow:var(--sombra)}
+.dia-nome{display:flex;align-items:baseline;gap:6px;font-size:13px;font-weight:600;color:var(--t2)}
+.dia-nome .num{font:700 20px/1 var(--ft);color:var(--tx)}
+.dia.hoje .dia-nome b{margin-left:auto;background:var(--acc);color:var(--tx);border-radius:var(--pill);padding:2px 8px;font-size:11px}
+.pontos{display:flex;flex-direction:column;gap:6px}
+.ponto{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;text-decoration:none;line-height:1.25;border-radius:10px;padding:4px 6px;margin:-4px -6px;transition:background-color var(--t)}
+.ponto i{flex:none;width:10px;height:10px;border-radius:50%;background:var(--acc)}
+.ponto:hover,.ponto.acesa{background:var(--ln)}
+.livre{font-size:13px;color:var(--t2)}
+@media(max-width:700px){
+  .semana{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(132px,1fr);overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;margin-left:-16px;margin-right:-16px;padding-left:16px;padding-right:16px;scrollbar-width:none}
+  .semana::-webkit-scrollbar{display:none}
+  .dia{scroll-snap-align:start}
+}
+
+/* LISTA — barra e cartões */
+.barra{display:flex;flex-wrap:wrap;align-items:end;gap:12px;justify-content:space-between;margin-top:32px}
+.busca{display:grid;gap:6px;font-size:14px;font-weight:600;flex:1 1 280px;max-width:460px}
+input,select,textarea{min-height:44px;font-size:16px;padding:9px 18px;border:1.5px solid var(--ln2);border-radius:var(--pill);background:var(--bg);width:100%}
+textarea{border-radius:var(--rb);resize:vertical;line-height:1.5;padding:12px 16px}
+select{appearance:none;padding-right:42px;background:var(--bg) url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%231A1A1A' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 16px center;cursor:pointer;font-weight:600}
+input:focus,select:focus,textarea:focus{border-color:var(--tx);outline:none;box-shadow:0 0 0 3px var(--ln)}
+.grupo{margin-top:32px}
+.grupo h2{font-size:clamp(26px,4vw,34px);display:flex;align-items:center;gap:10px}
+.conta{display:inline-grid;place-items:center;min-width:32px;height:32px;padding:0 8px;border-radius:var(--pill);background:var(--ln);font:700 15px/1 var(--ft);letter-spacing:0}
+.lista{display:grid;gap:12px;margin-top:14px}
+@media(min-width:860px){.lista{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.cartao{display:flex;align-items:center;gap:16px;text-decoration:none;background:var(--bg);border:1px solid var(--ln2);border-radius:var(--rb);padding:16px 18px;box-shadow:var(--sombra);transition:transform var(--t),box-shadow var(--t),border-color var(--t)}
+.cartao:hover,.cartao.acesa{transform:translateY(-2px);border-color:var(--tx);box-shadow:var(--sombra-dura)}
+.data{flex:none;display:grid;place-items:center;width:64px;height:68px;border-radius:16px;background:var(--sf);border:1px solid var(--ln)}
+.data b{font:800 28px/1 var(--ft);color:var(--acc);font-variant-numeric:tabular-nums}
+.data small{font-size:12px;font-weight:600;color:var(--t2);text-transform:uppercase;letter-spacing:.08em}
+.passada .data b{color:var(--tx)}
+.cartao h3{font-family:var(--fd);font-weight:800;font-stretch:var(--fs);letter-spacing:-.025em;font-size:20px;line-height:1.15}
+.cartao .cli{display:block;margin-top:4px;font-size:14px;color:var(--t2)}
+.cartao .abrir{margin-left:auto;flex:none;font-weight:600;font-size:14px;white-space:nowrap}
+@media(max-width:520px){.cartao .abrir{display:none}}
+.vazio-busca{margin-top:20px;padding:16px 18px;border:1.5px dashed var(--ln2);border-radius:var(--rb);color:var(--t2)}
+.rodape{margin-top:48px;padding:24px 0 40px;border-top:1px solid var(--ln);color:var(--t2);font-size:14px}
+
+/* nova reunião */
+.criar{margin-top:20px;background:var(--sf);border:1px solid var(--ln2);border-radius:var(--rc);padding:22px;display:grid;gap:14px}
+.criar h2{font-size:28px}
+.linha{display:grid;gap:12px}
+@media(min-width:700px){.linha{grid-template-columns:repeat(3,minmax(0,1fr))}.linha.dois{grid-template-columns:repeat(2,minmax(0,1fr))}}
+label{display:grid;gap:6px;font-size:14px;font-weight:600}
+
+/* REUNIÃO — cabeça escura */
+.cabeca{position:relative;overflow:hidden;background:var(--mar);color:var(--mar-tx);padding:20px 0 0}
+.cabeca>.miolo,.heroi>.miolo{position:relative;z-index:1}
+.voltar{display:inline-flex;align-items:center;gap:6px;color:var(--mar-t2);font-size:14px;font-weight:600;text-decoration:none;min-height:36px}
+.voltar:hover{color:var(--mar-tx)}
+.titulo{display:grid;gap:20px;margin-top:10px}
+@media(min-width:900px){.titulo{grid-template-columns:minmax(0,1fr) auto;align-items:end}}
+.titulo h1{font-size:clamp(42px,7.5vw,96px);line-height:.92;margin-top:10px}
+.titulo .sub{margin-top:8px;color:var(--mar-t2);font-size:17px}
+.placar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.placar a{display:grid;gap:2px;text-decoration:none;background:rgba(255,248,238,.06);border:1px solid var(--mar-ln);border-radius:16px;padding:10px 14px;min-width:84px;transition:background-color var(--t),border-color var(--t)}
+.placar a:hover{border-color:var(--mar-tx);background:rgba(255,248,238,.12)}
+.placar b{font:700 30px/1 var(--ft);color:var(--hl);font-variant-numeric:tabular-nums}
+.placar small{font-size:13px;color:var(--mar-t2)}
+.placar a.zero b{color:var(--mar-t2);opacity:.6}
+.comandos{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-top:22px}
+.escopo{display:inline-flex;padding:4px;border-radius:var(--pill);background:rgba(0,0,0,.22);gap:4px}
+.escopo button{border:0;min-height:40px;padding:6px 16px;border-radius:var(--pill);background:transparent;color:var(--mar-t2);font-weight:600;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:background-color var(--t),color var(--t)}
+.escopo button[aria-pressed=true]{background:var(--mar-tx);color:var(--tx)}
+.escopo svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.6}
+.abas-linha{display:flex;align-items:end;gap:12px;margin-top:22px}
+.abas{position:relative;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;flex:1}
+.ficha{position:absolute;left:0;bottom:0;height:48px;width:0;background:var(--bg);border-radius:18px 18px 0 0;transition:transform 320ms cubic-bezier(.3,1.3,.5,1),width 320ms cubic-bezier(.3,1.3,.5,1)}
+.abas::-webkit-scrollbar{display:none}
+.abas button{flex:none;border:0;background:transparent;color:var(--mar-t2);font-weight:600;font-size:15px;min-height:48px;position:relative;z-index:1;padding:10px 18px;border-radius:18px 18px 0 0;cursor:pointer;transition:background-color var(--t),color var(--t)}
+.abas button:hover{color:var(--mar-tx)}
+.abas button[aria-current=page]{color:var(--tx)}
+.registrar{flex:none;margin-bottom:8px}
+.registrar b{display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 6px;border-radius:var(--pill);background:var(--tx);color:var(--bg);font-size:13px}
+@media(max-width:700px){.registrar{position:fixed;right:16px;bottom:max(16px,env(safe-area-inset-bottom,0px));z-index:30;margin:0;box-shadow:0 4px 0 var(--mar),0 10px 24px rgba(19,41,75,.25)!important}}
+
+/* REUNIÃO — mesa */
+.mesa{display:grid;gap:28px;padding:32px 0 56px}
+@media(min-width:1180px){.mesa{grid-template-columns:minmax(0,1fr) 340px;align-items:start}.mesa.larga{grid-template-columns:minmax(0,1fr)}}
+.entra{animation:entra 220ms cubic-bezier(.2,.7,.2,1)}
+@keyframes entra{from{opacity:0;transform:translateY(6px)}}
+
+/* roteiro */
+.roteiro{display:grid;gap:20px}
+@media(min-width:760px){.roteiro{grid-template-columns:240px minmax(0,1fr);align-items:start}}
+.etapas{display:flex;flex-direction:column;gap:6px}
+.etapas button{display:flex;align-items:center;gap:12px;text-align:left;border:0;background:transparent;border-radius:16px;padding:10px 12px;min-height:48px;font-weight:600;font-size:15px;line-height:1.25;cursor:pointer;transition:background-color var(--t)}
+.etapas button:hover{background:var(--sf)}
+.etapas button span{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--ln);font:700 14px/1 var(--ft);font-variant-numeric:tabular-nums}
+.etapas button[aria-current=step]{background:var(--sf);box-shadow:inset 0 0 0 1.5px var(--tx)}
+.etapas button[aria-current=step] span{background:var(--acc);color:var(--tx)}
+@media(max-width:759px){.etapas{flex-direction:row;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 -16px;padding:0 16px}.etapas::-webkit-scrollbar{display:none}.etapas button{flex:none;scroll-snap-align:start;max-width:220px;box-shadow:inset 0 0 0 1.5px var(--ln2)}}
+.folha{position:relative;overflow:hidden;background:var(--sf);border:1px solid var(--ln2);border-radius:var(--rc);padding:clamp(20px,3vw,32px);box-shadow:var(--sombra)}
+.folha h2{position:relative;font-size:clamp(30px,4.6vw,52px);margin-top:8px;max-width:14ch}
+.folha .grande{position:absolute;right:clamp(12px,2vw,28px);top:-.12em;font-family:var(--fd);font-weight:800;font-stretch:var(--fs);font-size:clamp(110px,16vw,200px);line-height:1;letter-spacing:-.06em;color:var(--ln2);font-variant-numeric:tabular-nums;pointer-events:none}
+.folha>*:not(.grande){position:relative}
+.vai-1{animation:vai 300ms cubic-bezier(.2,.7,.2,1)}.vai--1{animation:vem 300ms cubic-bezier(.2,.7,.2,1)}
+@keyframes vai{from{opacity:0;transform:translateX(32px) rotate(.6deg)}}@keyframes vem{from{opacity:0;transform:translateX(-32px) rotate(-.6deg)}}
+.texto{margin-top:18px;display:grid;gap:14px;max-width:66ch;font-size:17px}
+.texto h3{font:600 12px/1.4 var(--ft);letter-spacing:.1em;text-transform:uppercase;color:var(--t2);margin-bottom:4px}
+.texto ul{display:grid;gap:8px}
+.texto li{position:relative;padding-left:22px}
+.texto li::before{content:'';position:absolute;left:2px;top:.6em;width:9px;height:9px;border-radius:50%;background:var(--acc)}
+.passos{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;margin-top:26px;padding-top:18px;border-top:1px solid var(--ln2)}
+
+/* registro da conversa */
+.notas{background:var(--bg);border:1px solid var(--ln2);border-radius:var(--rc);padding:20px;display:grid;gap:12px;align-content:start}
+@media(min-width:1180px){.lado{position:sticky;top:76px}}
+.notas h2{font-size:26px}
+.notas form{display:grid;gap:10px}
+.notas .linha{grid-template-columns:repeat(2,minmax(0,1fr))}
+.visib{display:inline-flex;align-items:center;gap:6px;width:fit-content;font-size:13px;font-weight:600;padding:4px 12px;border-radius:var(--pill);background:var(--ln)}
+.visib.comp{background:var(--hl)}
+.registros{display:grid;gap:10px;margin-top:4px}
+.nota{border:1px solid var(--ln);border-radius:16px;padding:12px 14px;background:var(--sf)}
+.nota div{display:flex;flex-wrap:wrap;gap:6px}
+.selo{font-size:12px;font-weight:600;padding:2px 10px;border-radius:var(--pill);background:var(--bg);border:1px solid var(--ln2)}
+.selo.decisao{background:var(--acc);border-color:var(--acc)}
+.selo.acao{background:var(--mar);color:var(--mar-tx);border-color:var(--mar)}
+.nota p{margin-top:8px}
+.nota footer{margin-top:6px;font-size:13px;color:var(--t2)}
+.salvo{font-size:14px;font-weight:600;color:var(--mar)}
+
+/* gaveta (aba Visão geral) */
+.fundo{position:fixed;inset:0;background:rgba(19,41,75,.45);z-index:40;opacity:0;pointer-events:none;transition:opacity var(--t)}
+.fundo.aberta{opacity:1;pointer-events:auto}
+.gaveta{position:fixed;z-index:41;top:0;right:0;bottom:0;width:min(420px,100%);background:var(--bg);overflow-y:auto;padding:16px;transform:translateX(102%);transition:transform 220ms cubic-bezier(.2,.7,.2,1);box-shadow:-8px 0 0 var(--mar)}
+.gaveta.aberta{transform:none}
+.gaveta .notas{border:0;padding:4px}
+.gaveta-topo{display:flex;justify-content:flex-end}
+@media(max-width:700px){.gaveta{top:auto;left:0;width:100%;max-height:86vh;border-radius:var(--rc) var(--rc) 0 0;transform:translateY(102%);box-shadow:0 -8px 0 var(--mar)}}
+
+/* visão geral */
+.visao{display:grid;gap:24px}
+@media(min-width:1000px){.visao{grid-template-columns:minmax(0,1fr) 320px;align-items:start}}
+.meta{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;justify-content:space-between;font-size:14px;color:var(--t2)}
+.meta p{display:flex;flex-wrap:wrap;gap:4px 14px}
+.meta b{color:var(--tx)}
+.legenda{display:flex;gap:12px;flex-wrap:wrap}
+.tipo{display:inline-grid;place-items:center;min-width:40px;height:24px;padding:0 8px;border-radius:var(--pill);font:700 11px/1 var(--ft);letter-spacing:.06em}
+.tipo.fato{background:var(--mar);color:var(--mar-tx)}
+.tipo.decisao{background:var(--acc);color:var(--tx)}
+.tipo.ia{background:var(--bg);color:var(--tx);box-shadow:inset 0 0 0 1.5px var(--tx);border-style:dashed}
+.executivo{background:var(--mar);color:var(--mar-tx);border-radius:var(--rc);border-bottom-left-radius:6px;padding:22px 24px;margin-top:16px;position:relative}
+.executivo .rot{color:var(--mar-t2)}
+.executivo p.txt{font-size:clamp(18px,2.2vw,21px);line-height:1.5;margin-top:8px;max-width:64ch}
+.bloco{margin-top:28px;scroll-margin-top:80px}
+.bloco header{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;padding-bottom:10px;border-bottom:2px solid var(--tx)}
+.bloco h2{font-size:clamp(24px,3vw,30px)}
+.bloco header span{font-size:14px;color:var(--t2)}
+.itens{display:grid}
+.item{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;padding:16px 0;border-bottom:1px solid var(--ln)}
+.item .tipo{margin-top:2px}
+.item p{font-size:16.5px}
+.item .quem{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.item .quem span{font-size:13px;font-weight:600;background:var(--sf);border:1px solid var(--ln2);border-radius:var(--pill);padding:3px 10px}
+.item .quem em{font-style:normal;color:var(--t2);font-weight:500}
+.item .det{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin-top:6px;font-size:13px;color:var(--t2)}
+.lnk{border:0;background:none;padding:6px 0;min-height:32px;font-size:13px;font-weight:600;color:var(--tx);text-decoration:underline;text-decoration-color:var(--acc);text-decoration-thickness:2px;text-underline-offset:3px;cursor:pointer}
+.trecho{margin:10px 0 0;padding:12px 16px;border-left:4px solid var(--hl);background:var(--sf);border-radius:0 14px 14px 0;font-size:15px;color:var(--t2)}
+.item.descartado p{text-decoration:line-through;color:var(--t2)}
+.aviso-ia{margin-top:24px}
+.mensal{background:var(--sf);border:1px solid var(--ln2);border-radius:var(--rc);padding:20px;box-shadow:var(--sombra-dura);display:grid;gap:10px}
+@media(min-width:1000px){.mensal{position:sticky;top:76px}}
+.mensal h3{font-size:24px}
+.mensal li{padding:10px 0;border-top:1px solid var(--ln2);font-size:15px}
+.mensal li span{display:block;font-size:12px;font-weight:600;color:var(--t2);margin-bottom:2px}
+
+/* blocos simples: dúvidas, transcrição, convidados */
+.simples{display:grid;gap:16px;max-width:780px}
+.simples>h2{font-size:clamp(28px,4vw,40px)}
+details{border:1px solid var(--ln2);border-radius:var(--rb);background:var(--bg);transition:box-shadow var(--t)}
+details[open]{box-shadow:var(--sombra);background:var(--sf)}
+summary{cursor:pointer;list-style:none;padding:16px 18px;font-weight:600;display:flex;gap:12px;align-items:center;min-height:52px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:'+';margin-left:auto;flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--ln);font-weight:700}
+details[open] summary::after{content:'–';background:var(--acc)}
+details .texto{margin:0;padding:0 18px 18px}
+.transcricao{max-height:420px;overflow-y:auto;border:1px solid var(--ln2);border-radius:var(--rb);padding:8px 18px;background:var(--bg)}
+.transcricao p{padding:10px 0;border-bottom:1px solid var(--ln)}
+.transcricao p:last-child{border:0}
+.transcricao b{font-weight:600}
+.transcricao mark{background:var(--hl);border-radius:4px;padding:0 2px}
+.convite{display:grid;gap:12px;background:var(--sf);border:1px solid var(--ln2);border-radius:var(--rc);padding:20px}
+.convidado{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--ln)}
+.convidado small{display:block;color:var(--t2);font-size:13px}
+.recado{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;background:var(--tx);color:var(--bg);padding:10px 18px;border-radius:var(--pill);font-size:14px;font-weight:600;z-index:60;transition:opacity var(--t),transform var(--t);pointer-events:none;max-width:calc(100% - 32px)}
+.recado.ver{opacity:1;transform:translate(-50%,0)}
+
+
+/* espetáculo: campo de pontos que reage ao cursor (passeia sozinho no toque) */
+.campo{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+/* marcante: título que se monta palavra por palavra + grifo que risca */
+.palavra{display:inline-block;animation:sobe 640ms cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i) * 110ms)}
+@keyframes sobe{from{opacity:0;transform:translateY(.4em)}}
+.risca{background-size:0% 62%;animation:risca 520ms 420ms cubic-bezier(.6,0,.2,1) forwards}
+@keyframes risca{to{background-size:100% 62%}}
+/* seletor de letras da prévia */
+.letras{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px;margin-left:10px}
+.letras button{border:1px solid var(--mar-ln);background:transparent;color:var(--mar-tx);border-radius:999px;font-size:12px;font-weight:600;min-height:28px;padding:2px 10px;cursor:pointer}
+.letras button[aria-pressed=true]{background:var(--hl);color:var(--tx);border-color:var(--hl)}
+@media (prefers-reduced-motion:reduce){
+  .risca{background-size:100% 62%}
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+</style>
+</head>
+<body>
+<div class="previa">Prévia visual · <b>reuniões e conteúdo de exemplo, inventados</b> · nada aqui está no ar<span class="letras" role="group" aria-label="Opções de letra dos títulos">Letras: <button type="button" data-tipo="bricolage" aria-pressed="true">Boca do Povo</button><button type="button" data-tipo="anybody" aria-pressed="false">Impacto</button><button type="button" data-tipo="schibsted" aria-pressed="false">Revista</button></span></div>
+<header class="topo">
+  <div class="miolo">
+    <a class="marca" href="#lista" aria-label="Dácora, todas as reuniões">dácora<span>®</span></a>
+    <span class="area">reuniões</span>
+    <div class="quem"><span>Pessoa da equipe</span><button class="btn" type="button">Sair</button></div>
+  </div>
+</header>
+<main id="app"></main>
+<div class="recado" id="recado" role="status" aria-live="polite"></div>
+
+<script>
+{
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const iso = (d) => d.toLocaleDateString('en-CA');
+const hojeD = new Date(); hojeD.setHours(12, 0, 0, 0);
+const hoje = iso(hojeD);
+const somar = (n) => { const d = new Date(hojeD); d.setDate(d.getDate() + n); return iso(d); };
+const MESES = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const dataBr = (s) => `${s.slice(8, 10)}/${s.slice(5, 7)}/${s.slice(0, 4)}`;
+const dias = (a, b) => Math.round((new Date(b + 'T12:00:00') - new Date(a + 'T12:00:00')) / 864e5);
+
+// Reuniões de exemplo, datas relativas a hoje para a semana sempre ter movimento.
+const LISTA = [
+  { id: 'a', cliente: 'Clínica Sorriso Leve', titulo: 'Fechamento do mês e metas de janeiro', data: somar(1) },
+  { id: 'b', cliente: 'Ateliê Linha Solta', titulo: 'Primeira conversa: diagnóstico das campanhas', data: somar(3) },
+  { id: 'c', cliente: 'Auto Peças Rota 9', titulo: 'Revisão do atendimento no WhatsApp', data: somar(11) },
+  { id: 'x', cliente: 'Padaria Trigo Fino', titulo: 'Plano de campanhas de verão', data: somar(-1) },
+  { id: 'd', cliente: 'Escola de Idiomas Ponte', titulo: 'Leads de matrícula: o que mudou', data: somar(-8) },
+  { id: 'e', cliente: 'Clínica Sorriso Leve', titulo: 'Ajuste de orçamento no Google', data: somar(-22) },
+];
+
+const R = {
+  cliente: 'Padaria Trigo Fino', titulo: 'Plano de campanhas de verão', data: somar(-1),
+  interno: [
+    { t: 'Abertura e combinados', x: 'OBJETIVO\nSair com o plano de verão aprovado e um responsável para cada entrega.\n\nCOMO ABRIR\nAgradecer o tempo, lembrar que a conversa fica registrada aqui e que eles recebem a pauta compartilhada.' },
+    { t: 'O que mudou no mês', x: 'NÚMEROS PARA CITAR\n• Pedidos pelo WhatsApp subiram de 182 para 231 no mês.\n• O custo por conversa caiu de R$ 6,40 para R$ 5,10.\n\nCUIDADO\nNão prometer o mesmo ritmo no verão: o movimento de dezembro é sazonal.' },
+    { t: 'Campanhas de verão', x: 'PROPOSTA\n• Encomenda de panetone até 22/12, com retirada na loja.\n• Café da manhã de fim de semana, só no raio de 3 km.\n\nPERGUNTA-CHAVE\nA produção dá conta de 40 encomendas extras por dia?' },
+    { t: 'Orçamento', x: 'FAIXA SUGERIDA\nR$ 1.800 a R$ 2.400 no mês, dividido entre Meta e Google.\n\nSE HOUVER RESISTÊNCIA\nComeçar com R$ 1.800 e revisar no dia 5 com os números da primeira semana.' },
+    { t: 'Próximos passos', x: 'Fechar quem faz o quê e até quando. Registrar cada passo ao lado, como "Próximo passo".' },
+  ],
+  compartilhado: [
+    { t: 'O mês em resumo', x: 'Os pedidos pelo WhatsApp cresceram e cada conversa ficou mais barata. Vamos olhar juntos o que puxou esse resultado.' },
+    { t: 'Ideias para o verão', x: '• Encomenda de panetone com retirada na loja.\n• Café da manhã de fim de semana para o bairro.' },
+    { t: 'O que precisamos de vocês', x: '• Fotos novas da vitrine até sexta.\n• Confirmar a capacidade de produção para as encomendas.' },
+  ],
+  notas: [
+    { tipo: 'decisao', vis: 'comp', texto: 'Orçamento de dezembro fica em R$ 1.800, com revisão no dia 5.', autor: 'Fernanda', h: '14:32' },
+    { tipo: 'acao', vis: 'comp', texto: 'Padaria envia as fotos da vitrine até sexta.', autor: 'Fernanda', h: '14:40' },
+    { tipo: 'anotacao', vis: 'int', texto: 'Dono preocupado com fila no balcão aos sábados. Retomar na próxima.', autor: 'Pessoa da equipe', h: '14:47' },
+  ],
+  duvidas: [
+    { p: 'Dá para anunciar só para o bairro?', r: 'Sim. A campanha mostra o anúncio só para quem está num raio escolhido da loja, por exemplo 3 km.' },
+    { p: 'Quanto tempo até aparecer resultado?', r: 'Os primeiros pedidos costumam chegar na primeira semana. Para comparar com segurança, esperamos de 10 a 14 dias.' },
+    { p: 'E se a produção não der conta?', r: 'Pausamos a campanha de encomendas no mesmo dia. O pedido já feito continua valendo.' },
+    { p: 'Preciso de fotos profissionais?', r: 'Não. Foto do celular com boa luz natural funciona bem. Mandamos um guia curto de como fotografar a vitrine.' },
+  ],
+  convites: [{ email: 'gerente@padaria-exemplo.com.br', ate: somar(29) }],
+  transcricao: [
+    ['Fernanda', 'Os pedidos pelo WhatsApp foram de 182 para 231 no mês.'],
+    ['Dono da padaria', 'Sentimos no balcão também, sábado ficou difícil.'],
+    ['Fernanda', 'Para o verão, a ideia é a encomenda de panetone com retirada.'],
+    ['Dono da padaria', 'Dá para fazer uns 40 a mais por dia, mais que isso não.'],
+    ['Fernanda', 'Então começamos com R$ 1.800 e revisamos no dia 5.'],
+    ['Dono da padaria', 'Fechado. As fotos da vitrine eu mando até sexta.'],
+  ],
+};
+const VISAO = {
+  executivo: 'A padaria aprovou começar o verão com R$ 1.800 e duas campanhas, encomenda de panetone e café da manhã no bairro. O limite real é a produção: cerca de 40 encomendas extras por dia.',
+  secoes: [
+    { id: 'ponto', t: 'Principais pontos', nota: 'o que foi dito', itens: [
+      { tipo: 'fato', x: 'Pedidos pelo WhatsApp subiram de 182 para 231 no mês.', tr: 'Os pedidos pelo WhatsApp foram de 182 para 231 no mês.' },
+      { tipo: 'fato', x: 'A produção comporta cerca de 40 encomendas extras por dia.', tr: 'Dá para fazer uns 40 a mais por dia, mais que isso não.' },
+      { tipo: 'fato', x: 'Sábado está com fila no balcão.', tr: 'Sentimos no balcão também, sábado ficou difícil.' },
+    ]},
+    { id: 'decisao', t: 'Decisões', nota: 'só o que foi decidido em voz alta', itens: [
+      { tipo: 'decisao', x: 'Orçamento de dezembro em R$ 1.800, com revisão no dia 5.', tr: 'Então começamos com R$ 1.800 e revisamos no dia 5.' },
+      { tipo: 'decisao', x: 'A primeira campanha é a encomenda de panetone com retirada na loja.', tr: 'Para o verão, a ideia é a encomenda de panetone com retirada.' },
+    ]},
+    { id: 'passo', t: 'Próximos passos', nota: 'quem e quando, se foi combinado', itens: [
+      { tipo: 'fato', x: 'Enviar fotos novas da vitrine.', tr: 'As fotos da vitrine eu mando até sexta.', quem: 'Padaria', prazo: 'sexta' },
+      { tipo: 'fato', x: 'Montar a campanha de panetone.', tr: 'Para o verão, a ideia é a encomenda de panetone com retirada.', quem: '', prazo: '' },
+    ]},
+    { id: 'pendencia', t: 'Pendências e perguntas em aberto', nota: 'o que ficou sem resposta', itens: [
+      { tipo: 'ia', x: 'Como lidar com a fila de sábado se a campanha de café da manhã trouxer mais gente.', tr: 'Sentimos no balcão também, sábado ficou difícil.' },
+    ]},
+    { id: 'risco', t: 'Riscos', nota: 'leitura da IA, com o trecho que a sustenta', itens: [] },
+  ],
+};
+
+let estado = { modo: 'interno', aba: 'visao', etapa: 0, busca: '', nova: false, gaveta: false, filtro: 'todos', abertos: {} };
+const app = $('#app');
+
+function recado(t) {
+  const r = $('#recado'); r.textContent = t; r.classList.add('ver');
+  clearTimeout(recado.t); recado.t = setTimeout(() => r.classList.remove('ver'), 2600);
+}
+
+function textoHtml(v) {
+  return '<div class="texto">' + v.split(/\n\n+/).map((p) => {
+    const [a, ...l] = p.split('\n');
+    const corpo = (ls) => ls.every((x) => x.startsWith('• ')) ? '<ul>' + ls.map((x) => `<li>${esc(x.slice(2))}</li>`).join('') + '</ul>' : `<p>${esc(ls.join(' '))}</p>`;
+    if (l.length && /^[A-ZÁÉÍÓÚÂÊÔÃÕÇ -]{3,70}$/.test(a)) return `<section><h3>${esc(a)}</h3>${corpo(l)}</section>`;
+    return corpo([a, ...l]);
+  }).join('') + '</div>';
+}
+
+/* ---------- LISTA ---------- */
+function cartao(r) {
+  const passada = r.data < hoje;
+  return `<a class="cartao${passada ? ' passada' : ''}" href="#reuniao" data-id="${r.id}">
+    <span class="data" aria-hidden="true"><b>${r.data.slice(8, 10)}</b><small>${MESES[+r.data.slice(5, 7) - 1]}</small></span>
+    <span><h3>${esc(r.titulo)}</h3><span class="cli">${esc(r.cliente)} · ${dataBr(r.data)}</span></span>
+    <span class="abrir">Abrir <span aria-hidden="true">→</span></span></a>`;
+}
+function semana() {
+  const dw = hojeD.getDay();
+  const seg = dias(hoje, hoje) + (dw === 0 ? 1 : 1 - dw);
+  return ['seg', 'ter', 'qua', 'qui', 'sex', 'sáb'].map((n, i) => {
+    const d = somar(seg + i); const doDia = LISTA.filter((r) => r.data === d);
+    return `<div class="dia${d === hoje ? ' hoje' : ''}${d < hoje ? ' passado' : ''}">
+      <span class="dia-nome">${n} <span class="num">${d.slice(8, 10)}</span>${d === hoje ? '<b>hoje</b>' : ''}</span>
+      <div class="pontos">${doDia.map((r) => `<a class="ponto" href="#reuniao" data-id="${r.id}"><i aria-hidden="true"></i><span>${esc(r.cliente)}</span></a>`).join('') || '<span class="livre">livre</span>'}</div></div>`;
+  }).join('');
+}
+function telaLista() {
+  const prox = LISTA.filter((r) => r.data >= hoje).sort((a, b) => a.data.localeCompare(b.data))[0];
+  const n = prox ? dias(hoje, prox.data) : 0;
+  const quando = !prox ? '—' : n === 0 ? 'hoje' : n === 1 ? 'amanhã' : `em ${n} dias`;
+  app.innerHTML = `
+  <section class="heroi"><canvas class="campo" aria-hidden="true"></canvas><div class="miolo">
+    <div class="abertura">
+      <div>
+        <p class="rot">Conversas que viram caminho</p>
+        <h1 class="disp" aria-label="À mesma mesa."><span class="palavra" style="--i:0">À</span> <span class="palavra" style="--i:1">mesma</span> <span class="palavra" style="--i:2"><span class="grifo risca">mesa</span>.</span></h1>
+        <p class="lead">Pautas, decisões e próximos passos. Tudo no mesmo lugar.</p>
+      </div>
+      ${prox ? `<a class="proxima" href="#reuniao" data-id="${prox.id}">
+        <p class="rot">Próxima conversa</p><strong>${quando}</strong>
+        <p><b>${esc(prox.cliente)}</b> · ${esc(prox.titulo)}</p><span class="ir">Abrir a pauta →</span></a>` : ''}
+    </div>
+    <div class="semana" aria-label="Reuniões desta semana">${semana()}</div>
+  </div></section>
+  <div class="miolo">
+    <div class="barra">
+      <label class="busca" for="busca">Buscar reunião<input id="busca" type="search" placeholder="Cliente ou assunto" value="${esc(estado.busca)}"></label>
+      <button class="btn prim" type="button" id="nova" aria-expanded="${estado.nova}">${estado.nova ? 'Fechar' : '+ Nova reunião'}</button>
+    </div>
+    <div id="criar"></div>
+    <div id="grupos"></div>
+    <p class="rodape">Prévia visual. Todas as reuniões abrem a mesma reunião de exemplo.</p>
+  </div>`;
+  desenharGrupos(); desenharCriar();
+  ligarCampo($('.heroi'), 'claro');
+  $('#busca').addEventListener('input', (e) => { estado.busca = e.target.value; desenharGrupos(); });
+  $('#nova').addEventListener('click', (e) => { estado.nova = !estado.nova; e.currentTarget.textContent = estado.nova ? 'Fechar' : '+ Nova reunião'; e.currentTarget.setAttribute('aria-expanded', estado.nova); desenharCriar(); });
+  ligarAcender();
+}
+function desenharCriar() {
+  const c = $('#criar'); if (!c) return;
+  c.innerHTML = !estado.nova ? '' : `<form class="criar entra" id="form-criar">
+    <h2 class="disp">Prepare a próxima conversa.</h2>
+    <div class="linha">
+      <label for="c-cli">Cliente<input id="c-cli" required placeholder="Nome do cliente"></label>
+      <label for="c-tit">Assunto<input id="c-tit" required placeholder="Ex.: Fechamento do mês"></label>
+      <label for="c-data">Data<input id="c-data" type="date" required value="${somar(7)}"></label>
+    </div>
+    <div class="linha dois">
+      <label for="c-comp">Pauta para os convidados<textarea id="c-comp" rows="5" placeholder="## Primeira etapa&#10;O que vamos mostrar…"></textarea></label>
+      <label for="c-int">Roteiro da equipe (só a equipe vê)<textarea id="c-int" rows="5" placeholder="## Abertura&#10;Como conduzir…"></textarea></label>
+    </div>
+    <p class="ajuda">Use ## para começar cada etapa. Nada é enviado aos convidados ao criar.</p>
+    <div><button class="btn prim">Criar reunião</button></div></form>`;
+  const f = $('#form-criar');
+  if (f) f.addEventListener('submit', (e) => { e.preventDefault(); recado('Prévia: nada foi criado de verdade.'); });
+}
+function desenharGrupos() {
+  const t = estado.busca.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  const f = LISTA.filter((r) => `${r.titulo} ${r.cliente}`.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().includes(t));
+  const prox = f.filter((r) => r.data >= hoje).sort((a, b) => a.data.localeCompare(b.data));
+  const ant = f.filter((r) => r.data < hoje).sort((a, b) => b.data.localeCompare(a.data));
+  const grupo = (nome, l) => l.length ? `<section class="grupo" aria-label="${nome}"><h2 class="disp">${nome} <span class="conta">${l.length}</span></h2><div class="lista">${l.map(cartao).join('')}</div></section>` : '';
+  $('#grupos').innerHTML = grupo('Próximas', prox) + grupo('Já aconteceram', ant) + (f.length ? '' : '<p class="vazio-busca">Nenhuma reunião com esse termo.</p>');
+  ligarAcender();
+}
+// cartão e ponto da semana acendem juntos
+function ligarAcender() {
+  document.querySelectorAll('[data-id]').forEach((el) => {
+    if (el.dataset.lig) return; el.dataset.lig = 1;
+    const on = (v) => document.querySelectorAll(`.cartao[data-id="${el.dataset.id}"],.ponto[data-id="${el.dataset.id}"]`).forEach((x) => x.classList.toggle('acesa', v));
+    ['mouseenter', 'focus'].forEach((ev) => el.addEventListener(ev, () => on(true)));
+    ['mouseleave', 'blur'].forEach((ev) => el.addEventListener(ev, () => on(false)));
+  });
+}
+
+/* ---------- REUNIÃO ---------- */
+const PLACAR = [['ponto', 'pontos'], ['decisao', 'decisões'], ['passo', 'passos'], ['risco', 'riscos']];
+function telaReuniao() {
+  const interno = estado.modo === 'interno';
+  if (!interno && ['visao', 'transcricao'].includes(estado.aba)) estado.aba = 'roteiro';
+  const abas = [
+    interno && ['visao', 'Visão geral'], ['roteiro', 'Conduzir reunião'], ['duvidas', 'Respostas rápidas'],
+    interno && ['transcricao', 'Transcrição'], ['acessos', 'Convidados'],
+  ].filter(Boolean);
+  const naVisao = estado.aba === 'visao';
+  const conta = (id) => VISAO.secoes.find((s) => s.id === id)?.itens.length ?? 0;
+  app.innerHTML = `
+  <section class="cabeca escuro"><canvas class="campo" aria-hidden="true"></canvas><div class="miolo">
+    <a class="voltar" href="#lista">← Todas as reuniões</a>
+    <div class="titulo">
+      <div>
+        <p class="rot">${esc(R.cliente)} · ${dataBr(R.data)}</p>
+        <h1 class="disp">${esc(R.titulo)}</h1>
+      </div>
+      ${interno ? `<nav class="placar" aria-label="Visão geral em números">${PLACAR.map(([id, r]) => `<a href="#visao-${id}" data-ir="${id}" class="${conta(id) ? '' : 'zero'}"><b data-conta="${conta(id)}">${conta(id)}</b><small>${r}</small></a>`).join('')}</nav>` : ''}
+    </div>
+    <div class="comandos">
+      <div class="escopo" role="group" aria-label="Conteúdo da reunião">
+        <button type="button" data-modo="compartilhado" aria-pressed="${!interno}" title="A pauta que os convidados podem consultar">Visão do cliente</button>
+        <button type="button" data-modo="interno" aria-pressed="${interno}" title="Só a equipe Dácora vê"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>Roteiro da equipe<span class="sr"> (só a equipe Dácora vê)</span></button>
+      </div>
+      <button class="btn" type="button" id="copiar">Copiar link ↗</button>
+    </div>
+    <div class="abas-linha">
+      <nav class="abas" aria-label="Área da reunião"><span class="ficha" aria-hidden="true"></span>${abas.map(([id, n]) => `<button type="button" data-aba="${id}" ${estado.aba === id ? 'aria-current="page"' : ''}>${n}</button>`).join('')}</nav>
+      ${naVisao ? `<button class="btn prim registrar" type="button" id="abrir-gaveta" aria-expanded="${estado.gaveta}" aria-controls="gaveta">+ Registrar ponto <b class="num">${R.notas.length}</b></button>` : ''}
+    </div>
+  </div></section>
+  <div class="miolo">
+    <div class="mesa${naVisao ? ' larga' : ''}">
+      <div class="entra" id="principal">${principal()}</div>
+      ${naVisao ? `<div class="fundo${estado.gaveta ? ' aberta' : ''}" id="fundo" aria-hidden="true"></div>
+        <div class="gaveta${estado.gaveta ? ' aberta' : ''}" id="gaveta" role="dialog" aria-label="Registro da conversa">
+          <div class="gaveta-topo"><button class="btn" type="button" id="fechar-gaveta">Fechar <span aria-hidden="true">✕</span></button></div>${notas()}</div>`
+        : `<div class="lado">${notas()}</div>`}
+    </div>
+  </div>`;
+  ligarReuniao();
+  moverFicha();
+  if (!contou) { contar(); contou = true; }
+  ligarCampo($('.cabeca'), 'escuro');
+}
+
+function principal() {
+  const a = estado.aba;
+  if (a === 'visao') return visaoGeral();
+  if (a === 'duvidas') return `<section class="simples"><p class="rot">Respostas rápidas</p><h2 class="disp">Uma resposta por vez.</h2>
+    <label for="b-duv">Buscar dúvida<input id="b-duv" type="search" placeholder="Ex.: bairro, fotos, produção"></label>
+    <p class="ajuda" id="n-duv">${R.duvidas.length} respostas</p><div id="duvidas" style="display:grid;gap:10px">${duvidas('')}</div></section>`;
+  if (a === 'transcricao') return `<section class="simples"><p class="rot">Só a equipe Dácora vê</p><h2 class="disp">Transcrição da reunião.</h2>
+    <p class="ajuda">Texto automático, não conferido com o áudio. <a href="#reuniao">Abrir o documento original ↗</a></p>
+    <label for="b-tr">Buscar na transcrição<input id="b-tr" type="search" placeholder="Ex.: orçamento, fotos, sábado"></label>
+    <div class="transcricao" tabindex="0" id="tr">${transcricao('')}</div></section>`;
+  if (a === 'acessos') return `<section class="simples"><p class="rot">Acesso por reunião</p><h2 class="disp">Traga as pessoas certas.</h2>
+    <p>O convite libera a pauta compartilhada e as anotações desta reunião. O roteiro interno continua só com a equipe Dácora.</p>
+    <form class="convite" id="f-conv"><div class="linha dois">
+      <label for="cv-email">E-mail da conta Google<input id="cv-email" type="email" required placeholder="pessoa@empresa.com.br"></label>
+      <label for="cv-dias">Acesso válido por<select id="cv-dias"><option>7 dias</option><option selected>30 dias</option><option>90 dias</option></select></label></div>
+      <div><button class="btn prim">Liberar acesso</button></div>
+      <p class="ajuda">Liberar não manda e-mail. Depois, copie o link e envie à pessoa; ela entra com este mesmo e-mail.</p></form>
+    <h3 class="disp" style="font-size:24px;margin-top:8px">Convidados</h3>
+    ${R.convites.map((c) => `<div class="convidado"><div><strong>${esc(c.email)}</strong><small>Até ${dataBr(c.ate)}</small></div><button class="btn" type="button" data-retirar>Retirar acesso</button></div>`).join('')}</section>`;
+  // roteiro
+  const secoes = R[estado.modo];
+  const i = Math.min(estado.etapa, secoes.length - 1); const s = secoes[i];
+  return `<div class="roteiro">
+    <nav class="etapas" aria-label="Etapas do roteiro">${secoes.map((x, k) => `<button type="button" data-etapa="${k}" ${k === i ? 'aria-current="step"' : ''}><span>${k + 1}</span>${esc(x.t)}</button>`).join('')}</nav>
+    <article class="folha ${estado.dir ? 'vai-' + estado.dir : 'entra'}" aria-live="polite"><span class="grande" aria-hidden="true">${i + 1}/${secoes.length}</span>
+      <p class="rot">${estado.modo === 'interno' ? 'Roteiro da equipe' : 'Pauta compartilhada'} · etapa <span class="num">${i + 1} de ${secoes.length}</span></p>
+      <h2 class="disp">${esc(s.t)}</h2>${textoHtml(s.x)}
+      <div class="passos"><button class="btn" type="button" data-passo="-1" ${i === 0 ? 'disabled' : ''}>← Anterior</button>
+      <button class="btn prim" type="button" data-passo="1" ${i >= secoes.length - 1 ? 'disabled' : ''}>Próximo ponto →</button></div>
+    </article></div>`;
+}
+function duvidas(t) {
+  const l = R.duvidas.filter((d) => (d.p + ' ' + d.r).toLowerCase().includes(t.toLowerCase()));
+  return l.map((d) => `<details><summary>${esc(d.p)}</summary>${textoHtml(d.r)}</details>`).join('') || '<p class="vazio-busca">Nenhuma resposta com esse termo. Registre a pergunta para retomar depois.</p>';
+}
+function transcricao(t) {
+  const l = R.transcricao.filter(([q, x]) => (q + ' ' + x).toLowerCase().includes(t.toLowerCase()));
+  const marcar = (x) => !t ? esc(x) : esc(x).replace(new RegExp(esc(t).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), (m) => `<mark>${m}</mark>`);
+  return l.map(([q, x]) => `<p><b>${esc(q)}:</b> ${marcar(x)}</p>`).join('') || '<p>Nenhum trecho com esse termo.</p>';
+}
+function visaoGeral() {
+  const mensal = VISAO.secoes.flatMap((s) => s.itens.filter((i) => i.tipo !== 'ia' && s.id !== 'passo'));
+  return `<div class="visao">
+    <div>
+      <div class="meta">
+        <p><span><b>Gerada ontem às 18:10</b> pelo Jeeves</span><span>Fonte: transcrição</span><span>Versão 1 · nenhuma correção ainda</span></p>
+        <p class="legenda"><span><span class="tipo fato">FATO</span> dito</span><span><span class="tipo decisao">DEC</span> decidido</span><span title="Interpretação: não foi dito assim"><span class="tipo ia">IA</span> leitura da IA</span></p>
+      </div>
+      <section class="executivo"><p class="rot">Resumo executivo · leitura da IA</p><p class="txt">${esc(VISAO.executivo)}</p></section>
+      ${VISAO.secoes.filter((s) => s.itens.length).map((s) => `<section class="bloco" id="visao-${s.id}">
+        <header><h2 class="disp">${s.t}</h2><span>${s.nota}</span></header>
+        <ul class="itens">${s.itens.map((it, k) => {
+          const chave = s.id + k; const ab = estado.abertos[chave];
+          return `<li class="item"><span class="tipo ${it.tipo}">${{ fato: 'FATO', decisao: 'DEC', ia: 'IA' }[it.tipo]}</span><div>
+            <p>${esc(it.x)}</p>
+            ${s.id === 'passo' ? `<p class="quem"><span>Quem: ${it.quem ? esc(it.quem) : '<em>não combinado</em>'}</span><span>Prazo: ${it.prazo ? esc(it.prazo) : '<em>não combinado</em>'}</span></p>` : ''}
+            <p class="det">Transcrição <button type="button" class="lnk" data-trecho="${chave}" aria-expanded="${!!ab}">${ab ? 'fechar o trecho' : 'ver o trecho'}</button><button type="button" class="lnk">corrigir</button></p>
+            ${ab ? `<blockquote class="trecho entra">“${esc(it.tr)}”</blockquote>` : ''}</div></li>`;
+        }).join('')}</ul></section>`).join('')}
+      <p class="ajuda aviso-ia">Tudo marcado como IA é interpretação. Não vai para o cliente nem para o relatório mensal. Responsável e prazo só aparecem quando foram ditos no trecho citado.</p>
+    </div>
+    <aside class="mensal"><p class="rot">Relatório mensal</p><h3 class="disp">Vai para o mensal?</h3>
+      <p class="ajuda">Fatos e decisões desta reunião aparecem como sugestão no contexto do relatório do mês. Só entram se alguém da equipe escolher e salvar.</p>
+      <ul>${mensal.map((i) => `<li><span>${i.tipo === 'decisao' ? 'decisão' : 'fato'} · reunião</span>${esc(i.x)}</li>`).join('')}</ul></aside>
+  </div>`;
+}
+function notas() {
+  const TIPOS = { anotacao: 'Anotação', decisao: 'Decisão', acao: 'Próximo passo' };
+  const l = R.notas.filter((n) => estado.filtro === 'todos' || n.tipo === estado.filtro);
+  return `<aside class="notas">
+    <p class="rot">Registro da conversa</p><h2 class="disp">O que fica combinado?</h2>
+    <p class="ajuda">Cada registro mantém seu autor e horário. Atualiza a cada 10 segundos.</p>
+    <form id="f-nota">
+      <div class="linha">
+        <label for="n-tipo">Tipo<select id="n-tipo"><option value="anotacao">Anotação</option><option value="decisao">Decisão</option><option value="acao">Próximo passo</option></select></label>
+        <label for="n-vis">Quem pode ver<select id="n-vis"><option value="int">Só equipe Dácora</option><option value="comp">Equipe e convidados</option></select></label>
+      </div>
+      <label class="sr" for="n-texto">Sua anotação</label>
+      <textarea id="n-texto" rows="4" maxlength="5000" placeholder="Registre o ponto importante…"></textarea>
+      <span class="visib" id="n-aviso">Só a equipe Dácora vê</span>
+      <p class="salvo" id="n-salvo" role="status"></p>
+      <div><button class="btn prim" id="n-salvar" disabled>Salvar registro</button></div>
+    </form>
+    <label for="n-filtro">Ver registros<select id="n-filtro">${[['todos', 'Todos'], ['decisao', 'Decisões'], ['acao', 'Próximos passos'], ['anotacao', 'Anotações']].map(([v, n]) => `<option value="${v}" ${estado.filtro === v ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+    <small class="ajuda">Última consulta: agora há pouco</small>
+    <div class="registros">${l.map((n) => `<article class="nota"><div><span class="selo ${n.tipo}">${TIPOS[n.tipo]}</span><span class="selo">${n.vis === 'int' ? 'Só equipe' : 'Compartilhado'}</span></div>
+      <p>${esc(n.texto)}</p><footer>${esc(n.autor)} · ${dataBr(R.data)} ${n.h}</footer></article>`).join('') || '<p class="ajuda">Nenhum registro deste tipo.</p>'}</div>
+  </aside>`;
+}
+
+function ligarReuniao() {
+  app.querySelectorAll('[data-modo]').forEach((b) => b.addEventListener('click', () => { estado.modo = b.dataset.modo; estado.etapa = 0; estado.aba = estado.modo === 'interno' ? 'visao' : 'roteiro'; estado.gaveta = false; telaReuniao(); }));
+  app.querySelectorAll('[data-aba]').forEach((b) => b.addEventListener('click', () => { lembrarFicha(); estado.aba = b.dataset.aba; estado.gaveta = false; telaReuniao(); $(`[data-aba="${estado.aba}"]`).focus(); }));
+  app.querySelectorAll('[data-etapa]').forEach((b) => b.addEventListener('click', () => { const n = +b.dataset.etapa; estado.dir = n >= estado.etapa ? 1 : -1; estado.etapa = n; telaReuniao(); estado.dir = 0; $(`[data-etapa="${estado.etapa}"]`).focus(); }));
+  app.querySelectorAll('[data-passo]').forEach((b) => b.addEventListener('click', () => { estado.dir = +b.dataset.passo; estado.etapa += estado.dir; telaReuniao(); estado.dir = 0; $('.folha').scrollIntoView({ block: 'nearest' }); }));
+  app.querySelectorAll('[data-trecho]').forEach((b) => b.addEventListener('click', () => { const k = b.dataset.trecho; estado.abertos[k] = !estado.abertos[k]; telaReuniao(); $(`[data-trecho="${k}"]`).focus(); }));
+  app.querySelectorAll('[data-ir]').forEach((a) => a.addEventListener('click', (e) => {
+    e.preventDefault(); const id = a.dataset.ir;
+    if (estado.aba !== 'visao') { estado.aba = 'visao'; telaReuniao(); }
+    const alvo = $('#visao-' + id); if (alvo) alvo.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  }));
+  $('#copiar').addEventListener('click', () => recado('Prévia: o link da reunião seria copiado aqui.'));
+  const bd = $('#b-duv'); if (bd) bd.addEventListener('input', () => { const l = duvidas(bd.value); $('#duvidas').innerHTML = l; $('#n-duv').textContent = `${$('#duvidas').querySelectorAll('details').length} respostas`; });
+  const bt = $('#b-tr'); if (bt) bt.addEventListener('input', () => { $('#tr').innerHTML = transcricao(bt.value); });
+  const fc = $('#f-conv'); if (fc) fc.addEventListener('submit', (e) => { e.preventDefault(); recado('Prévia: nenhum acesso foi liberado.'); });
+  app.querySelectorAll('[data-retirar]').forEach((b) => b.addEventListener('click', () => recado('Prévia: nenhum acesso foi retirado.')));
+  // registro
+  const tx = $('#n-texto'), vis = $('#n-vis'), tp = $('#n-tipo');
+  tx.addEventListener('input', () => { $('#n-salvar').disabled = !tx.value.trim(); $('#n-salvo').textContent = ''; });
+  tp.addEventListener('change', () => { tx.placeholder = tp.value === 'acao' ? 'O que será feito, por quem e até quando?' : 'Registre o ponto importante…'; });
+  vis.addEventListener('change', () => { const c = vis.value === 'comp'; $('#n-aviso').textContent = c ? 'Equipe e convidados veem' : 'Só a equipe Dácora vê'; $('#n-aviso').classList.toggle('comp', c); });
+  $('#f-nota').addEventListener('submit', (e) => { e.preventDefault(); tx.value = ''; $('#n-salvar').disabled = true; $('#n-salvo').textContent = 'Prévia: o registro não foi salvo de verdade.'; });
+  $('#n-filtro').addEventListener('change', (e) => { estado.filtro = e.target.value; const g = estado.gaveta; telaReuniao(); if (g) $('#n-filtro').focus(); });
+  // gaveta
+  const abrir = $('#abrir-gaveta');
+  if (abrir) {
+    const g = $('#gaveta'), f = $('#fundo');
+    const set = (v) => { estado.gaveta = v; g.classList.toggle('aberta', v); f.classList.toggle('aberta', v); abrir.setAttribute('aria-expanded', v); (v ? $('#fechar-gaveta') : abrir).focus(); };
+    abrir.addEventListener('click', () => set(true));
+    $('#fechar-gaveta').addEventListener('click', () => set(false));
+    f.addEventListener('click', () => set(false));
+    document.onkeydown = (e) => { if (e.key === 'Escape' && estado.gaveta) set(false); };
+  }
+}
+
+
+/* ---------- MANIFESTO: motor dos efeitos ---------- */
+const calmo = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+let contou = false, fichaAntes = null;
+// placar: conta até o valor uma vez ao abrir a reunião (números reais da visão geral)
+function contar() {
+  if (calmo()) return;
+  document.querySelectorAll('[data-conta]').forEach((b) => {
+    const fim = +b.dataset.conta; if (!fim) return;
+    const t0 = performance.now();
+    const passo = (t) => { const k = Math.min(1, (t - t0) / 700); b.textContent = Math.round(fim * (1 - (1 - k) ** 3)); if (k < 1) requestAnimationFrame(passo); };
+    b.textContent = '0'; requestAnimationFrame(passo);
+  });
+}
+// abas: a ficha branca desliza da aba antiga para a nova
+function lembrarFicha() { const f = $('.ficha'); fichaAntes = f ? { x: f.style.transform, w: f.style.width } : null; }
+function moverFicha() {
+  const f = $('.ficha'), a = $('.abas [aria-current=page]'); if (!f || !a) return;
+  const alvo = { x: `translateX(${a.offsetLeft}px)`, w: a.offsetWidth + 'px' };
+  if (fichaAntes && !calmo()) {
+    f.style.transition = 'none'; f.style.transform = fichaAntes.x; f.style.width = fichaAntes.w;
+    f.getBoundingClientRect(); f.style.transition = '';
+  }
+  f.style.transform = alvo.x; f.style.width = alvo.w; fichaAntes = null;
+}
+addEventListener('resize', () => { const f = $('.ficha'); if (f) { f.style.transition = 'none'; moverFicha(); f.getBoundingClientRect(); f.style.transition = ''; } });
+// espetáculo: um campo de pontos por tela; pontos crescem, ganham cor e fogem do cursor.
+// Sem mouse, um cursor imaginário passeia devagar. Pausa fora da vista e com a aba escondida.
+let campoAtual = null;
+function ligarCampo(sec, tom) {
+  if (campoAtual) campoAtual.parar();
+  const cv = sec && sec.querySelector('.campo'); if (!cv) return;
+  const cx = cv.getContext('2d');
+  const cor = tom === 'claro' ? { base: [226, 207, 175], quente: [255, 90, 31] } : { base: [47, 70, 112], quente: [255, 176, 32] };
+  const PASSO = 24, RAIO = 150;
+  let w = 0, h = 0, dpr = 1, pts = new Float32Array(0), n = 0;
+  let mx = -999, my = -999, real = false, rodando = false, visivel = true, id = 0, t = 0;
+  function medir() {
+    dpr = Math.min(2, devicePixelRatio || 1); w = sec.clientWidth; h = sec.clientHeight;
+    cv.width = w * dpr; cv.height = h * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const cols = Math.ceil(w / PASSO) + 1, lins = Math.ceil(h / PASSO) + 1; n = cols * lins;
+    pts = new Float32Array(n * 2);
+    for (let i = 0; i < n; i++) { pts[i * 2] = (i % cols) * PASSO + PASSO / 2; pts[i * 2 + 1] = Math.floor(i / cols) * PASSO + PASSO / 2; }
+  }
+  function quadro() {
+    t += 1;
+    if (!real) { mx = w * (0.5 + 0.38 * Math.sin(t / 260)); my = h * (0.5 + 0.32 * Math.sin(t / 170 + 1)); }
+    cx.clearRect(0, 0, w, h);
+    for (let i = 0; i < n; i++) {
+      const x = pts[i * 2], y = pts[i * 2 + 1], dx = x - mx, dy = y - my, d = Math.sqrt(dx * dx + dy * dy);
+      const k = d < RAIO ? 1 - d / RAIO : 0, e = k * k;
+      const r = 1.3 + e * 4.2, fuga = e * 14 / (d || 1);
+      const c0 = cor.base, c1 = cor.quente;
+      cx.fillStyle = `rgb(${c0[0] + (c1[0] - c0[0]) * e | 0},${c0[1] + (c1[1] - c0[1]) * e | 0},${c0[2] + (c1[2] - c0[2]) * e | 0})`;
+      cx.beginPath(); cx.arc(x + dx * fuga, y + dy * fuga, r, 0, 6.2832); cx.fill();
+    }
+    if (rodando) id = requestAnimationFrame(quadro);
+  }
+  function ligar() { const deve = visivel && !document.hidden && !calmo(); if (deve && !rodando) { rodando = true; id = requestAnimationFrame(quadro); } else if (!deve) { rodando = false; cancelAnimationFrame(id); } }
+  const mover = (e) => { if (e.pointerType === 'touch') return; const b = cv.getBoundingClientRect(); mx = e.clientX - b.left; my = e.clientY - b.top; real = true; };
+  const sair = () => { real = false; };
+  const obs = new IntersectionObserver(([en]) => { visivel = en.isIntersecting; ligar(); });
+  const redim = new ResizeObserver(() => { medir(); if (!rodando) quadro(); });
+  const oculta = () => ligar();
+  sec.addEventListener('pointermove', mover); sec.addEventListener('pointerleave', sair);
+  document.addEventListener('visibilitychange', oculta);
+  medir(); quadro(); obs.observe(cv); redim.observe(sec);
+  campoAtual = { parar() { rodando = false; cancelAnimationFrame(id); obs.disconnect(); redim.disconnect(); sec.removeEventListener('pointermove', mover); sec.removeEventListener('pointerleave', sair); document.removeEventListener('visibilitychange', oculta); } };
+}
+// seletor de letras (fica guardado neste navegador)
+function tipo(v) {
+  document.documentElement.dataset.tipo = v;
+  document.querySelectorAll('[data-tipo]').forEach((b) => { if (b.tagName === 'BUTTON') b.setAttribute('aria-pressed', b.dataset.tipo === v); });
+  try { localStorage.setItem('previa-reunioes-letra', v); } catch (e) {}
+  requestAnimationFrame(moverFicha);
+}
+document.querySelectorAll('button[data-tipo]').forEach((b) => b.addEventListener('click', () => tipo(b.dataset.tipo)));
+let salva = null; try { salva = localStorage.getItem('previa-reunioes-letra'); } catch (e) {}
+tipo(salva || 'anybody'); // "Impacto", escolhida pelo PO em 14/12/2026
+
+function rota() {
+  estado.gaveta = false;
+  contou = false;
+  if (location.hash === '#reuniao') telaReuniao(); else telaLista();
+  window.scrollTo(0, 0);
+}
+app.addEventListener('click', (e) => {
+  const a = e.target.closest('a[href="#reuniao"][data-id]');
+  if (a) { estado = { ...estado, modo: 'interno', aba: 'visao', etapa: 0 }; }
+});
+window.addEventListener('hashchange', rota);
+rota();
+}
+</script>
+</body>
+</html>

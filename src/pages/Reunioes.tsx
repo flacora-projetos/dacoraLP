@@ -6,7 +6,12 @@ import { obterSupabase } from '../painel/supabase';
 import { usaPaginaPrivada } from '../painel/usaPaginaPrivada';
 import AreaReunioes from '../reunioes/AreaReunioes';
 import type { IdentidadeReunioes } from '../reunioes/tipos';
+import CampoPontos from '../reunioes/CampoPontos';
 import '../reunioes/reunioes.css';
+
+// Letra "Impacto" dos títulos (Anybody, escolhida pelo PO em 14/12/2026). O texto segue em Inter Tight.
+const FONTES_URL =
+  'https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,600..900&display=swap';
 
 export default function Reunioes() {
   usaPaginaPrivada('Reuniões | Dácora');
@@ -103,6 +108,7 @@ export default function Reunioes() {
   }
   return (
     <div className="dcr">
+      <link rel="stylesheet" href={FONTES_URL} precedence="default" />
       {usuario && sessao && !carregando ? (
         <AreaReunioes
           key={usuario.id}
@@ -112,6 +118,7 @@ export default function Reunioes() {
         />
       ) : (
         <main className="dcr-portao">
+          <CampoPontos tom="escuro" />
           <span className="dcr-marca">
             dácora<span>®</span>
           </span>
