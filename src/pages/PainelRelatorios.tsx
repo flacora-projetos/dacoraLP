@@ -16,10 +16,12 @@ import { PainelAuthProvider } from '../painel/AuthContext';
 import PainelInicio from '../painel/PainelInicio';
 import Portao from '../painel/Portao';
 import { usaPaginaPrivada } from '../painel/usaPaginaPrivada';
+import { useFontesDoPainel } from '../painel/bocaDoPovo';
 import '../painel/painel.css';
 
 export default function PainelRelatorios() {
   usaPaginaPrivada('Painel de relatórios | Dácora');
+  useFontesDoPainel();
 
   return (
     <div className="dc-painel">
