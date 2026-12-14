@@ -31,3 +31,7 @@ Outras propostas por endereço **não** são contadas ("os 4 que citei + o paine
 3. Publicar o site; no Fluxo, publicar o anúncio de visita.
 
 Prova local: `npm run verifica:visitas` (banco fechado, recusas, link não gravado, prévia separada, painel da Black, contas do resumo; quatro mutações detectadas).
+
+## Visual (14/12/2026)
+
+Identidade "Boca do Povo" com a marca Dácora, aprovada pelo PO sobre a prévia `docs/previas-boca-do-povo/estatisticas.html`, com títulos em Familjen Grotesk e números em Inter Tight. O estilo fica preso em `.dce` (não depende mais do CSS das reuniões). O quadro "Cada ponto é uma visita" só redesenha `visitas30` de cada área; acima de 1.200 visitas, cada ponto passa a valer N visitas e a legenda diz quantas. O placar da faixa amarela conta as linhas de relatório com abertura do cliente. A lógica (login, leitura, contagem) não mudou.
