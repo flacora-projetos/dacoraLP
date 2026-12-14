@@ -289,7 +289,7 @@ var TERMOS = [
   {
     id: "roas",
     termo: "ROAS \u2014 retorno sobre o investimento em an\xFAncios",
-    texto: "Quantos reais de receita a plataforma atribui a si para cada real investido nela."
+    texto: "Quantos reais de receita a plataforma diz ter gerado para cada real investido nela."
   },
   {
     id: "custo_por_compra",
