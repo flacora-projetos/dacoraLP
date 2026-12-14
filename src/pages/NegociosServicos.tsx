@@ -8,7 +8,7 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
    docs/previas-boca-do-povo/site-negocios-servicos.html. */
 
 const CONTACT_LINK =
-  'https://wa.me/5519988947233?text=Ol%C3%A1%21+Vim+do+site+da+D%C3%A1cora+e+quero+meu+diagn%C3%B3stico.';
+  'https://wa.me/5562996242626?text=Ol%C3%A1%21+Vim+do+site+da+D%C3%A1cora+e+quero+meu+diagn%C3%B3stico.';
 const GOOGLE_ADS_CONVERSION_SEND_TO = 'AW-18415625900/F2OMCMWG1-kcEKzNoM1E';
 const GOOGLE_LINK =
   'https://www.google.com/search?q=D%C3%A1cora+%7C+Ag%C3%AAncia+de+Tr%C3%A1fego+Pago';
@@ -81,13 +81,6 @@ const team = [
     bio: 'Especialista em mídia paga, desenvolvimento e infraestrutura de conversão. Atua na construção de landing pages, rastreamento e integrações.',
     instagram: 'flacora',
     image: '/img/negocios-servicos/team/flavio.jpg',
-  },
-  {
-    name: 'Roberlei',
-    role: 'Performance e Dados',
-    bio: 'Especialista em gestão e otimização de campanhas, com foco em análise de dados, rastreamento e melhoria contínua da performance.',
-    instagram: 'trafegocomroberlei',
-    image: '/img/negocios-servicos/team/roberlei.jpg',
   },
 ] as const;
 
@@ -584,7 +577,7 @@ export default function NegociosServicos() {
           <div className="env">
             <div className="cab">
               <p className="rot">Quem está por trás</p>
-              <h2 className="disp" id="equipe-title">Uma equipe, três especialidades</h2>
+              <h2 className="disp" id="equipe-title">Uma equipe, duas especialidades</h2>
             </div>
             <div className="equipe">
               {team.map((m) => (
