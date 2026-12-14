@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR" data-letra="a">
+<html lang="pt-BR" data-letra="b">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -9,7 +9,7 @@
 <script>document.documentElement.classList.add('js');if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('calmo');</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=Familjen+Grotesk:wght@400..700&family=Inter+Tight:wght@400;500;600;700&family=Schibsted+Grotesk:wght@400..900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400..700&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* Prévia "Boca do Povo" para /estatisticas — inspiração, marca Dácora. Dados de exemplo. */
 :root{
@@ -201,7 +201,7 @@ html:not(.js) .campo,html:not(.js) .alterna{display:none}
 .js:not(.calmo) .carimbo{transition:opacity .35s var(--curva),transform .45s cubic-bezier(.3,1.6,.5,1);transition-delay:calc(200ms + var(--i)*90ms)}
 
 /* rodapé */
-.rodape{background:var(--mar);color:var(--mar-t2);padding:40px 0 calc(110px + env(safe-area-inset-bottom,0px))}
+.rodape{background:var(--mar);color:var(--mar-t2);padding:40px 0 calc(40px + env(safe-area-inset-bottom,0px))}
 .rodape .envolve{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:baseline;justify-content:space-between}
 .rodape .marca{color:var(--sf)}
 .rodape p{max-width:60ch;font-size:15px}
@@ -967,16 +967,10 @@ html:not(.js) .campo,html:not(.js) .alterna{display:none}
 <footer class="rodape">
   <div class="envolve">
     <span class="marca">dácora<sup aria-hidden="true">®</sup></span>
-    <p>Prévia visual da página Estatísticas de uso, inspirada na identidade Boca do Povo. Nomes, e-mails e números são de exemplo; o painel real não mudou.</p>
+    <p>Prévia visual da página Estatísticas de uso, inspirada na identidade Boca do Povo. Nomes, e-mails e números são de exemplo.</p>
   </div>
 </footer>
 
-<div class="letra" role="group" aria-label="Letra dos títulos (só nesta prévia)">
-  <span>Letra</span>
-  <button type="button" data-l="a" aria-pressed="true" title="Bricolage Grotesque">Bricolage</button>
-  <button type="button" data-l="b" aria-pressed="false" title="Familjen Grotesk">Familjen</button>
-  <button type="button" data-l="c" aria-pressed="false" title="Schibsted Grotesk">Schibsted</button>
-</div>
 <div class="dica" id="dica" role="tooltip"></div>
 
 <script>
