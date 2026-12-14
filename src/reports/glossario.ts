@@ -120,7 +120,7 @@ const TERMOS: TermoGlossario[] = [
   {
     id: 'roas',
     termo: 'ROAS — retorno sobre o investimento em anúncios',
-    texto: 'Quantos reais de receita a plataforma atribui a si para cada real investido nela.',
+    texto: 'Quantos reais de receita a plataforma diz ter gerado para cada real investido nela.',
   },
   {
     id: 'custo_por_compra',

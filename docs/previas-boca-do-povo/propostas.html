@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="theme-color" content="#13294B">
+<title>Propostas Boca do Povo</title>
+<meta name="claude:search" content="Prévia visual da área de propostas comerciais de uma agência, com tela de senha do cliente, proposta aberta de exemplo e painel interno da equipe. Visual solar e popular: fundo branco e creme, laranja, amarelo de grifo e faixas azul-marinho, letras grandes e balões de fala. Também chamada de proposta com senha, portal de propostas ou painel de negociações.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=Inter+Tight:wght@400;500;600;700&family=Schibsted+Grotesk:wght@500..900&family=Anybody:wdth,wght@50..150,500..900&display=swap">
+<style>
+/*
+  Prévia da área Propostas da Dácora na identidade "Boca do Povo" (inspiração, não cópia).
+  Nível de ousadia: manifesto. Espetáculo: o balão de senha que se abre e vira a proposta.
+  Marcantes: título que se monta palavra por palavra; grifo amarelo que se pinta; conta que se empilha ao rolar.
+  Tudo para no estado final com "menos movimento".
+*/
+:root{
+  color-scheme:light;
+  --branco:#FFFFFF;--creme:#FFF8EE;--tinta:#1A1A1A;--apoio:#4F4B45;
+  --linha:#F1E4CF;--linha-forte:#E2CFAF;
+  --laranja:#FF5A1F;--laranja-h:#FF7440;--amarelo:#FFB020;--amarelo-claro:#FFE7B8;
+  --marinho:#13294B;--marinho-h:#1C3966;--marinho-linha:#2F4670;--marinho-tx:#C9D3E3;
+  --erro:#C2362B;
+  --sombra:0 10px 0 #13294B;--sombra-c:0 6px 0 #13294B;--sombra-peca:0 6px 0 rgba(19,41,75,.18);
+  --pilula:999px;--raio-c:24px;--raio-b:20px;--raio-campo:14px;
+  --f-d:"Schibsted Grotesk",system-ui,sans-serif;--d-largura:100%;--d-espaco:-.04em;--d-peso:850;
+  --f-t:"Inter Tight",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --curva:cubic-bezier(.2,.7,.2,1);
+}
+:root[data-letra="bricolage"]{--f-d:"Bricolage Grotesque",system-ui,sans-serif;--d-largura:92%;--d-espaco:-.035em;--d-peso:800}
+:root[data-letra="impacto"]{--f-d:"Anybody",system-ui,sans-serif;--d-largura:78%;--d-espaco:-.02em;--d-peso:850}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:80px}
+body{margin:0;background:var(--branco);color:var(--tinta);font:400 17px/1.6 var(--f-t);overflow-x:clip;padding-bottom:96px;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,ul,ol,dl,dd,figure,blockquote{margin:0}
+ul,ol{padding:0;list-style:none}
+a{color:inherit}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--marinho);outline-offset:3px}
+.escuro :focus-visible,.portao-balao :focus-visible{outline-color:var(--amarelo)}
+.num{font-variant-numeric:tabular-nums lining-nums}
+.disp{font-family:var(--f-d);font-weight:var(--d-peso);font-stretch:var(--d-largura);letter-spacing:var(--d-espaco);line-height:1;text-wrap:balance}
+.rotulo{font:600 12px/1.4 var(--f-t);letter-spacing:.1em;text-transform:uppercase;color:var(--apoio)}
+.envolve{max-width:1160px;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+.faixa{padding-block:clamp(64px,9vw,120px)}
+.faixa.creme{background:var(--creme)}
+.faixa.escuro{background:var(--marinho);color:var(--creme)}
+.faixa.escuro .rotulo{color:var(--marinho-tx)}
+.faixa.cor{background:var(--amarelo);color:var(--tinta)}
+.faixa.cor .rotulo{color:var(--tinta)}
+h2.disp{font-size:clamp(34px,5vw,62px)}
+.cabeca{display:grid;gap:14px;margin-bottom:clamp(32px,5vw,56px);max-width:820px}
+.cabeca p{font-size:clamp(17px,1.6vw,20px);max-width:58ch}
+
+/* marca Dácora (texto, nunca o logo de outra marca) */
+.marca{font-family:var(--f-d);font-weight:800;font-stretch:var(--d-largura);letter-spacing:-.04em;font-size:26px;line-height:1;text-decoration:none;color:inherit}
+.marca sup{font:600 11px/1 var(--f-t);letter-spacing:0;margin-left:1px;vertical-align:super}
+
+/* grifo amarelo: pinta da esquerda para a direita quando aparece */
+.grifo{background:linear-gradient(var(--amarelo),var(--amarelo)) no-repeat 0 55%/100% 82%;border-radius:.3em;padding:0 .12em;margin:0 -.04em;-webkit-box-decoration-break:clone;box-decoration-break:clone;color:var(--tinta)}
+.js .grifo{background-size:0% 82%;transition:background-size .8s var(--curva) .15s}
+.js .grifo.visto{background-size:100% 82%}
+
+/* botões em pílula */
+.botao{display:inline-flex;align-items:center;justify-content:center;gap:.5em;min-height:52px;padding:14px 26px;border:0;border-radius:var(--pilula);background:var(--laranja);color:var(--tinta);font:700 17px/1.2 var(--f-t);text-decoration:none;cursor:pointer;text-align:center;touch-action:manipulation;transition:transform .18s var(--curva),background-color .18s,box-shadow .18s}
+.botao:hover{background:var(--laranja-h);transform:translateY(-2px);box-shadow:0 4px 0 var(--marinho)}
+.botao:active{transform:translateY(1px);box-shadow:none}
+.botao.sec{background:transparent;box-shadow:inset 0 0 0 2px var(--marinho)}
+.botao.sec:hover{background:var(--creme);box-shadow:inset 0 0 0 2px var(--marinho),0 4px 0 var(--marinho)}
+.escuro .botao.sec{box-shadow:inset 0 0 0 2px var(--marinho-tx);color:var(--creme)}
+.escuro .botao.sec:hover{background:var(--marinho-h)}
+.botao.peq{min-height:44px;padding:8px 18px;font-size:15px}
+.botao[disabled]{opacity:.6;cursor:progress;transform:none}
+
+/* ============ 1 · TELA DE SENHA DO CLIENTE ============ */
+.portao{min-height:100svh;background:var(--creme);display:grid;grid-template-rows:auto 1fr auto;padding-top:env(safe-area-inset-top,0px)}
+.portao>.envolve,.equipe>.envolve{width:100%}
+.portao-topo{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-block:22px}
+.portao-corpo{display:grid;gap:clamp(28px,5vw,72px);align-items:center;padding-block:clamp(16px,4vw,48px)}
+@media(min-width:900px){.portao-corpo{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)}}
+.portao h1{font-size:clamp(46px,8.6vw,124px)}
+.portao-lado p{margin-top:22px;font-size:clamp(17px,1.5vw,20px);max-width:40ch;color:var(--apoio)}
+.fala{position:relative;width:fit-content;max-width:100%;background:var(--marinho);color:var(--creme);border-radius:var(--raio-b);border-bottom-left-radius:6px;padding:12px 18px;font-size:15px;font-weight:500;display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.fala::after{content:"";position:absolute;left:0;bottom:-10px;width:18px;height:12px;background:var(--marinho);clip-path:polygon(0 0,100% 0,0 100%)}
+.fala b{font-weight:700;color:#fff}
+.pontinhos{display:inline-flex;gap:4px;opacity:0;transition:opacity .2s}
+.pontinhos i{width:6px;height:6px;border-radius:50%;background:var(--amarelo)}
+.digitando .pontinhos{opacity:1}
+.digitando .pontinhos i{animation:pula 1s var(--curva) infinite}
+.digitando .pontinhos i:nth-child(2){animation-delay:.15s}
+.digitando .pontinhos i:nth-child(3){animation-delay:.3s}
+@keyframes pula{0%,60%,100%{transform:none}30%{transform:translateY(-4px)}}
+.portao-balao{position:relative;background:var(--branco);border:2px solid var(--marinho);border-radius:28px;border-top-right-radius:8px;box-shadow:var(--sombra);padding:clamp(20px,3.4vw,34px)}
+.portao-balao form{display:grid;gap:10px}
+.portao-balao label{font-size:15px;font-weight:600;margin-top:4px}
+.campo{width:100%;height:56px;padding:0 20px;font:500 18px var(--f-t);color:var(--tinta);background:var(--creme);border:1.5px solid var(--linha-forte);border-radius:var(--pilula);transition:border-color .15s,box-shadow .15s}
+.campo:focus{border-color:var(--marinho);box-shadow:0 3px 0 var(--marinho);outline:none}
+.campo-senha{position:relative}
+.campo-senha .campo{padding-right:60px}
+.ver{position:absolute;top:6px;right:6px;width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:var(--marinho);cursor:pointer;transition:background-color .15s}
+.ver:hover{background:var(--linha)}
+.ver svg[hidden]{display:none}
+.portao-balao .botao{margin-top:10px;width:100%;min-height:58px;font-size:18px}
+.aviso{padding:12px 16px;border-radius:var(--raio-b);background:#FCE9E6;color:#7A1F1F;font-size:15px;line-height:1.4;border:1.5px solid #F2C4BD}
+.treme{animation:treme .38s var(--curva)}
+@keyframes treme{20%{transform:translateX(-7px)}45%{transform:translateX(6px)}70%{transform:translateX(-3px)}}
+.ajuda{margin-top:16px;font-size:14px;line-height:1.5;color:var(--apoio)}
+.dica{margin-top:12px;padding:10px 14px;border:1.5px dashed var(--linha-forte);border-radius:var(--raio-campo);font-size:14px;color:var(--apoio)}
+.portao-pe{padding-block:18px 26px;font-size:14px;color:var(--apoio);border-top:1px solid var(--linha-forte)}
+
+/* cortina: o balão que se abre (espetáculo) */
+.cortina{position:fixed;inset:0;z-index:60;background:var(--laranja);display:grid;place-items:center;pointer-events:none;visibility:hidden;clip-path:circle(0px at var(--x,50%) var(--y,50%))}
+.cortina span{font-family:var(--f-d);font-weight:800;font-stretch:var(--d-largura);letter-spacing:-.04em;font-size:clamp(48px,11vw,150px);line-height:1;color:var(--tinta);opacity:0;transform:scale(.9);transition:opacity .25s .25s,transform .5s var(--curva) .2s;text-align:center;padding:20px}
+.cortina.cobre{visibility:visible;clip-path:circle(150vmax at var(--x,50%) var(--y,50%));transition:clip-path .62s cubic-bezier(.7,0,.2,1)}
+.cortina.cobre span{opacity:1;transform:none}
+.cortina.some{opacity:0;transition:opacity .45s ease}
+
+/* ============ 2 · PROPOSTA ABERTA ============ */
+.barra{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.94);backdrop-filter:saturate(1.2) blur(6px);border-bottom:1px solid var(--linha);padding-top:env(safe-area-inset-top,0px)}
+.barra .envolve{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:62px}
+.barra nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.barra nav a{flex:none;padding:8px 14px;border-radius:var(--pilula);font-size:15px;font-weight:600;text-decoration:none;color:var(--apoio);transition:background-color .15s,color .15s}
+.barra nav a:hover{background:var(--creme);color:var(--tinta)}
+@media(max-width:899px){.barra nav{display:none}}
+.selo-privado{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:var(--pilula);background:var(--marinho);color:var(--creme);font-size:13px;font-weight:600;white-space:nowrap}
+.selo-privado::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--amarelo)}
+
+.heroi{position:relative;padding-block:clamp(40px,7vw,96px) clamp(56px,8vw,110px);overflow:clip}
+.heroi .envolve{display:grid;gap:clamp(32px,5vw,64px);align-items:end}
+@media(min-width:980px){.heroi .envolve{grid-template-columns:minmax(0,1.5fr) minmax(0,.7fr)}}
+.heroi h1{font-size:clamp(44px,6.6vw,108px);margin-top:18px}
+.heroi h1 .p{display:inline-block}
+.js .heroi.monta h1 .p{animation:entra .75s var(--curva) both;animation-delay:calc(var(--i) * 70ms + 80ms)}
+@keyframes entra{from{opacity:0;transform:translateY(.45em) rotate(2deg)}to{opacity:1;transform:none}}
+.heroi .sub{margin-top:26px;font-size:clamp(18px,1.7vw,22px);max-width:52ch}
+.fichas{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start}
+@media(min-width:980px){.fichas{flex-direction:column;align-items:stretch}}
+.ficha{display:grid;gap:2px;padding:14px 18px;background:var(--creme);border:2px solid var(--marinho);border-radius:var(--raio-b);box-shadow:var(--sombra-c);transform:rotate(var(--r,0deg));transition:transform .25s var(--curva)}
+.ficha:hover{transform:rotate(0deg) translateY(-3px)}
+.ficha small{font-size:13px;font-weight:600;color:var(--apoio)}
+.ficha b{font:800 clamp(24px,2.4vw,32px)/1.1 var(--f-t);letter-spacing:-.02em}
+.ficha.laranja{background:var(--laranja)}
+.ficha.laranja small{color:var(--tinta)}
+.ficha.amarela{background:var(--amarelo)}
+.ficha.amarela small{color:var(--tinta)}
+.exemplo{display:inline-block;margin-top:22px;font-size:14px;color:var(--apoio);padding:4px 12px;border:1.5px dashed var(--linha-forte);border-radius:var(--pilula)}
+
+/* conversa: o que vocês contaram */
+.conversa-grade{display:grid;gap:clamp(28px,4vw,56px);align-items:center}
+@media(min-width:900px){.conversa-grade{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}}
+.conversa{background:var(--branco);border:2px solid var(--marinho);border-radius:var(--raio-c);padding:clamp(20px,3vw,30px);box-shadow:var(--sombra)}
+.conversa-cab{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.pergunta{margin-left:auto;width:fit-content;max-width:88%;background:var(--marinho);color:var(--creme);border-radius:var(--raio-b);border-bottom-right-radius:6px;padding:12px 16px;font-size:16px;line-height:1.45}
+.resposta{margin-top:16px;font-size:clamp(18px,1.8vw,22px);line-height:1.55;font-weight:500}
+.resposta+.pergunta{margin-top:18px}
+.quem{margin-top:10px;font-size:14px;color:var(--apoio)}
+
+/* diagnóstico numerado */
+.pontos{display:grid;gap:18px;counter-reset:p}
+@media(min-width:760px){.pontos{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.pontos li{display:grid;gap:10px;align-content:start;padding:22px;border-radius:var(--raio-c);background:var(--branco);border:1.5px solid var(--linha-forte)}
+.pontos li::before{counter-increment:p;content:counter(p);display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--laranja);color:var(--tinta);font:800 18px/1 var(--f-t)}
+.pontos h3{font-family:var(--f-d);font-stretch:var(--d-largura);font-weight:800;font-size:clamp(22px,2vw,26px);letter-spacing:-.02em;line-height:1.15}
+.pontos p{color:var(--apoio);font-size:16px}
+
+/* escopo */
+.cartoes{display:grid;gap:22px}
+@media(min-width:700px){.cartoes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.cartao{position:relative;display:grid;gap:12px;align-content:start;padding:clamp(22px,3vw,32px);background:var(--creme);border:2px solid var(--marinho);border-radius:var(--raio-c);box-shadow:var(--sombra-c);transition:transform .22s var(--curva),box-shadow .22s var(--curva)}
+.cartao:hover{transform:translateY(-4px);box-shadow:0 10px 0 var(--marinho)}
+.cartao h3{font-family:var(--f-d);font-stretch:var(--d-largura);font-weight:800;font-size:clamp(24px,2.4vw,32px);letter-spacing:-.025em;line-height:1.08}
+.cartao p{color:var(--apoio)}
+.cartao ul{display:grid;gap:6px;font-size:16px}
+.cartao li{padding-left:22px;position:relative}
+.cartao li::before{content:"";position:absolute;left:2px;top:.62em;width:10px;height:10px;border-radius:50%;background:var(--laranja)}
+.etiqueta{justify-self:start;padding:4px 12px;border-radius:var(--pilula);background:var(--amarelo);font-size:13px;font-weight:700}
+
+/* 90 dias */
+.noventa{display:grid;gap:clamp(24px,4vw,56px);align-items:end}
+@media(min-width:900px){.noventa{grid-template-columns:auto minmax(0,1fr)}}
+.gigante{font-family:var(--f-d);font-weight:800;font-stretch:var(--d-largura);letter-spacing:-.06em;line-height:.8;font-size:clamp(150px,30vw,380px)}
+.gigante small{display:block;font-size:.2em;letter-spacing:-.02em;line-height:1;margin-top:.15em}
+.etapas{display:grid;gap:0}
+.etapas li{display:grid;grid-template-columns:112px minmax(0,1fr);gap:16px;padding:18px 0;border-top:2px solid var(--tinta)}
+.etapas li:last-child{border-bottom:2px solid var(--tinta)}
+.etapas b{font-family:var(--f-d);font-stretch:var(--d-largura);font-weight:800;font-size:20px;letter-spacing:-.01em;line-height:1.2}
+.etapas p{font-size:16px}
+@media(max-width:520px){.etapas li{grid-template-columns:1fr;gap:4px}}
+
+/* investimento: conta que se empilha */
+.conta{display:grid;gap:clamp(28px,5vw,72px)}
+@media(min-width:900px){.conta{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:start}.conta-texto{position:sticky;top:110px}}
+.conta-texto p{margin-top:18px;color:var(--marinho-tx);font-size:clamp(17px,1.6vw,19px);max-width:44ch}
+.pilha{display:grid;gap:22px}
+.meses{display:grid;gap:22px;padding-bottom:12px}
+.mes{position:sticky;top:calc(96px + var(--n) * 22px);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;align-items:end;padding:clamp(20px,3vw,30px);background:var(--creme);color:var(--tinta);border-radius:var(--raio-c);box-shadow:0 10px 0 #0B1A33;min-height:150px}
+.mes small{grid-column:1/-1;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--apoio)}
+.mes h3{font-family:var(--f-d);font-stretch:var(--d-largura);font-weight:800;font-size:clamp(22px,2.2vw,28px);letter-spacing:-.02em;line-height:1.1}
+.mes p{grid-column:1/-1;color:var(--apoio);font-size:15px}
+.mes .valor{font:700 clamp(22px,2.4vw,30px)/1 var(--f-t);font-variant-numeric:tabular-nums lining-nums}
+.meses .mes:nth-child(2){background:var(--amarelo-claro)}
+.meses .mes:nth-child(3){background:var(--amarelo)}
+.meses .mes:nth-child(3) small,.meses .mes:nth-child(3) p{color:var(--tinta)}
+.total{position:relative;padding:clamp(24px,3.4vw,36px);border:2px dashed var(--marinho-tx);border-radius:var(--raio-c);display:grid;gap:8px;margin-top:8px}
+.total .rotulo{color:var(--marinho-tx)}
+.total strong{font:800 clamp(52px,8vw,104px)/1 var(--f-t);letter-spacing:-.03em;color:var(--laranja);font-variant-numeric:tabular-nums lining-nums}
+.total span{font-size:17px}
+.fora{margin-top:22px;padding:16px 18px;border-radius:var(--raio-b);background:var(--marinho-h);color:var(--creme);font-size:15px;line-height:1.5}
+.fora b{color:var(--amarelo)}
+
+/* inclui / não inclui */
+.lados{display:grid;gap:22px}
+@media(min-width:760px){.lados{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.lado{padding:clamp(22px,3vw,30px);border-radius:var(--raio-c)}
+.lado h3{font-family:var(--f-d);font-stretch:var(--d-largura);font-weight:800;font-size:clamp(24px,2.4vw,30px);letter-spacing:-.02em;margin-bottom:14px}
+.lado ul{display:grid;gap:10px}
+.lado li{padding-left:30px;position:relative}
+.lado.sim{background:var(--creme);border:2px solid var(--marinho);box-shadow:var(--sombra-c)}
+.lado.sim li::before{content:"";position:absolute;left:0;top:.2em;width:20px;height:20px;border-radius:50%;background:var(--laranja) url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.5 10.5l3 3 6-7' fill='none' stroke='%231A1A1A' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100%}
+.lado.nao{border:2px dashed var(--linha-forte);color:var(--apoio)}
+.lado.nao h3{color:var(--tinta)}
+.lado.nao li::before{content:"";position:absolute;left:3px;top:.55em;width:14px;height:2px;background:var(--apoio)}
+
+/* perguntas */
+.perguntas{display:grid;gap:12px;max-width:860px}
+.perguntas details{border:1.5px solid var(--linha-forte);border-radius:var(--raio-b);background:var(--branco);transition:border-color .15s,box-shadow .2s}
+.perguntas details[open]{border-color:var(--marinho);box-shadow:var(--sombra-peca)}
+.perguntas summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:16px;align-items:center;padding:18px 20px;font-weight:600;font-size:17px;min-height:56px}
+.perguntas summary::-webkit-details-marker{display:none}
+.perguntas summary::after{content:"";flex:none;width:30px;height:30px;border-radius:50%;background:var(--creme) url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Cpath d='M10 13l5 5 5-5' fill='none' stroke='%2313294B' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E") center/100%;transition:transform .25s var(--curva)}
+.perguntas details[open] summary::after{transform:rotate(180deg)}
+.perguntas details p{padding:0 20px 20px;color:var(--apoio);max-width:66ch}
+
+/* fecho */
+.fecho{text-align:left}
+.fecho h2{font-size:clamp(40px,7vw,96px);max-width:14ch}
+.fecho p{margin-top:20px;font-size:clamp(17px,1.6vw,20px);max-width:50ch}
+.fecho .acoes{margin-top:32px;display:flex;flex-wrap:wrap;gap:12px}
+.rodape{padding-block:28px;font-size:14px;color:var(--apoio);border-top:1px solid var(--linha)}
+.rodape .envolve{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
+
+/* ============ 3 · ENTRADA DA EQUIPE ============ */
+.equipe{min-height:100svh;background:var(--branco);display:grid;place-items:center;padding:clamp(28px,6vw,64px) 0}
+.equipe-caixa{display:grid;gap:22px;justify-items:start;max-width:820px}
+.equipe h1{font-size:clamp(52px,10vw,136px)}
+.equipe p{font-size:clamp(17px,1.6vw,20px);max-width:44ch;color:var(--apoio)}
+.google{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--branco)}
+
+/* ============ 4 · PAINEL DA EQUIPE ============ */
+.painel-topo{background:var(--creme);box-shadow:inset 0 6px 0 var(--laranja);padding:22px 0 clamp(28px,4vw,44px);border-bottom:1px solid var(--linha)}
+.painel-marca{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-bottom:18px;margin-bottom:clamp(18px,3vw,30px);border-bottom:1px solid var(--linha-forte)}
+.painel-topo h1{font-size:clamp(52px,9vw,120px);margin:6px 0 clamp(22px,3vw,34px)}
+.placar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,1.6vw,18px)}
+.placar button{display:grid;align-content:start;gap:4px;text-align:left;padding:clamp(12px,2vw,20px);border:2px solid var(--marinho);border-radius:var(--raio-c);background:var(--branco);cursor:pointer;box-shadow:var(--sombra-c);transition:transform .18s var(--curva),box-shadow .18s var(--curva),background-color .18s}
+.placar button:hover{transform:translateY(-3px);box-shadow:0 9px 0 var(--marinho)}
+.placar button[aria-pressed="true"]{background:var(--marinho);color:var(--creme)}
+.placar strong{font:800 clamp(34px,6vw,72px)/1 var(--f-t);letter-spacing:-.04em;color:var(--laranja);font-variant-numeric:tabular-nums lining-nums}
+.placar span{font-weight:700;font-size:clamp(14px,1.4vw,17px)}
+.placar small{font-size:clamp(12px,1.2vw,14px);font-variant-numeric:tabular-nums;color:var(--apoio)}
+.placar button[aria-pressed="true"] small{color:var(--marinho-tx)}
+.painel-lista{padding-block:clamp(26px,4vw,44px) 40px}
+.comandos{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
+.comandos h2{font-size:clamp(28px,3.4vw,40px)}
+.filtros{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+.filtros button{min-height:44px;padding:8px 16px;border-radius:var(--pilula);border:1.5px solid var(--linha-forte);background:var(--branco);font-weight:600;font-size:15px;cursor:pointer;transition:background-color .15s,border-color .15s}
+.filtros button:hover{border-color:var(--marinho)}
+.filtros button[aria-pressed="true"]{background:var(--tinta);border-color:var(--tinta);color:var(--branco)}
+.aviso-painel:not(:empty){margin-bottom:12px;padding:10px 16px;border-radius:var(--pilula);background:var(--amarelo-claro);width:fit-content;font-weight:600;font-size:15px}
+.itens{display:grid;gap:12px}
+.itens li{display:grid;grid-template-columns:minmax(0,1.6fr) auto minmax(0,.8fr) auto;gap:10px 18px;align-items:center;padding:16px 20px;background:var(--branco);border:1.5px solid var(--linha-forte);border-radius:var(--raio-b);transition:border-color .15s,box-shadow .2s}
+.itens li:hover{border-color:var(--marinho);box-shadow:var(--sombra-peca)}
+.itens strong{font-family:var(--f-d);font-stretch:var(--d-largura);font-weight:800;font-size:20px;letter-spacing:-.015em;line-height:1.15;overflow-wrap:anywhere}
+.itens p{color:var(--apoio);font-size:15px}
+.endereco{display:inline-block;margin-top:4px;font-size:14px;color:var(--marinho);text-underline-offset:3px;overflow-wrap:anywhere}
+.valor{font-weight:700;font-variant-numeric:tabular-nums lining-nums;text-align:right}
+.valor.vazio{font-weight:500;color:var(--apoio)}
+.situacao{justify-self:start;border-radius:var(--pilula);padding:5px 12px;font-size:13px;font-weight:700;white-space:nowrap;background:var(--creme);border:1.5px solid var(--linha-forte)}
+.situacao[data-s="enviada"]{background:var(--branco);border-color:var(--marinho)}
+.situacao[data-s="negociacao"]{background:var(--amarelo);border-color:var(--amarelo)}
+.situacao[data-s="fechada"]{background:var(--laranja);border-color:var(--laranja)}
+.situacao[data-s="sem-acordo"]{background:transparent;border-style:dashed;color:var(--apoio)}
+.situacao[data-s="sem-situacao"]{background:var(--creme);color:var(--apoio)}
+.vazio-lista{padding:22px;border:2px dashed var(--linha-forte);border-radius:var(--raio-c);color:var(--apoio)}
+@media(max-width:700px){
+  .itens li{grid-template-columns:minmax(0,1fr) auto;padding:14px 16px}
+  .itens li>div{grid-column:1/-1}
+  .valor{text-align:left}
+}
+
+/* caixa de detalhes */
+dialog.detalhe{width:min(520px,calc(100% - 24px));max-height:calc(100dvh - 24px);margin:auto;padding:clamp(20px,4vw,30px);border:2px solid var(--marinho);border-radius:28px;background:var(--branco);color:var(--tinta);box-shadow:0 12px 0 var(--marinho)}
+dialog.detalhe::backdrop{background:rgba(19,41,75,.72)}
+dialog.detalhe[open]{animation:sobe .32s var(--curva)}
+@keyframes sobe{from{opacity:0;transform:translateY(16px) scale(.98)}to{opacity:1;transform:none}}
+.detalhe .comandos{flex-wrap:nowrap;align-items:flex-start}
+.detalhe h2{font-size:clamp(26px,4vw,34px)}
+.fechar{flex:none;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--linha-forte);background:var(--branco);font-size:24px;line-height:1;cursor:pointer}
+.fechar:hover{border-color:var(--marinho)}
+.detalhe form{display:grid;gap:14px;margin-top:18px}
+.detalhe label{display:grid;gap:6px;font-weight:600;font-size:15px}
+.detalhe input,.detalhe select{width:100%;min-height:50px;padding:10px 18px;font-size:16px;font-weight:500;border:1.5px solid var(--linha-forte);border-radius:var(--raio-campo);background:var(--creme)}
+.detalhe input:focus,.detalhe select:focus{border-color:var(--marinho);outline:none;box-shadow:0 3px 0 var(--marinho)}
+.detalhe .botao{justify-self:start}
+.detalhe-link{display:inline-block;margin-top:8px;font-weight:600;color:var(--marinho);text-underline-offset:3px}
+.historico{margin-top:22px;padding-top:16px;border-top:1.5px solid var(--linha)}
+.historico h3{font-family:var(--f-d);font-stretch:var(--d-largura);font-weight:800;font-size:20px;margin-bottom:10px}
+.historico li{position:relative;padding:0 0 12px 22px;font-size:15px;color:var(--apoio)}
+.historico li::before{content:"";position:absolute;left:3px;top:.45em;width:10px;height:10px;border-radius:50%;background:var(--laranja)}
+.historico li:not(:last-child)::after{content:"";position:absolute;left:7px;top:1.3em;bottom:0;width:2px;background:var(--linha-forte)}
+.historico b{color:var(--tinta)}
+
+/* controle da prévia (não faz parte do produto) */
+.controle{position:fixed;left:50%;bottom:max(12px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:40;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;width:max-content;max-width:calc(100% - 20px);padding:8px 10px 8px 16px;background:var(--tinta);color:#fff;border-radius:22px;box-shadow:0 8px 30px rgba(0,0,0,.25);font-size:14px}
+.controle b{font-weight:700;color:var(--amarelo)}
+.controle label{display:flex;align-items:center;gap:6px}
+.controle select{min-height:40px;padding:6px 30px 6px 12px;border-radius:var(--pilula);border:1px solid #555;background:#2A2A2A url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23fff' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 12px center;color:#fff;font-size:16px;appearance:none;cursor:pointer}
+@media(max-width:520px){.controle{font-size:13px;gap:6px;padding:6px;flex-wrap:nowrap}.controle .so-pc{display:none}.controle select{padding-right:26px;background-position:right 10px center}}
+.recado{position:fixed;left:50%;bottom:calc(max(12px,env(safe-area-inset-bottom,0px)) + 74px);transform:translate(-50%,12px);z-index:45;max-width:calc(100% - 32px);padding:12px 18px;border-radius:var(--raio-b);background:var(--marinho);color:var(--creme);font-size:15px;box-shadow:var(--sombra-peca);opacity:0;pointer-events:none;transition:opacity .2s,transform .25s var(--curva)}
+.recado.mostra{opacity:1;transform:translate(-50%,0)}
+
+/* sem JavaScript: todas as telas aparecem uma abaixo da outra */
+.tela+.tela{border-top:8px solid var(--marinho)}
+.js .tela+.tela{border-top:0}
+
+/* menos movimento: tudo no estado final, sem transição de cortina */
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+  .js .grifo{background-size:100% 82%}
+  .ficha{transform:none}
+  .mes{position:static}
+}
+</style>
+</head>
+<body>
+
+<!-- ========== 1 · TELA DE SENHA (cliente) ========== -->
+<section class="tela portao" id="entrada" data-tela aria-label="Tela de senha da proposta">
+  <div class="envolve portao-topo">
+    <span class="marca">dácora<sup>®</sup></span>
+    <span class="selo-privado">Proposta privada</span>
+  </div>
+  <div class="envolve portao-corpo">
+    <div class="portao-lado">
+      <h1 class="disp">Entre para <span class="grifo">abrir</span> a proposta.</h1>
+      <p>Esta página foi feita só para a sua empresa. O login e a senha chegaram junto com o link.</p>
+    </div>
+    <div>
+      <div class="fala" id="fala"><span><b>Dácora</b> · Proposta privada</span><span class="pontinhos" aria-hidden="true"><i></i><i></i><i></i></span></div>
+      <div class="portao-balao" id="balao">
+        <form id="form-senha" novalidate>
+          <div class="aviso" id="aviso-senha" role="alert" hidden>Login ou senha incorretos. Confira os dados recebidos da Dácora e tente de novo.</div>
+          <label for="login">Login</label>
+          <input class="campo" id="login" name="login" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="200">
+          <label for="senha">Senha</label>
+          <div class="campo-senha">
+            <input class="campo" id="senha" name="senha" type="password" autocomplete="current-password" required maxlength="200">
+            <button class="ver" id="ver-senha" type="button" aria-label="Mostrar senha" aria-pressed="false"><svg class="olho" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg><svg class="risco" hidden viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.2A10.7 10.7 0 0 1 12 5c6.4 0 10 7 10 7a18 18 0 0 1-3.1 3.9M6.5 6.5C3.7 8.3 2 12 2 12s3.6 7 10 7a10 10 0 0 0 5.5-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg></button>
+          </div>
+          <button class="botao" id="abrir" type="submit">Abrir proposta <span aria-hidden="true">↗</span></button>
+        </form>
+        <p class="ajuda">Não recebeu o acesso? Fale com quem enviou a proposta na Dácora.</p>
+      </div>
+      <p class="dica">Na prévia, qualquer login e senha abrem a proposta. Digite <b>erro</b> como senha para ver o aviso de senha errada.</p>
+    </div>
+  </div>
+  <div class="envolve portao-pe">O acesso fica guardado neste aparelho por 30 dias.</div>
+</section>
+
+<div class="cortina" id="cortina" aria-hidden="true"><span>Casa Ipê</span></div>
+
+<!-- ========== 2 · PROPOSTA ABERTA (exemplo) ========== -->
+<div class="tela" id="proposta" data-tela>
+  <header class="barra">
+    <div class="envolve">
+      <span class="marca">dácora<sup>®</sup></span>
+      <nav aria-label="Seções da proposta">
+        <a href="#p-contaram">O ponto de partida</a>
+        <a href="#p-faz">O que a gente faz</a>
+        <a href="#p-dias">Os 90 dias</a>
+        <a href="#p-investimento">Investimento</a>
+        <a href="#p-perguntas">Perguntas</a>
+      </nav>
+      <span class="selo-privado">Só para Casa Ipê</span>
+    </div>
+  </header>
+
+  <section class="heroi" id="heroi" aria-labelledby="p-titulo">
+    <div class="envolve">
+      <div>
+        <p class="rotulo">Proposta para Casa Ipê Móveis Planejados · dezembro de 2026</p>
+        <h1 class="disp" id="p-titulo">Mais orçamentos de quem já quer planejar a casa.</h1>
+        <p class="sub">Anúncios no Instagram e no Google, um filtro que separa curioso de cliente e um painel onde a sua equipe vê cada contato do clique até a venda.</p>
+        <span class="exemplo">Cliente, números e conversa inventados para a prévia</span>
+      </div>
+      <div class="fichas" aria-label="Resumo">
+        <div class="ficha" style="--r:-2deg"><small>Ciclo</small><b class="num">90 dias</b></div>
+        <div class="ficha laranja" style="--r:1.5deg"><small>Investimento do ciclo</small><b class="num">R$ 7.200</b></div>
+        <div class="ficha amarela" style="--r:-1deg"><small>Proposta válida até</small><b class="num">15/01/2027</b></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="faixa creme" id="p-contaram" aria-labelledby="t-contaram">
+    <div class="envolve conversa-grade">
+      <div class="cabeca">
+        <p class="rotulo">O ponto de partida</p>
+        <h2 class="disp" id="t-contaram">O que vocês contaram na nossa conversa.</h2>
+        <p>Antes de propor qualquer coisa, a gente ouviu. Este é o problema que a proposta resolve, com as palavras de vocês.</p>
+      </div>
+      <figure class="conversa">
+        <div class="conversa-cab"><span class="rotulo">Reunião de 02/12/2026</span><span class="rotulo">Exemplo</span></div>
+        <p class="pergunta">Qual é o maior problema na captação hoje?</p>
+        <blockquote class="resposta">“O Instagram traz muita mensagem, mas é gente perguntando preço de uma cadeira. <span class="grifo">Orçamento de cozinha inteira quase não chega.</span>”</blockquote>
+        <p class="pergunta">E quando chega, o que acontece?</p>
+        <blockquote class="resposta">“Fica no celular de alguém. A gente não sabe de onde veio nem se virou venda.”</blockquote>
+        <figcaption class="quem">Sócia da Casa Ipê</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="faixa" aria-labelledby="t-diag">
+    <div class="envolve">
+      <div class="cabeca">
+        <p class="rotulo">O que a gente viu</p>
+        <h2 class="disp" id="t-diag">Três coisas travam a venda hoje.</h2>
+      </div>
+      <ol class="pontos">
+        <li><h3>O anúncio fala com todo mundo.</h3><p>Sem filtro de região e de projeto, quem responde é quem procura peça avulsa, não quem vai reformar.</p></li>
+        <li><h3>Ninguém pergunta o que importa.</h3><p>Prazo da obra, cômodo e faixa de orçamento só aparecem na terceira mensagem, quando aparecem.</p></li>
+        <li><h3>O contato some no celular.</h3><p>Sem um lugar só, não dá para saber qual anúncio trouxe o cliente que fechou.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="faixa creme" id="p-faz" aria-labelledby="t-faz">
+    <div class="envolve">
+      <div class="cabeca">
+        <p class="rotulo">O que a gente faz</p>
+        <h2 class="disp" id="t-faz">Quatro frentes, uma equipe cuidando.</h2>
+      </div>
+      <div class="cartoes">
+        <article class="cartao">
+          <span class="etiqueta">Anúncios</span>
+          <h3>Instagram, Facebook e Google</h3>
+          <p>Campanhas para quem está planejando casa nova ou reforma, na região que vocês atendem.</p>
+          <ul><li>Montagem das campanhas e dos públicos</li><li>Peças com os ambientes reais da Casa Ipê</li><li>Ajuste semanal de verba e de anúncio</li></ul>
+        </article>
+        <article class="cartao">
+          <span class="etiqueta">Filtro</span>
+          <h3>Página que separa curioso de cliente</h3>
+          <p>Antes do WhatsApp, três perguntas rápidas: cômodo, prazo e faixa de orçamento.</p>
+          <ul><li>Página própria, rápida no celular</li><li>Contato chega já com as respostas</li></ul>
+        </article>
+        <article class="cartao">
+          <span class="etiqueta">Painel</span>
+          <h3>Dácora Fluxo para a equipe</h3>
+          <p>Cada contato num lugar só, com o anúncio de origem e a etapa da negociação.</p>
+          <ul><li>Acesso para até 3 pessoas da loja</li><li>Venda fechada volta para os anúncios aprenderem</li></ul>
+        </article>
+        <article class="cartao">
+          <span class="etiqueta">Relatório</span>
+          <h3>Um relatório por mês, em português claro</h3>
+          <p>Quanto foi investido, quantos orçamentos chegaram e quantos viraram venda.</p>
+          <ul><li>Link e PDF no grupo de vocês</li><li>Conversa de 30 minutos para decidir o mês seguinte</li></ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="faixa cor" id="p-dias" aria-labelledby="t-dias">
+    <div class="envolve noventa">
+      <p class="gigante num" aria-hidden="true">90<small>dias</small></p>
+      <div>
+        <div class="cabeca">
+          <p class="rotulo">Como o ciclo anda</p>
+          <h2 class="disp" id="t-dias">Do primeiro anúncio ao que dá para repetir.</h2>
+        </div>
+        <ol class="etapas">
+          <li><b>Semanas 1 e 2</b><p>Montagem: página de filtro, painel, campanhas e peças aprovadas por vocês.</p></li>
+          <li><b>Mês 1</b><p>Testes: três públicos e três tipos de anúncio no ar, lado a lado.</p></li>
+          <li><b>Mês 2</b><p>Ajuste: a verba vai para o que trouxe orçamento de verdade.</p></li>
+          <li><b>Mês 3</b><p>Ritmo: o que funcionou vira rotina, com meta de orçamentos por semana.</p></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="faixa escuro" id="p-investimento" aria-labelledby="t-inv">
+    <div class="envolve conta">
+      <div class="conta-texto">
+        <p class="rotulo">Investimento</p>
+        <h2 class="disp" id="t-inv">A conta, mês a mês.</h2>
+        <p>Valor fixo pelo trabalho da Dácora, sem porcentagem sobre a verba. Role e veja os meses se somarem.</p>
+      </div>
+      <div class="pilha">
+        <div class="meses">
+        <article class="mes" style="--n:0"><small>Mês 1</small><h3>Montagem e testes</h3><span class="valor">R$ 2.400</span><p>Inclui a criação da página de filtro e do painel.</p></article>
+        <article class="mes" style="--n:1"><small>Mês 2</small><h3>Ajuste</h3><span class="valor">R$ 2.400</span><p>Campanhas, painel e relatório do primeiro mês.</p></article>
+        <article class="mes" style="--n:2"><small>Mês 3</small><h3>Ritmo</h3><span class="valor">R$ 2.400</span><p>Campanhas, painel e reunião de fechamento do ciclo.</p></article>
+        </div>
+        <div class="total">
+          <span class="rotulo">Total do ciclo de 90 dias</span>
+          <strong class="num">R$ 7.200</strong>
+          <span class="num">3 × R$ 2.400, pago mês a mês</span>
+        </div>
+        <p class="fora"><b>Fora deste valor:</b> a verba dos anúncios, paga por vocês direto ao Meta e ao Google. Sugestão para começar: R$ 3.000 por mês.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="faixa" aria-labelledby="t-lados">
+    <div class="envolve">
+      <div class="cabeca">
+        <p class="rotulo">Combinado é combinado</p>
+        <h2 class="disp" id="t-lados">O que entra e o que fica de fora.</h2>
+      </div>
+      <div class="lados">
+        <div class="lado sim"><h3>Está incluso</h3><ul><li>Campanhas no Meta e no Google</li><li>Página de filtro e textos</li><li>Dácora Fluxo para 3 pessoas</li><li>Relatório mensal e reunião</li><li>Atendimento no grupo de WhatsApp em horário comercial</li></ul></div>
+        <div class="lado nao"><h3>Não está incluso</h3><ul><li>Verba dos anúncios</li><li>Fotos e vídeos profissionais dos ambientes</li><li>Atendimento dos clientes no WhatsApp</li><li>Site institucional completo</li></ul></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="faixa creme" id="p-perguntas" aria-labelledby="t-perg">
+    <div class="envolve">
+      <div class="cabeca">
+        <p class="rotulo">Antes de decidir</p>
+        <h2 class="disp" id="t-perg">Perguntas que costumam aparecer.</h2>
+      </div>
+      <div class="perguntas">
+        <details><summary>Preciso ficar os 90 dias?</summary><p>O ciclo é de 90 dias porque é o tempo para testar, ajustar e ver o resultado se repetir. Se algo não estiver bom no fim do primeiro mês, a gente conversa e decide junto.</p></details>
+        <details><summary>As contas de anúncio ficam em nome de quem?</summary><p>No nome da Casa Ipê. A Dácora trabalha com acesso de parceira e vocês continuam donos das contas e dos dados.</p></details>
+        <details><summary>Quem atende os contatos que chegam?</summary><p>A equipe de vocês. O painel mostra cada contato com as respostas do filtro, para ninguém começar a conversa do zero.</p></details>
+        <details><summary>Quando começa?</summary><p>Uma semana depois do aceite, com uma reunião de uma hora para pegar acessos e aprovar as primeiras peças.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="faixa fecho" aria-labelledby="t-fecho">
+    <div class="envolve">
+      <p class="rotulo">Próximo passo</p>
+      <h2 class="disp" id="t-fecho">Podemos começar em <span class="grifo">janeiro</span>.</h2>
+      <p>Respondeu “sim” no WhatsApp, a gente manda o contrato e marca a reunião de início.</p>
+      <div class="acoes">
+        <button class="botao" type="button" data-recado="Na prévia, este botão não envia nada.">Aceitar a proposta <span aria-hidden="true">↗</span></button>
+        <button class="botao sec" type="button" data-recado="Na prévia, este botão não abre o WhatsApp.">Tirar uma dúvida</button>
+      </div>
+    </div>
+  </section>
+  <footer class="rodape"><div class="envolve"><span><b>dácora®</b> · Proposta privada para Casa Ipê</span><span>Este link é só seu. Não compartilhe a senha.</span></div></footer>
+</div>
+
+<!-- ========== 3 · ENTRADA DA EQUIPE ========== -->
+<section class="tela equipe" id="equipe" data-tela aria-label="Entrada da equipe">
+  <div class="envolve equipe-caixa">
+    <span class="marca">dácora<sup>®</sup></span>
+    <p class="rotulo">Área da equipe</p>
+    <h1 class="disp">Propostas <span class="grifo">em dia.</span></h1>
+    <p>Acompanhe negociações, registre fechamentos e consulte o histórico da equipe.</p>
+    <button class="botao" type="button" id="entrar-google"><span class="google" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16"><path fill="#4285F4" d="M22.5 12.3c0-.8-.1-1.5-.2-2.2H12v4.2h5.9a5 5 0 0 1-2.2 3.3v2.7h3.6c2-1.9 3.2-4.7 3.2-8Z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.6-2.7c-1 .7-2.2 1.1-3.7 1.1-2.9 0-5.3-1.9-6.2-4.5H2.1v2.8A11 11 0 0 0 12 23Z"/><path fill="#FBBC05" d="M5.8 14.2a6.6 6.6 0 0 1 0-4.3V7.1H2.1a11 11 0 0 0 0 9.9l3.7-2.8Z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.7l3.2-3.2A11 11 0 0 0 2.1 7.1l3.7 2.8C6.7 7.3 9.1 5.4 12 5.4Z"/></svg></span>Entrar com Google <span aria-hidden="true">↗</span></button>
+  </div>
+</section>
+
+<!-- ========== 4 · PAINEL DA EQUIPE ========== -->
+<div class="tela" id="painel" data-tela>
+  <header class="painel-topo">
+    <div class="envolve">
+      <div class="painel-marca">
+        <span class="marca">dácora<sup>®</sup></span>
+        <button class="botao sec peq" type="button" id="sair">Sair</button>
+      </div>
+      <p class="rotulo">Equipe Dácora</p>
+      <h1 class="disp">Propostas</h1>
+      <div class="placar" id="placar" aria-label="Resumo das propostas"></div>
+    </div>
+  </header>
+  <main class="envolve painel-lista">
+    <div class="comandos">
+      <h2 class="disp">Propostas da equipe</h2>
+      <button class="botao" type="button" id="adicionar">Adicionar proposta</button>
+    </div>
+    <div class="filtros" id="filtros" aria-label="Filtrar propostas"></div>
+    <p role="status" class="aviso-painel" id="aviso-painel"></p>
+    <ul class="itens" id="itens"></ul>
+    <p class="exemplo">Clientes e valores inventados para a prévia</p>
+  </main>
+</div>
+
+<dialog class="detalhe" id="detalhe" aria-labelledby="detalhe-titulo">
+  <div class="comandos">
+    <h2 class="disp" id="detalhe-titulo">Detalhes</h2>
+    <button class="fechar" type="button" id="fechar" aria-label="Fechar detalhes">×</button>
+  </div>
+  <div id="detalhe-corpo"></div>
+</dialog>
+
+<div class="recado" id="recado" role="status" aria-live="polite"></div>
+
+<div class="controle" role="region" aria-label="Controles da prévia">
+  <b class="so-pc">Prévia</b>
+  <label><span class="so-pc">Tela</span>
+    <select id="tela-sel" aria-label="Escolher a tela">
+      <option value="entrada">Cliente · senha</option>
+      <option value="proposta">Cliente · proposta</option>
+      <option value="equipe">Equipe · entrada</option>
+      <option value="painel">Equipe · painel</option>
+    </select>
+  </label>
+  <label><span class="so-pc">Letra</span>
+    <select id="letra-sel" aria-label="Escolher a tipografia">
+      <option value="">Schibsted</option>
+      <option value="bricolage">Bricolage</option>
+      <option value="impacto">Anybody</option>
+    </select>
+  </label>
+</div>
+
+<script>
+{
+  const raiz = document.documentElement;
+  raiz.classList.add('js');
+  const calmo = matchMedia('(prefers-reduced-motion: reduce)');
+  const $ = id => document.getElementById(id);
+  const telas = [...document.querySelectorAll('[data-tela]')];
+  const nomes = { entrada: 'Proposta privada · Dácora', proposta: 'Proposta Casa Ipê · Dácora', equipe: 'Propostas | Dácora', painel: 'Propostas | Dácora' };
+  const selTela = $('tela-sel');
+  const selLetra = $('letra-sel');
+
+  /* grifo que se pinta ao aparecer */
+  const olhoGrifo = new IntersectionObserver(entradas => {
+    for (const e of entradas) if (e.isIntersecting) { e.target.classList.add('visto'); olhoGrifo.unobserve(e.target); }
+  }, { threshold: .6 });
+  function vigiarGrifos(tela) {
+    for (const g of tela.querySelectorAll('.grifo')) { g.classList.remove('visto'); olhoGrifo.observe(g); }
+  }
+
+  /* título que se monta palavra por palavra */
+  const heroi = $('heroi');
+  const titulo = $('p-titulo');
+  titulo.innerHTML = titulo.textContent.split(' ').map((p, i) => `<span class="p" style="--i:${i}">${p}</span>`).join(' ');
+  function montarTitulo() {
+    heroi.classList.remove('monta');
+    void heroi.offsetWidth;
+    heroi.classList.add('monta');
+  }
+
+  function mostrar(id) {
+    if (!nomes[id]) id = 'entrada';
+    for (const t of telas) t.hidden = t.id !== id;
+    selTela.value = id;
+    document.title = nomes[id];
+    if (location.hash.slice(1) !== id) history.replaceState(null, '', '#' + id);
+    window.scrollTo(0, 0);
+    const tela = $(id);
+    vigiarGrifos(tela);
+    if (id === 'proposta') montarTitulo();
+    if (id === 'painel') desenharPainel();
+  }
+
+  selTela.addEventListener('change', () => mostrar(selTela.value));
+  selLetra.addEventListener('change', () => {
+    if (selLetra.value) raiz.dataset.letra = selLetra.value; else delete raiz.dataset.letra;
+    try { localStorage.setItem('previa-propostas-letra-2', selLetra.value); } catch (e) {}
+  });
+  try {
+    const guardada = localStorage.getItem('previa-propostas-letra-2');
+    if (guardada) { selLetra.value = guardada; raiz.dataset.letra = guardada; }
+  } catch (e) {}
+  window.addEventListener('hashchange', () => {
+    const id = location.hash.slice(1);
+    if (nomes[id]) mostrar(id);
+  });
+
+  /* recado curto */
+  let tempoRecado;
+  function recado(texto) {
+    const r = $('recado');
+    r.textContent = texto;
+    r.classList.add('mostra');
+    clearTimeout(tempoRecado);
+    tempoRecado = setTimeout(() => r.classList.remove('mostra'), 2600);
+  }
+  for (const b of document.querySelectorAll('[data-recado]')) b.addEventListener('click', () => recado(b.dataset.recado));
+
+  /* ===== tela de senha ===== */
+  const form = $('form-senha');
+  const senha = $('senha');
+  const ver = $('ver-senha');
+  const fala = $('fala');
+  const aviso = $('aviso-senha');
+  let tempoDigita;
+  for (const campo of [$('login'), senha]) {
+    campo.addEventListener('input', () => {
+      fala.classList.add('digitando');
+      clearTimeout(tempoDigita);
+      tempoDigita = setTimeout(() => fala.classList.remove('digitando'), 900);
+    });
+  }
+  ver.addEventListener('click', () => {
+    const mostrarSenha = senha.type === 'password';
+    senha.type = mostrarSenha ? 'text' : 'password';
+    ver.setAttribute('aria-pressed', String(mostrarSenha));
+    ver.setAttribute('aria-label', mostrarSenha ? 'Ocultar senha' : 'Mostrar senha');
+    ver.querySelector('.olho').toggleAttribute('hidden', mostrarSenha);
+    ver.querySelector('.risco').toggleAttribute('hidden', !mostrarSenha);
+    senha.focus();
+  });
+  form.addEventListener('submit', evento => {
+    evento.preventDefault();
+    senha.type = 'password';
+    if (!form.reportValidity()) return;
+    const balao = $('balao');
+    if (senha.value.trim().toLowerCase() === 'erro') {
+      aviso.hidden = false;
+      balao.classList.remove('treme');
+      void balao.offsetWidth;
+      balao.classList.add('treme');
+      senha.select();
+      return;
+    }
+    aviso.hidden = true;
+    abrir($('abrir'));
+  });
+
+  /* espetáculo: o balão se abre a partir do botão e vira a proposta */
+  function abrir(botao) {
+    if (calmo.matches) { mostrar('proposta'); $('p-titulo').focus?.(); return; }
+    const caixa = botao.getBoundingClientRect();
+    const cortina = $('cortina');
+    cortina.style.setProperty('--x', `${caixa.left + caixa.width / 2}px`);
+    cortina.style.setProperty('--y', `${caixa.top + caixa.height / 2}px`);
+    botao.disabled = true;
+    cortina.classList.remove('some');
+    void cortina.offsetWidth;
+    cortina.classList.add('cobre');
+    setTimeout(() => {
+      mostrar('proposta');
+      cortina.classList.add('some');
+      setTimeout(() => { cortina.classList.remove('cobre', 'some'); botao.disabled = false; }, 480);
+    }, 900);
+  }
+
+  /* ===== equipe ===== */
+  $('entrar-google').addEventListener('click', () => mostrar('painel'));
+  $('sair').addEventListener('click', () => mostrar('equipe'));
+
+  const situacoes = { 'sem-situacao': 'Sem situação', enviada: 'Enviada', negociacao: 'Em negociação', fechada: 'Fechada', 'sem-acordo': 'Sem acordo' };
+  const filtros = { todas: 'Todas', andamento: 'Em andamento', fechada: 'Fechadas', 'sem-acordo': 'Sem acordo', 'sem-situacao': 'Sem situação' };
+  const moeda = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
+  const dataHora = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
+  const propostas = [
+    { slug: 'casa-ipe-trafego', cliente: 'Casa Ipê Móveis Planejados', titulo: 'Anúncios, filtro e painel · 90 dias', valor: 720000, situacao: 'negociacao',
+      historico: [['negociacao', 720000, 'Fernanda', '2026-12-09T15:20'], ['enviada', 720000, 'Flávio', '2026-12-04T10:05']] },
+    { slug: 'clinica-sorriso-norte', cliente: 'Clínica Sorriso Norte', titulo: 'Captação de pacientes de implante · 6 meses', valor: 960000, situacao: 'enviada',
+      historico: [['enviada', 960000, 'Flávio', '2026-12-11T09:40']] },
+    { slug: 'padaria-trigo-bom', cliente: 'Padaria Trigo Bom', titulo: 'Pedidos pelo WhatsApp no bairro', valor: null, situacao: 'enviada',
+      historico: [['enviada', null, 'Fernanda', '2026-12-12T17:02']] },
+    { slug: 'studio-pilates-ar', cliente: 'Studio Pilates Ar', titulo: 'Gestão de tráfego · 6 meses', valor: 900000, situacao: 'fechada',
+      historico: [['fechada', 900000, 'Fernanda', '2026-11-28T11:15'], ['negociacao', 1080000, 'Flávio', '2026-11-21T16:30'], ['enviada', 1080000, 'Flávio', '2026-11-18T08:50']] },
+    { slug: 'telhado-forte', cliente: 'Telhado Forte', titulo: 'Página de orçamento e anúncios locais', valor: 540000, situacao: 'fechada',
+      historico: [['fechada', 540000, 'Flávio', '2026-11-25T14:00']] },
+    { slug: 'pet-shop-patas', cliente: 'Pet Shop Patas', titulo: 'Anúncios locais · 3 meses', valor: 360000, situacao: 'sem-acordo',
+      historico: [['sem-acordo', 360000, 'Fernanda', '2026-11-30T10:10']] },
+    { slug: 'escola-pequeno-saber', cliente: 'Escola Pequeno Saber', titulo: 'Matrículas 2027', valor: null, situacao: 'sem-situacao', historico: [] },
+  ];
+  let filtro = 'todas';
+
+  const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const pertence = (p, f) => f === 'todas' || p.situacao === f || (f === 'andamento' && ['enviada', 'negociacao'].includes(p.situacao));
+  const brl = c => c === null ? 'Valor a definir' : moeda.format(c / 100);
+
+  function desenharPainel() {
+    $('placar').innerHTML = ['andamento', 'fechada', 'sem-acordo'].map(g => {
+      const itens = propostas.filter(p => pertence(p, g));
+      const valores = itens.filter(p => p.valor !== null).map(p => p.valor);
+      const total = valores.reduce((a, b) => a + b, 0);
+      const linha = g !== 'sem-acordo' && valores.length ? `<small>${moeda.format(total / 100)}${valores.length < itens.length ? ' em valores informados' : ''}</small>` : '';
+      return `<button type="button" data-f="${g}" aria-pressed="${filtro === g}"><strong>${itens.length}</strong><span>${filtros[g]}</span>${linha}</button>`;
+    }).join('');
+    $('filtros').innerHTML = Object.keys(filtros).map(g => `<button type="button" data-f="${g}" aria-pressed="${filtro === g}">${filtros[g]}</button>`).join('');
+    const visiveis = propostas.filter(p => pertence(p, filtro));
+    $('itens').innerHTML = visiveis.length ? visiveis.map(p => `
+      <li>
+        <div><strong>${esc(p.cliente)}</strong><p>${esc(p.titulo)}</p>
+          <a class="endereco" href="#entrada" aria-label="Abrir a proposta de ${esc(p.cliente)}">dacora.com.br/propostas/${esc(p.slug)} <span aria-hidden="true">↗</span></a></div>
+        <span class="situacao" data-s="${p.situacao}">${situacoes[p.situacao]}</span>
+        <span class="valor${p.valor === null ? ' vazio' : ''}">${brl(p.valor)}</span>
+        <button class="botao sec peq" type="button" data-detalhe="${esc(p.slug)}" aria-label="Ver detalhes de ${esc(p.cliente)}">Detalhes</button>
+      </li>`).join('') : '<li class="vazio-lista">Nenhuma proposta nesta situação.</li>';
+  }
+
+  function escolherFiltro(evento) {
+    const b = evento.target.closest('[data-f]');
+    if (!b) return;
+    filtro = b.dataset.f;
+    desenharPainel();
+  }
+  $('placar').addEventListener('click', escolherFiltro);
+  $('filtros').addEventListener('click', escolherFiltro);
+  $('itens').addEventListener('click', evento => {
+    const b = evento.target.closest('[data-detalhe]');
+    if (b) abrirDetalhe(propostas.find(p => p.slug === b.dataset.detalhe));
+  });
+  $('adicionar').addEventListener('click', () => abrirDetalhe(null));
+
+  const caixa = $('detalhe');
+  $('fechar').addEventListener('click', () => caixa.close());
+
+  function abrirDetalhe(p) {
+    $('detalhe-titulo').textContent = p ? p.cliente : 'Adicionar proposta';
+    const opcoes = Object.entries(situacoes).map(([v, r]) => `<option value="${v}"${p && p.situacao === v ? ' selected' : ''}>${r}</option>`).join('');
+    const valorAtual = p && p.valor !== null ? (p.valor / 100).toFixed(2) : '';
+    $('detalhe-corpo').innerHTML = p ? `
+      <p>${esc(p.titulo)}</p>
+      <a class="detalhe-link" href="#entrada">Abrir link da proposta ↗</a>
+      <form id="form-detalhe">
+        <label for="d-situacao">Situação da proposta<select id="d-situacao" name="situacao">${opcoes}</select></label>
+        <label for="d-valor">Valor da proposta (em branco: a definir)<input id="d-valor" name="valor" type="number" min="0" step=".01" inputmode="decimal" value="${valorAtual}"></label>
+        <button class="botao" type="submit">Salvar</button>
+      </form>
+      <section class="historico"><h3>Histórico</h3>${p.historico.length ? `<ul>${p.historico.map(([s, v, autor, quando]) =>
+        `<li><b>${situacoes[s]}</b> · ${v === null ? 'valor a definir' : moeda.format(v / 100)} · ${esc(autor)} · <span class="num">${dataHora.format(new Date(quando))}</span></li>`).join('')}</ul>` : '<p>Nenhuma mudança registrada.</p>'}</section>` : `
+      <form id="form-detalhe">
+        <label for="d-link">Link da proposta<input id="d-link" name="link" maxlength="250" required placeholder="dacora.com.br/propostas/…"></label>
+        <label for="d-cliente">Cliente<input id="d-cliente" name="cliente" maxlength="120" required></label>
+        <label for="d-titulo">Título da proposta<input id="d-titulo" name="titulo" maxlength="180" required></label>
+        <label for="d-valor">Valor da proposta (opcional)<input id="d-valor" name="valor" type="number" min="0" step=".01" inputmode="decimal"></label>
+        <button class="botao" type="submit">Adicionar ao painel</button>
+      </form>`;
+    $('form-detalhe').addEventListener('submit', evento => {
+      evento.preventDefault();
+      const campos = new FormData(evento.currentTarget);
+      const bruto = String(campos.get('valor') || '').trim();
+      const valor = bruto ? Math.round(Number(bruto) * 100) : null;
+      const agora = new Date();
+      const quando = `${agora.getFullYear()}-${String(agora.getMonth() + 1).padStart(2, '0')}-${String(agora.getDate()).padStart(2, '0')}T${String(agora.getHours()).padStart(2, '0')}:${String(agora.getMinutes()).padStart(2, '0')}`;
+      if (p) {
+        p.situacao = campos.get('situacao');
+        p.valor = valor;
+        p.historico.unshift([p.situacao, valor, 'Você (prévia)', quando]);
+      } else {
+        const texto = String(campos.get('link')).trim();
+        const slug = (texto.split('/').filter(Boolean).pop() || 'nova-proposta').toLowerCase().replace(/[^a-z0-9-]/g, '-');
+        propostas.unshift({ slug, cliente: String(campos.get('cliente')), titulo: String(campos.get('titulo')), valor, situacao: 'sem-situacao', historico: [] });
+      }
+      caixa.close();
+      desenharPainel();
+      $('aviso-painel').textContent = p ? 'Proposta atualizada. (Só nesta prévia, nada foi salvo.)' : 'Proposta adicionada ao painel. (Só nesta prévia, nada foi salvo.)';
+    });
+    caixa.showModal();
+  }
+
+  mostrar(location.hash.slice(1));
+}
+</script>
+</body>
+</html>
