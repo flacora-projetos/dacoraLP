@@ -1369,7 +1369,7 @@ export const aviarte202607: SnapshotMontado = {
       janela: { inicio: '2026-07-01', fim: '2026-07-31' },
       observacoes: [
         'O CPC apresentado nesta conta é o investimento dividido por TODOS os cliques. É a definição usada no relatório desta cliente, e ela é diferente da dos outros clientes da carteira, que contam só os cliques no link. A fórmula está impressa junto de cada número.',
-        'Compras e receita são as que a própria plataforma atribui a si, na janela declarada por ela. Duas plataformas podem reivindicar a mesma venda.',
+        'Compras e receita são as que a própria plataforma diz ter gerado, na janela declarada por ela. Duas plataformas podem reivindicar a mesma venda.',
         'As campanhas de mensagem são medidas por conversas iniciadas e custo por conversa, que é o resultado que a plataforma entrega para esse objetivo.',
         'O agrupamento "Público frio" é definido no cadastro da cliente, por identificador de campanha. Ele não existe na plataforma.',
         'A situação de cada anúncio foi lida em 01/08/2026 e é a de hoje, não a do período do relatório.',
@@ -1558,7 +1558,7 @@ export const aviarte202607: SnapshotMontado = {
       },
       {
         texto:
-          'As plataformas atribuem a si 366 compras no período — 268 no Meta e 98 no Google — e R$ 116.281,20 de receita. Cada uma conta o resultado dela, e as duas podem estar reivindicando a mesma venda, então esse total não é o faturamento da loja.',
+          'Segundo as próprias plataformas, foram 366 compras no período — 268 no Meta e 98 no Google — e R$ 116.281,20 de receita. Cada uma conta o resultado dela, e as duas podem estar reivindicando a mesma venda, então esse total não é o faturamento da loja.',
         sustentadaPor: ['meta_compras', 'google_compras', 'meta_roas', 'google_roas'],
       },
       {

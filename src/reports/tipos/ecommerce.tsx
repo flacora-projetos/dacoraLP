@@ -198,7 +198,7 @@ export function construirCorpoEcommerce({ snapshot, theme }: ContextoCorpo): Sec
           <ComparacaoDeCanais
             canais={canaisDeMidia}
             sufixoMetricaId="receita_atribuida"
-            pergunta="Quanta receita cada plataforma de mídia atribui a si?"
+            pergunta="Quanta receita cada plataforma de mídia diz ter gerado?"
             unidade="brl"
             unidadeTexto="Reais atribuídos no período"
             theme={theme}
@@ -231,7 +231,7 @@ export function construirCorpoEcommerce({ snapshot, theme }: ContextoCorpo): Sec
         <div className="dc-superficie">
           <h3 className="dc-subtitulo">Campanhas de venda</h3>
           <TabelaDeEntidades
-            pergunta="Quanta receita cada campanha de venda atribui a si, e a que custo?"
+            pergunta="Quanta receita cada campanha de venda diz ter gerado, e a que custo?"
             theme={theme}
             rotuloDimensao="Campanha"
             rotulosPlataforma={rotulos}
