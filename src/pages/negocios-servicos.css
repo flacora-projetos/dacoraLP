@@ -170,7 +170,7 @@
 
 /* equipe */
 .ns .equipe{display:grid;gap:56px}
-@media(min-width:880px){.ns .equipe{grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(24px,3vw,40px)}.ns .pessoa:nth-child(2){margin-top:96px}.ns .pessoa:nth-child(3){margin-top:32px}}
+@media(min-width:880px){.ns .equipe{grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(32px,4vw,64px)}.ns .pessoa:nth-child(2){margin-top:96px}}
 .ns .pessoa .ft{border-radius:28px;overflow:hidden;border:2px solid var(--mar);box-shadow:var(--sombra);aspect-ratio:4/5;background:var(--mar)}
 .ns .pessoa .ft img{width:100%;height:100%;object-fit:cover;transition:transform 500ms var(--suave)}
 @media(hover:hover){.ns .pessoa:hover .ft img{transform:scale(1.03)}}
