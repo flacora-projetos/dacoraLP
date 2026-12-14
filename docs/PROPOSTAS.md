@@ -52,4 +52,21 @@ node --env-file=.env.local scripts/propostas-subir.mjs <endereco> <pagina.html> 
 
 Nenhum dos dois casos precisa de publicação do site. A página deve ter `noindex` e ser um documento HTML completo.
 
+## Visual "Boca do Povo" (14/12/2026)
+
+Pedido do PO depois da prévia aprovada (`docs/previas-boca-do-povo/propostas.html`):
+tela de senha (`telaDeSenha` em `api/_propostas.ts`) e painel (`src/pages/Propostas.tsx`,
+`src/pages/propostas.css`, preso em `.pp`) seguem a identidade do painel de criativos,
+com a marca Dácora e títulos em Schibsted Grotesk. A lógica não mudou.
+
+- Com JavaScript, a tela de senha confere a senha antes (mesmo POST, sem seguir o
+  redirecionamento). Senha errada: aviso e tremor, sem sair da página. Senha certa: o
+  balão laranja se espalha a partir do botão e a página da proposta abre. Sem JavaScript,
+  ou em falha, vale o POST comum. Com "menos movimento", abre direto.
+- As propostas já enviadas não mudam: cada uma é uma página própria no bucket.
+- Modelo para as próximas: `docs/propostas/modelo-proposta-boca-do-povo.html`, com
+  conteúdo inventado. Copie para fora do repositório antes de preencher.
+- Conferido localmente em 14/12/2026 com servidor de teste e dados falsos (senha errada,
+  senha certa até a proposta, painel e detalhes), no computador e no celular. Não publicado.
+
 Verificação: `npm run verifica:propostas`.
