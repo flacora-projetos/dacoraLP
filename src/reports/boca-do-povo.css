@@ -1,0 +1,378 @@
+@import url('https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@600;700;800&family=Inter+Tight:wght@400;500;600;700;800&display=swap');
+
+/* =====================================================================
+   Relatório mensal Dácora — identidade "Boca do Povo" (14/12/2026)
+
+   Aprovada pelo PO a partir da prévia docs/previas-boca-do-povo/
+   relatorio-mensal.html, com os títulos em Schibsted Grotesk. Só a roupa
+   muda: blocos, ordem, números e regras de dado continuam os do relatório
+   aprovado em 07/08/2026.
+
+   Escopo: só a marca Dácora. Relatório da carteira Allgrotech continua com
+   a pele dele (`[data-marca='allgrotech']`, em report.css).
+
+   Cores: creme #FFF8EE (papel), branco (cartão), tinta #1A1A1A, laranja
+   #FF5A1F (marcador, botão; texto sobre laranja em tinta), amarelo #FFB020
+   (grifo e leitura da equipe), marinho #13294B (resumo e sombra dura).
+   Números em Inter Tight, sempre tabulares.
+   ===================================================================== */
+
+.dc-report[data-marca='dacora'] {
+  --dc-canvas: #fff8ee;
+  --dc-superficie: #ffffff;
+  --dc-verde: #13294b;
+  --dc-verde-medio: #2f4670;
+  --dc-tinta: #1a1a1a;
+  --dc-cinza: #4f4b45;
+  --dc-sage: #6b645a;
+  --dc-sinal: #a8371a;
+  --dc-atencao: #8a5a00;
+  --dc-falha: #a8371a;
+  --dc-favoravel: #14532d;
+  --dc-neutro: #5c564d;
+  --dc-meta: #e8501a;
+  --dc-google: #3a5e9a;
+
+  --dc-filete: #eadcc4;
+  --dc-filete-forte: #e2cfaf;
+  --dc-sobre-verde: rgba(255, 248, 238, 0.82);
+
+  --bp-laranja: #ff5a1f;
+  --bp-amarelo: #ffb020;
+  --bp-marinho: #13294b;
+  --bp-sombra: 0 6px 0 rgba(19, 41, 75, 0.9);
+  --bp-sombra-baixa: 0 3px 0 rgba(19, 41, 75, 0.9);
+
+  --dc-fonte-base: 'Inter Tight', ui-sans-serif, system-ui, sans-serif;
+  --dc-fonte-titulo: 'Schibsted Grotesk', 'Inter Tight', ui-sans-serif, system-ui, sans-serif;
+  --dc-fonte-numero: 'Inter Tight', ui-sans-serif, system-ui, sans-serif;
+
+  --dc-raio: 20px;
+  --dc-raio-grande: 26px;
+}
+
+/* ---------- Topo ------------------------------------------------------ */
+
+.dc-report[data-marca='dacora'] .dc-topo {
+  background: var(--dc-canvas);
+  box-shadow: inset 0 5px 0 var(--bp-laranja);
+  border-bottom: 1.5px solid var(--dc-filete-forte);
+}
+
+.dc-report[data-marca='dacora'] .dc-topo__marca {
+  font-family: var(--dc-fonte-titulo);
+  font-weight: 800;
+  font-size: 1.3rem;
+  letter-spacing: -0.035em;
+  text-transform: none;
+  color: var(--dc-tinta);
+}
+
+.dc-report[data-marca='dacora'] .dc-topo__imprimir {
+  border: 0;
+  border-radius: 999px;
+  background: var(--bp-laranja);
+  color: var(--dc-tinta);
+  font-weight: 700;
+  box-shadow: var(--bp-sombra-baixa);
+}
+
+.dc-report[data-marca='dacora'] .dc-topo__imprimir:hover:not(:disabled) {
+  background: #ff7440;
+  color: var(--dc-tinta);
+}
+
+.dc-report[data-marca='dacora'] .dc-select {
+  border-radius: 999px;
+  border: 1.5px solid var(--dc-filete-forte);
+}
+
+/* ---------- Capa ------------------------------------------------------ */
+
+.dc-report[data-marca='dacora'] .dc-capa__caixa {
+  border-bottom: 1.5px solid var(--dc-filete-forte);
+}
+
+.dc-report[data-marca='dacora'] .dc-capa__titulo {
+  font-family: var(--dc-fonte-titulo);
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 0.95;
+  font-size: clamp(2.8rem, 1.2rem + 7vw, 6rem);
+}
+
+.dc-report[data-marca='dacora'] .dc-capa__competencia {
+  font-family: var(--dc-fonte-base);
+  font-weight: 500;
+  color: var(--dc-tinta);
+  letter-spacing: -0.01em;
+}
+
+.dc-report[data-marca='dacora'] .dc-capa__eyebrow {
+  color: var(--dc-cinza);
+  letter-spacing: 0.1em;
+}
+
+/* ---------- Selos ----------------------------------------------------- */
+
+.dc-report[data-marca='dacora'] .dc-chip {
+  letter-spacing: 0.04em;
+  border-width: 1.5px;
+  background: var(--dc-superficie);
+}
+
+.dc-report[data-marca='dacora'] .dc-chip[data-tom='ok'] {
+  background: #ddf3e4;
+  border-color: #ddf3e4;
+  color: var(--dc-favoravel);
+}
+
+/* ---------- Seções: marcador redondo e título em Schibsted ------------ */
+
+.dc-report[data-marca='dacora'] .dc-secao__cabecalho {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 1rem;
+  align-items: start;
+  border-top: 0;
+  border-left: 0;
+  padding-top: 0;
+  padding-left: 0;
+}
+
+.dc-report[data-marca='dacora'] .dc-secao__cabecalho > * {
+  grid-column: 2;
+}
+
+.dc-report[data-marca='dacora'] .dc-secao__cabecalho > .dc-secao__indice {
+  grid-column: 1;
+  grid-row: 1 / span 4;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin: 0.1rem 0 0;
+  border-radius: 50%;
+  background: var(--bp-laranja);
+  color: var(--dc-tinta);
+  font-family: var(--dc-fonte-numero);
+  font-size: 0.95rem;
+  font-weight: 800;
+  letter-spacing: 0;
+}
+
+.dc-report[data-marca='dacora'] .dc-secao__titulo {
+  font-family: var(--dc-fonte-titulo);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.04;
+  font-size: clamp(1.75rem, 1.2rem + 2.3vw, 2.9rem);
+  max-width: 24ch;
+}
+
+.dc-report[data-marca='dacora'] .dc-secao__apoio {
+  color: var(--dc-cinza);
+}
+
+@media (max-width: 600px) {
+  .dc-report[data-marca='dacora'] .dc-secao__cabecalho > .dc-secao__indice {
+    width: 2.3rem;
+    height: 2.3rem;
+    font-size: 0.82rem;
+  }
+}
+
+/* ---------- Resumo: balão marinho -------------------------------------- */
+
+.dc-report[data-marca='dacora'] .dc-destaque {
+  position: relative;
+  background: var(--bp-marinho);
+  color: var(--dc-canvas);
+  border: 0;
+  border-radius: 28px 28px 28px 8px;
+  padding: clamp(1.4rem, 1rem + 2.4vw, 2.6rem);
+  margin-bottom: 14px;
+}
+
+.dc-report[data-marca='dacora'] .dc-destaque::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -14px;
+  width: 24px;
+  height: 16px;
+  background: var(--bp-marinho);
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+}
+
+.dc-report[data-marca='dacora'] .dc-resumo p {
+  font-family: var(--dc-fonte-base);
+  letter-spacing: -0.01em;
+}
+
+.dc-report[data-marca='dacora'] .dc-resumo--verde p:first-child {
+  font-weight: 700;
+  color: #fff8ee;
+  letter-spacing: -0.015em;
+}
+
+.dc-report[data-marca='dacora'] .dc-resumo--verde p:not(:first-child) {
+  color: #e6ecf5;
+}
+
+/* ---------- Cartões de indicador com sombra dura ----------------------- */
+
+.dc-report[data-marca='dacora'] .dc-kpis {
+  gap: 1rem;
+  background: transparent;
+  border: 0;
+  padding-bottom: 6px;
+}
+
+.dc-report[data-marca='dacora'] .dc-kpi {
+  background: var(--dc-superficie);
+  border: 1.5px solid var(--dc-filete-forte);
+  border-top: 1.5px solid var(--dc-filete-forte);
+  border-radius: 22px;
+  box-shadow: var(--bp-sombra);
+}
+
+.dc-report[data-marca='dacora'] .dc-kpi::before {
+  content: '';
+  position: absolute;
+  left: 1.2rem;
+  top: -1.5px;
+  width: 2.4rem;
+  height: 5px;
+  border-radius: 0 0 4px 4px;
+  background: var(--dc-canal, var(--bp-laranja));
+}
+
+.dc-report[data-marca='dacora'] .dc-kpi__valor,
+.dc-report[data-marca='dacora'] .dc-metrica__valor {
+  font-family: var(--dc-fonte-numero);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+}
+
+.dc-report[data-marca='dacora'] .dc-kpi__rodape {
+  border-top: 1.5px solid var(--dc-filete);
+}
+
+/* Comparação com o mês anterior: pílula com seta e palavra (nunca só cor). */
+.dc-report[data-marca='dacora'] .dc-comparativo {
+  flex-wrap: wrap;
+}
+
+.dc-report[data-marca='dacora'] .dc-comparativo__leitura {
+  border: 0;
+  border-radius: 999px;
+  padding: 0.24rem 0.55rem;
+}
+
+.dc-report[data-marca='dacora'] .dc-comparativo[data-leitura='favoravel'] .dc-comparativo__leitura {
+  background: #ddf3e4;
+  color: #14532d;
+}
+
+.dc-report[data-marca='dacora'] .dc-comparativo[data-leitura='desfavoravel'] .dc-comparativo__leitura {
+  background: #ffe1d6;
+  color: #8a2a0a;
+}
+
+.dc-report[data-marca='dacora'] .dc-comparativo[data-leitura='neutra'] .dc-comparativo__leitura {
+  background: #f1e4cf;
+  color: #4f4b45;
+}
+
+.dc-report[data-marca='dacora'] .dc-estado-medicao {
+  border-radius: 999px;
+  border-width: 1.5px;
+}
+
+/* ---------- Superfícies: tabelas, gráficos, cartões -------------------- */
+
+.dc-report[data-marca='dacora'] .dc-superficie {
+  background: var(--dc-superficie);
+  border: 1.5px solid var(--dc-filete-forte);
+  border-radius: 22px;
+  box-shadow: var(--bp-sombra);
+}
+
+.dc-report[data-marca='dacora'] .dc-grafico__cabecalho {
+  border-left: 4px solid var(--bp-laranja);
+}
+
+.dc-report[data-marca='dacora'] .dc-criativo {
+  border-radius: 22px;
+  border: 1.5px solid var(--dc-filete-forte);
+  box-shadow: var(--bp-sombra);
+  background: var(--dc-superficie);
+}
+
+.dc-report[data-marca='dacora'] .dc-criativo__posicao {
+  background: var(--bp-laranja);
+  color: var(--dc-tinta);
+  border-radius: 50%;
+  font-family: var(--dc-fonte-numero);
+  font-weight: 800;
+}
+
+.dc-report[data-marca='dacora'] .dc-criativo__sem-imagem {
+  border: 2px dashed var(--dc-filete-forte);
+  background: var(--dc-canvas);
+}
+
+/* ---------- Leitura da equipe: faixa amarela --------------------------- */
+
+.dc-report[data-marca='dacora'] .dc-comentario {
+  background: var(--bp-amarelo);
+  color: var(--dc-tinta);
+  border: 0;
+  border-radius: 24px;
+  padding: clamp(1.3rem, 1rem + 2vw, 2.2rem);
+  --dc-cinza: #3d3528;
+}
+
+.dc-report[data-marca='dacora'] .dc-comentario * {
+  border-color: rgba(26, 26, 26, 0.25);
+}
+
+/* ---------- Dado indisponível: ficha tracejada -------------------------- */
+
+.dc-report[data-marca='dacora'] .dc-indisponivel {
+  border: 2px dashed var(--dc-filete-forte);
+  border-radius: 22px;
+  background: var(--dc-superficie);
+  box-shadow: none;
+}
+
+/* ---------- Observação e análise publicadas ----------------------------- */
+
+.dc-report[data-marca='dacora'] .dc-analise-publicada,
+.dc-report[data-marca='dacora'] .dc-observacao-publica {
+  border-radius: 18px;
+  border-color: var(--dc-filete-forte);
+}
+
+/* ---------- Glossário e rodapé ------------------------------------------ */
+
+.dc-report[data-marca='dacora'] .dc-glossario__item {
+  border-color: var(--dc-filete);
+}
+
+.dc-report[data-marca='dacora'] .dc-rodape__marca {
+  font-family: var(--dc-fonte-titulo);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  text-transform: none;
+  color: var(--dc-tinta);
+}
+
+@media print {
+  .dc-report[data-marca='dacora'] .dc-superficie,
+  .dc-report[data-marca='dacora'] .dc-kpi,
+  .dc-report[data-marca='dacora'] .dc-criativo {
+    box-shadow: none;
+  }
+}

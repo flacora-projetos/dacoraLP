@@ -19,6 +19,11 @@ import type { SnapshotMontado } from '../blocos/tipos';
 import { marcaDoRelatorio } from '../marcas.js';
 import RelatorioPdf, { registrarFontesDoRelatorioPdf, type ImagensDoPdf, type LogosDaMarca } from './RelatorioPdf.js';
 import {
+  DACORA_FONTE_400,
+  DACORA_FONTE_500,
+  DACORA_FONTE_700,
+  DACORA_FONTE_800,
+  DACORA_TITULO_800,
   FONTE_400,
   FONTE_500,
   FONTE_700,
@@ -72,7 +77,10 @@ export async function baixarMiniaturas(snapshot: SnapshotMontado, buscar: typeof
 }
 
 export function registrarFontesEmbutidas() {
-  registrarFontesDoRelatorioPdf({ regular: FONTE_400, medium: FONTE_500, bold: FONTE_700, black: FONTE_900 });
+  registrarFontesDoRelatorioPdf(
+    { regular: FONTE_400, medium: FONTE_500, bold: FONTE_700, black: FONTE_900 },
+    { regular: DACORA_FONTE_400, medium: DACORA_FONTE_500, bold: DACORA_FONTE_700, extra: DACORA_FONTE_800, titulo: DACORA_TITULO_800 },
+  );
 }
 
 export interface EntradaDoPdf {

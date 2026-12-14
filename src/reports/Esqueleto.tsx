@@ -35,6 +35,7 @@ import { BlocoLeitura, Chip, ChipFonte, Secao, nomePlataforma } from './componen
 import { textoParaCliente } from './blocos/motivo-cliente';
 import type { PropostaId } from './charts/chartTheme';
 import './report.css';
+import './boca-do-povo.css';
 
 export interface SecaoRelatorio {
   id: string;
