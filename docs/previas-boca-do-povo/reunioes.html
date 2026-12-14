@@ -740,7 +740,8 @@ function tipo(v) {
   requestAnimationFrame(moverFicha);
 }
 document.querySelectorAll('button[data-tipo]').forEach((b) => b.addEventListener('click', () => tipo(b.dataset.tipo)));
-try { const v = localStorage.getItem('previa-reunioes-letra'); if (v) tipo(v); } catch (e) {}
+let salva = null; try { salva = localStorage.getItem('previa-reunioes-letra'); } catch (e) {}
+tipo(salva || 'anybody'); // "Impacto", escolhida pelo PO em 14/12/2026
 
 function rota() {
   estado.gaveta = false;
