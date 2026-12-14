@@ -4,7 +4,6 @@ import { obterSupabase } from '../painel/supabase';
 import { usaPaginaPrivada } from '../painel/usaPaginaPrivada';
 import { useAnunciarVisita } from '../visitas';
 import { situacoesPropostas, type Proposta, type RegistroProposta, type SituacaoProposta } from '../propostas/tipos';
-import '../reunioes/reunioes.css';
 import './propostas.css';
 
 const API = '/api/painel-sessao?modo=painel-propostas';
@@ -18,6 +17,20 @@ const filtros = {
   'sem-situacao': 'Sem situação',
 } as const;
 type Filtro = keyof typeof filtros;
+/* Identidade "Boca do Povo" (PO, 14/12/2026): títulos em Schibsted Grotesk; o texto usa a Inter Tight do portal. */
+const FONTES_ID = 'pp-fontes-boca-do-povo';
+const FONTES_URL = 'https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@700..900&display=swap';
+
+function useFontesBocaDoPovo() {
+  useEffect(() => {
+    if (typeof document === 'undefined' || document.getElementById(FONTES_ID)) return;
+    const link = document.createElement('link');
+    link.id = FONTES_ID;
+    link.rel = 'stylesheet';
+    link.href = FONTES_URL;
+    document.head.appendChild(link);
+  }, []);
+}
 type Detalhe = { tipo: 'cadastro' } | { tipo: 'proposta'; proposta: Proposta };
 
 class Falha extends Error {
@@ -59,6 +72,7 @@ function enderecoDaProposta(texto: string) {
 
 export default function Propostas() {
   usaPaginaPrivada('Propostas | Dácora');
+  useFontesBocaDoPovo();
   const [sessao, definirSessao] = useState<Session | null>(null);
   const [carregando, definirCarregando] = useState(true);
   const [lista, definirLista] = useState<{ pessoa: string; propostas: Proposta[] } | null>(null);
@@ -136,20 +150,20 @@ export default function Propostas() {
 
   if (!propostas || !token) {
     return (
-      <div className="dcr">
-        <main className="dcr-portao">
-          <span className="dcr-marca">dácora<span aria-hidden="true">®</span></span>
-          <p className="dcr-sobrancelha">Área da equipe</p>
-          <h1>Propostas <span className="dcr-propostas-destaque">em dia.</span></h1>
-          <p>Acompanhe negociações, registre fechamentos e consulte o histórico da equipe.</p>
-          {erro && <p className="dcr-erro" role="alert">{erro}</p>}
-          {carregando ? <p role="status">Conferindo seu acesso…</p> : (
-            <>
-              <button className="dcr-primario" onClick={() => void entrar()}>
+      <div className="pp">
+        <main className="pp-portao pp-largura">
+          <span className="pp-marca">dácora<sup aria-hidden="true">®</sup></span>
+          <p className="pp-rotulo">Área da equipe</p>
+          <h1 className="pp-disp">Propostas <span className="pp-grifo">em dia.</span></h1>
+          <p className="pp-portao-texto">Acompanhe negociações, registre fechamentos e consulte o histórico da equipe.</p>
+          {erro && <p className="pp-erro" role="alert">{erro}</p>}
+          {carregando ? <p role="status" className="pp-conferindo">Conferindo seu acesso…</p> : (
+            <div className="pp-portao-acoes">
+              <button className="pp-botao" onClick={() => void entrar()}>
                 {sessao ? 'Trocar conta Google' : 'Entrar com Google'} <span aria-hidden="true">↗</span>
               </button>
-              {sessao && <button onClick={() => renovar(n => n + 1)}>Conferir acesso novamente</button>}
-            </>
+              {sessao && <button className="pp-botao pp-botao--sec" onClick={() => renovar(n => n + 1)}>Conferir acesso novamente</button>}
+            </div>
           )}
         </main>
       </div>
@@ -165,16 +179,16 @@ export default function Propostas() {
   }
 
   return (
-    <div className="dcr dcr-propostas">
-      <header className="dcr-propostas-topo">
-        <div className="dcr-propostas-largura">
-          <div className="dcr-propostas-marca">
-            <span className="dcr-marca">dácora<span aria-hidden="true">®</span></span>
-            <button onClick={() => void sair()}>Sair</button>
+    <div className="pp">
+      <header className="pp-topo">
+        <div className="pp-largura">
+          <div className="pp-linha-marca">
+            <span className="pp-marca">dácora<sup aria-hidden="true">®</sup></span>
+            <button className="pp-botao pp-botao--sec pp-botao--peq" onClick={() => void sair()}>Sair</button>
           </div>
-          <p className="dcr-sobrancelha">Equipe Dácora</p>
-          <h1>Propostas</h1>
-          <div className="dcr-propostas-placar" aria-label="Resumo das propostas">
+          <p className="pp-rotulo">Equipe Dácora</p>
+          <h1 className="pp-disp pp-titulo">Propostas</h1>
+          <div className="pp-placar" aria-label="Resumo das propostas">
             {gruposComercial.map(grupo => {
               const itens = propostas!.filter(proposta => pertence(proposta, grupo));
               const valores = itens.flatMap(({ valor_centavos }) => valor_centavos === null ? [] : [valor_centavos]);
@@ -192,44 +206,44 @@ export default function Propostas() {
           </div>
         </div>
       </header>
-      <main className="dcr-propostas-largura dcr-propostas-lista">
-        <div className="dcr-propostas-comandos">
-          <h2>Propostas da equipe</h2>
-          <button className="dcr-primario" onClick={() => definirDetalhe({ tipo: 'cadastro' })}>Adicionar proposta</button>
+      <main className="pp-largura pp-lista">
+        <div className="pp-comandos">
+          <h2 className="pp-disp">Propostas da equipe</h2>
+          <button className="pp-botao" onClick={() => definirDetalhe({ tipo: 'cadastro' })}>Adicionar proposta</button>
         </div>
-        <div className="dcr-propostas-filtros" aria-label="Filtrar propostas">
+        <div className="pp-filtros" aria-label="Filtrar propostas">
           {(Object.keys(filtros) as Filtro[]).map(grupo => (
-            <button key={grupo} className={filtro === grupo ? 'dcr-primario' : ''} aria-pressed={filtro === grupo} onClick={() => definirFiltro(grupo)}>
+            <button key={grupo} aria-pressed={filtro === grupo} onClick={() => definirFiltro(grupo)}>
               {filtros[grupo]}
             </button>
           ))}
         </div>
-        <p role="status" className="dcr-propostas-aviso">{aviso}</p>
+        <p role="status" className="pp-aviso">{aviso}</p>
         {visiveis.length ? (
-          <ul className="dcr-propostas-itens">
+          <ul className="pp-itens">
             {visiveis.map(proposta => (
               <li key={proposta.slug}>
                 <div>
                   <strong>{proposta.cliente}</strong>
                   <p>{proposta.titulo}</p>
-                  <a className="dcr-propostas-endereco" href={`/propostas/${proposta.slug}`} target="_blank" rel="noreferrer"
+                  <a className="pp-endereco" href={`/propostas/${proposta.slug}`} target="_blank" rel="noreferrer"
                     aria-label={`Abrir a proposta de ${proposta.cliente} em nova aba`}>
                     dacora.com.br/propostas/{proposta.slug} <span aria-hidden="true">↗</span>
                   </a>
                 </div>
-                <span className="dcr-propostas-situacao" data-situacao={proposta.situacao}>
+                <span className="pp-situacao" data-situacao={proposta.situacao}>
                   {situacoesPropostas[proposta.situacao]}
                 </span>
-                <span className="dcr-propostas-valor">
+                <span className={proposta.valor_centavos === null ? 'pp-valor pp-valor--vazio' : 'pp-valor'}>
                   {proposta.valor_centavos === null ? 'Valor a definir' : moeda.format(proposta.valor_centavos / 100)}
                 </span>
-                <button aria-label={`Ver detalhes de ${proposta.cliente}`} onClick={() => definirDetalhe({ tipo: 'proposta', proposta })}>
+                <button className="pp-botao pp-botao--sec pp-botao--peq" aria-label={`Ver detalhes de ${proposta.cliente}`} onClick={() => definirDetalhe({ tipo: 'proposta', proposta })}>
                   Detalhes
                 </button>
               </li>
             ))}
           </ul>
-        ) : <p>Nenhuma proposta nesta situação.</p>}
+        ) : <p className="pp-vazio">Nenhuma proposta nesta situação.</p>}
       </main>
       {detalhe && (
         <DetalhesProposta
@@ -305,16 +319,16 @@ function DetalhesProposta({ detalhe, token, fechar, atualizado }: {
   }
 
   return (
-    <dialog ref={caixa} className="dcr-propostas-detalhe" aria-labelledby="dcr-propostas-detalhe-titulo" onClose={fechar}
+    <dialog ref={caixa} className="pp-detalhe" aria-labelledby="dcr-propostas-detalhe-titulo" onClose={fechar}
       onCancel={evento => { if (salvando) evento.preventDefault(); }}>
-      <div className="dcr-propostas-comandos">
-        <h2 id="dcr-propostas-detalhe-titulo">{proposta?.cliente ?? 'Adicionar proposta'}</h2>
-        <button type="button" aria-label="Fechar detalhes" disabled={salvando} onClick={() => caixa.current?.close()}>×</button>
+      <div className="pp-comandos pp-comandos--caixa">
+        <h2 className="pp-disp" id="dcr-propostas-detalhe-titulo">{proposta?.cliente ?? 'Adicionar proposta'}</h2>
+        <button className="pp-fechar" type="button" aria-label="Fechar detalhes" disabled={salvando} onClick={() => caixa.current?.close()}>×</button>
       </div>
       {proposta && (
         <>
           <p>{proposta.titulo}</p>
-          <a className="dcr-propostas-link" href={`/propostas/${proposta.slug}`} target="_blank" rel="noreferrer">
+          <a className="pp-link" href={`/propostas/${proposta.slug}`} target="_blank" rel="noreferrer">
             Abrir link da proposta ↗
           </a>
         </>
@@ -344,13 +358,13 @@ function DetalhesProposta({ detalhe, token, fechar, atualizado }: {
             <label>Valor da proposta (opcional)<input name="valor" type="number" min="0" max="21474836.47" step=".01" inputMode="decimal" /></label>
           </>
         )}
-        {erro && <p className="dcr-erro" role="alert">{erro}</p>}
-        <button className="dcr-primario" type="submit" disabled={salvando}>
+        {erro && <p className="pp-erro" role="alert">{erro}</p>}
+        <button className="pp-botao" type="submit" disabled={salvando}>
           {salvando ? 'Salvando…' : proposta ? 'Salvar' : 'Adicionar ao painel'}
         </button>
       </form>
       {proposta && (
-        <section className="dcr-propostas-historico">
+        <section className="pp-historico">
           <h3>Histórico</h3>
           {erroHistorico ? <p>Não foi possível carregar o histórico.</p> : historico === null ? (
             <p role="status">Carregando histórico…</p>

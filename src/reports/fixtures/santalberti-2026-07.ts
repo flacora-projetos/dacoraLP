@@ -166,7 +166,7 @@ export const santalberti202607: Snapshot = {
       id: 'receita_atribuida_midia',
       rotulo: 'Receita atribuída pela mídia',
       descricao:
-        'Soma do que Meta, Google e Pinterest atribuem a si. Não é faturamento e não pode ser somada a ele.',
+        'Soma do que Meta, Google e Pinterest dizem ter vendido. Não é faturamento e não pode ser somada a ele.',
       unidade: 'brl',
       valor: { estado: 'ok', numero: 246480.0 },
       origem: {
@@ -908,7 +908,7 @@ export const santalberti202607: Snapshot = {
       base: 'acima do faturamento da loja',
     },
     explicacao: [
-      'As plataformas de mídia atribuem a si R$ 47.360,00 a mais do que a loja registrou de faturamento — 23,8% acima. Em contagem, são 728 compras atribuídas contra 608 pedidos pagos: 120 a mais, 19,7%.',
+      'As plataformas de mídia dizem ter gerado R$ 47.360,00 a mais do que a loja registrou de faturamento — 23,8% acima. Em contagem, são 728 compras atribuídas contra 608 pedidos pagos: 120 a mais, 19,7%.',
       'A diferença é esperada e não indica erro em nenhum dos dois lados. Cada plataforma conta a venda que passou por um anúncio dela, dentro da própria janela, e uma mesma compra pode ser contada por mais de uma plataforma. A loja conta o pedido uma vez só, tenha ele vindo de anúncio ou não.',
       'Este relatório não tem como repartir essa sobreposição, e nenhum dos dois números foi ajustado para caber no outro. Use o faturamento da loja para saber quanto a loja vendeu no mês. Use a receita atribuída para comparar campanhas entre si, sempre dentro da mesma plataforma.',
     ],
@@ -1137,7 +1137,7 @@ export const santalberti202607: Snapshot = {
       },
       {
         texto:
-          'As plataformas de mídia atribuem a si R$ 246.480,00 de receita. Esse número não é o faturamento da loja e não pode ser somado a ele; a diferença entre os dois está aberta na seção seguinte.',
+          'Segundo as plataformas de mídia, foram R$ 246.480,00 de receita. Esse número não é o faturamento da loja e não pode ser somado a ele; a diferença entre os dois está aberta na seção seguinte.',
         sustentadaPor: ['receita_atribuida_midia', 'faturamento_loja'],
       },
       {
