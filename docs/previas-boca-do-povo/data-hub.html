@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prévia Data Hub</title>
+<meta name="claude:search" content="Prévia visual do Data Hub do portal Dácora, uma ferramenta interna para escolher a conta de anúncios, os campos e o período de uma consulta e entregar o resultado numa planilha. Tela clara com cartões de sombra dura, botões em pílula e faixa escura no fim, com dados de exemplo e tudo clicável sem chamar nada de verdade. Parecido com um montador de relatórios ou exportador de dados de marketing.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,600..800&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light;
+  --bg:#fff;--sf:#FFF8EE;--tx:#1A1A1A;--t2:#4F4B45;--ln:#F1E4CF;--lf:#E2CFAF;
+  --acc:#FF5A1F;--acc-h:#FF7440;--hl:#FFB020;--hl-c:#FFE7B8;
+  --nv:#13294B;--nv-h:#1C3966;--nv-ln:#2F4670;--nv-t2:#C9D3E3;
+  --sel:#F3F6FB;--erro:#C2362B;--ph:#9A9288;
+  --sombra:0 6px 0 var(--nv);--peca:0 6px 0 rgba(19,41,75,.18);
+  --fd:'Bricolage Grotesque',system-ui,sans-serif;--ft:'Inter Tight',system-ui,sans-serif;
+  --t:160ms cubic-bezier(.2,.7,.2,1);
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--tx);font:400 16px/1.55 var(--ft);overflow-x:clip;-webkit-text-size-adjust:100%}
+h1,h2,h3,p,ol,ul,dl,dd,fieldset{margin:0}
+ol,ul{padding:0;list-style:none}
+fieldset{border:0;padding:0}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--nv);outline-offset:3px}
+.faixa{padding-left:max(16px,5vw,env(safe-area-inset-left,0px));padding-right:max(16px,5vw,env(safe-area-inset-right,0px))}
+.env{max-width:1160px;margin:0 auto}
+.disp{font-family:var(--fd);font-weight:800;font-stretch:92%;letter-spacing:-.035em;line-height:1.02;text-wrap:balance}
+.rot{font:600 13px/1.4 var(--ft);color:var(--t2)}
+.apoio{color:var(--t2);max-width:64ch}
+.miudo{font-size:14px;color:var(--t2)}
+.grifo{background:linear-gradient(transparent 52%,var(--hl) 52%,var(--hl) 92%,transparent 92%);padding:0 .08em}
+.num{font-variant-numeric:tabular-nums}
+
+/* aviso de prévia */
+.previa{background:var(--nv);color:var(--sf);font-size:14px;padding-block:8px}
+.previa .env{display:flex;gap:6px 14px;flex-wrap:wrap;align-items:center}
+.previa strong{font-weight:700}
+
+/* topo */
+.topo{background:var(--sf);border-bottom:1px solid var(--ln);box-shadow:inset 0 6px 0 var(--acc);padding-block:22px 14px}
+.topo .env{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap}
+.marca{font:800 26px/1 var(--fd);font-stretch:92%;letter-spacing:-.045em}
+.marca-sep{width:1.5px;height:22px;background:var(--lf)}
+.marca-ap{font-weight:600}
+.quem{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:14px;color:var(--t2)}
+.quem span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:22ch}
+.nav{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-top:14px}
+.nav::-webkit-scrollbar{display:none}
+
+/* pílulas e botões */
+.pil{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 18px;border:0;border-radius:999px;background:transparent;box-shadow:inset 0 0 0 1.5px var(--lf);font-weight:600;font-size:15px;text-decoration:none;color:var(--tx);cursor:pointer;transition:background-color var(--t),box-shadow var(--t),color var(--t)}
+.pil:hover{box-shadow:inset 0 0 0 1.5px var(--tx)}
+.pil[aria-current=page]{background:var(--tx);color:var(--bg);box-shadow:none}
+.bt{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 24px;border:0;border-radius:999px;font-weight:700;font-size:16px;cursor:pointer;transition:background-color var(--t),box-shadow var(--t),transform var(--t),opacity var(--t)}
+.bt--pri{background:var(--acc);color:var(--tx);box-shadow:0 4px 0 var(--nv)}
+.bt--pri:hover:not(:disabled){background:var(--acc-h)}
+.bt--pri:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 var(--nv)}
+.bt--sec{background:var(--bg);box-shadow:inset 0 0 0 2px var(--tx)}
+.bt--sec:hover:not(:disabled){background:var(--sf)}
+.bt--claro{background:transparent;box-shadow:inset 0 0 0 1.5px var(--lf);font-weight:600}
+.bt--claro:hover:not(:disabled){box-shadow:inset 0 0 0 1.5px var(--tx)}
+.bt:disabled{opacity:.45;cursor:not-allowed}
+.bt--peq{min-height:44px;padding:8px 18px;font-size:15px}
+
+/* campos */
+.cp{display:grid;gap:6px}
+.cp>span{font-weight:600;font-size:14px}
+.cp input,.cp select{width:100%;min-height:48px;padding:10px 16px;border:1.5px solid var(--lf);border-radius:14px;background:var(--bg);font-size:16px;transition:border-color var(--t)}
+.cp select{appearance:none;padding-right:44px;font-weight:600;cursor:pointer;background:var(--bg) url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%231A1A1A' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 18px center}
+.cp input::placeholder{color:var(--ph)}
+.cp input:hover,.cp select:hover{border-color:var(--t2)}
+.cp input:focus,.cp select:focus{border-color:var(--nv);outline:none;box-shadow:0 0 0 3px var(--sel),0 0 0 4.5px var(--nv)}
+
+/* estados */
+.st{display:flex;gap:10px;align-items:flex-start;padding:10px 14px;border-radius:16px;font-size:15px;background:var(--sf)}
+.st::before{content:'';flex:none;width:10px;height:10px;margin-top:.45em;border-radius:50%;background:var(--t2)}
+.st--ok{background:#EAF3EA}.st--ok::before{background:#2E7D32}
+.st--erro{background:#FBE9E7;color:#7A1F17}.st--erro::before{background:var(--erro)}
+.st--vai::before{background:var(--acc)}
+.st:empty,.st[hidden]{display:none}
+code{font:500 14px/1.4 ui-monospace,Consolas,monospace;background:var(--bg);padding:1px 6px;border-radius:6px;overflow-wrap:anywhere}
+
+/* abertura */
+.abre{background:var(--sf);padding-block:clamp(28px,4vw,52px) clamp(28px,4vw,44px)}
+.abre .env{display:grid;gap:22px}
+.abre-linha{display:flex;gap:18px;align-items:end;justify-content:space-between;flex-wrap:wrap}
+.abre h1{font-size:clamp(36px,6.4vw,64px);max-width:16ch}
+.sinais{display:flex;gap:8px;flex-wrap:wrap}
+.sinal{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;background:var(--bg);box-shadow:inset 0 0 0 1.5px var(--ln);font-size:14px;font-weight:600}
+.sinal i{width:9px;height:9px;border-radius:50%;background:#2E7D32}
+.sinal--falta i{background:var(--acc)}
+
+/* cartões de extração */
+.cartoes{display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr))}
+.cartao{display:grid;gap:14px;align-content:start;padding:18px 18px 20px;background:var(--bg);border:2px solid var(--nv);border-radius:24px;box-shadow:var(--sombra)}
+.cartao--falta{border-style:dashed;box-shadow:none;background:var(--sf)}
+.cartao h2{font:800 23px/1.15 var(--fd);font-stretch:92%;letter-spacing:-.03em;overflow-wrap:anywhere}
+.fichas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ficha{background:var(--sf);border-radius:14px;padding:8px 10px}
+.cartao--falta .ficha{background:var(--bg)}
+.ficha b{display:block;font:700 22px/1.1 var(--ft);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.ficha small{font-size:13px;color:var(--t2)}
+.destino{font-size:15px;display:flex;gap:8px;align-items:baseline}
+.destino b{font-weight:600;overflow-wrap:anywhere}
+.cartao-acoes{display:flex;gap:10px;flex-wrap:wrap}
+
+/* consulta */
+.consulta{padding-block:clamp(36px,5vw,72px)}
+.cab{display:grid;gap:8px;margin-bottom:24px}
+.cab h2{font-size:clamp(30px,4.6vw,46px)}
+.mesa{display:grid;gap:22px}
+@media(min-width:960px){.mesa{grid-template-columns:minmax(0,1fr) 340px;align-items:start}.resumo{position:sticky;top:20px}}
+.passo{display:grid;gap:14px;padding:20px;border:1px solid var(--lf);border-radius:24px;background:var(--bg)}
+.passo+.passo{margin-top:16px}
+.passo-cab{display:flex;align-items:center;gap:12px}
+.passo-cab h3{font:800 21px/1.15 var(--fd);font-stretch:92%;letter-spacing:-.02em}
+.bola{flex:none;display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--acc);color:var(--tx);font:700 16px/1 var(--ft);font-variant-numeric:tabular-nums}
+.bola--ok{background:var(--tx);color:var(--bg)}
+.linha3{display:grid;gap:12px}
+@media(min-width:640px){.linha3{grid-template-columns:minmax(0,1.2fr) minmax(160px,1fr) minmax(160px,1fr)}}
+.cp input[type=date]{padding-inline:12px}
+.atalhos{display:flex;gap:8px;flex-wrap:wrap}
+.atalhos .pil{min-height:40px;padding:6px 14px;font-size:14px}
+.atalhos .pil[aria-pressed=true]{background:var(--tx);color:var(--bg);box-shadow:none}
+
+/* combobox */
+.busca{position:relative}
+.lista{margin-top:8px;max-height:320px;overflow-y:auto;border:2px solid var(--nv);border-radius:20px;background:var(--bg);box-shadow:var(--peca);padding:6px}
+.lista[hidden]{display:none}
+.op{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:start;padding:10px 12px;border-radius:14px;cursor:pointer;transition:background-color var(--t)}
+.op--ativa{background:var(--sel)}
+.op[aria-selected=true] .marca-op{background:var(--tx);color:var(--bg);border-color:var(--tx)}
+.marca-op{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:8px;border:1.5px solid var(--lf);font-size:14px;font-weight:700;margin-top:1px}
+.op-nome{font-weight:600;overflow-wrap:break-word;hyphens:auto}
+.op-cat{display:block;font-size:13px;color:var(--t2)}
+.tag{align-self:center;white-space:nowrap;font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--sf)}
+.tag--ver{background:var(--hl-c)}
+.vazio{padding:12px 14px;color:var(--t2);font-size:15px}
+.lista-rodape{padding:8px 12px 6px;font-size:13px;color:var(--t2);border-top:1px solid var(--ln);margin-top:4px}
+
+/* escolhidos */
+.escolhidos{display:grid;gap:8px}
+.chip{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 6px 6px 8px;border-radius:18px;background:var(--sf);border:1px solid var(--ln);transition:background-color var(--t)}
+.chip .bola{width:30px;height:30px;font-size:14px}
+.chip-nome{font-weight:600;overflow-wrap:break-word;hyphens:auto;line-height:1.3}
+.chip-nome small{display:block;font-weight:400;font-size:13px;color:var(--t2)}
+.chip-bts{display:flex;gap:4px}
+.ic{display:inline-grid;place-items:center;width:44px;height:44px;border:0;border-radius:50%;background:transparent;font-size:18px;cursor:pointer;transition:background-color var(--t)}
+.ic:hover:not(:disabled){background:var(--bg)}
+.ic:disabled{opacity:.3;cursor:not-allowed}
+.ic--x:hover{background:#FBE9E7}
+
+/* resumo lateral */
+.resumo{background:var(--nv);color:var(--sf);border-radius:24px;padding:22px 20px;display:grid;gap:16px}
+.resumo h3{font:800 24px/1.1 var(--fd);font-stretch:92%;letter-spacing:-.03em}
+.resumo dl{display:grid;gap:0}
+.resumo dl div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--nv-ln)}
+.resumo dt{color:var(--nv-t2);font-size:14px}
+.resumo dd{font-weight:600;text-align:right;overflow-wrap:anywhere}
+.resumo .bt{width:100%}
+.resumo .miudo{color:var(--nv-t2)}
+.cota{display:flex;gap:6px;align-items:center}
+.cota i{width:22px;height:10px;border-radius:999px;background:var(--nv-ln)}
+.cota i.on{background:var(--hl)}
+
+/* resultado */
+.resultado{margin-top:28px;display:grid;gap:16px}
+.resultado[hidden]{display:none}
+.res-cab{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:baseline;justify-content:space-between}
+.res-cab h3{font:800 clamp(24px,3.4vw,32px)/1.1 var(--fd);font-stretch:92%;letter-spacing:-.03em}
+.fatos{display:flex;gap:8px;flex-wrap:wrap}
+.tab-wrap{overflow-x:auto;border:2px solid var(--nv);border-radius:20px;box-shadow:var(--sombra);background:var(--bg)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:10px 14px;text-align:left;white-space:nowrap;border-bottom:1px solid var(--ln)}
+th{background:var(--sf);font-weight:700;font-size:14px;position:sticky;top:0}
+th .bola{width:22px;height:22px;font-size:12px;margin-right:6px;vertical-align:-4px}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+th.n{text-align:right}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:#FFFCF6}
+.ausente{color:var(--ph)}
+
+/* entrega */
+.entrega{display:grid;gap:16px;padding:22px 20px;border-radius:24px;background:var(--sf);border:1px solid var(--ln)}
+.entrega h3{font:800 24px/1.1 var(--fd);font-stretch:92%;letter-spacing:-.03em}
+.planilha{display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:12px 14px;border-radius:18px;background:var(--bg);border:1.5px solid var(--lf)}
+.planilha-ic{flex:none;width:40px;height:48px;border-radius:8px;background:#E8F2EA;border:1.5px solid #2E7D32;display:grid;place-items:center}
+.planilha b{display:block;overflow-wrap:anywhere}
+.linha2{display:grid;gap:12px}
+@media(min-width:640px){.linha2{grid-template-columns:1fr 1fr}}
+.nova-aba{display:grid;gap:10px;align-items:end}
+@media(min-width:640px){.nova-aba{grid-template-columns:minmax(0,1fr) auto}}
+
+/* criador */
+.criador{padding-block:clamp(28px,4vw,52px)}
+.criador[hidden],.lista-vista[hidden]{display:none}
+.esteira{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px;margin-bottom:20px}
+.esteira::-webkit-scrollbar{display:none}
+.esteira .pil{gap:10px}
+.esteira .pil .bola{width:26px;height:26px;font-size:13px}
+.esteira .pil[aria-current=step]{background:var(--tx);color:var(--bg);box-shadow:none}
+.cr-grade{display:grid;gap:22px}
+@media(min-width:960px){.cr-grade{grid-template-columns:minmax(0,1fr) 340px;align-items:start}}
+.etapa[hidden]{display:none}
+.etapa{display:grid;gap:16px}
+.etapa h2{font-size:clamp(28px,4vw,40px)}
+.duas{display:grid;gap:14px}
+@media(min-width:640px){.duas{grid-template-columns:1fr 1fr}}
+.caixa{display:grid;gap:12px;padding:18px;border:1px solid var(--lf);border-radius:20px}
+.caixa h3{font:700 17px/1.3 var(--ft)}
+.rev{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,180px),1fr));gap:10px}
+.rev div{padding:12px 14px;border-radius:16px;background:var(--sf)}
+.rev dt{font-size:13px;color:var(--t2)}
+.rev dd{font-weight:700;overflow-wrap:anywhere}
+.nav-etapas{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap;margin-top:8px}
+
+/* faixa escura */
+.escura{background:var(--nv);color:var(--sf);padding-block:clamp(36px,5vw,64px)}
+.escura .cab h2{color:var(--sf)}
+.escura .apoio,.escura .rot{color:var(--nv-t2)}
+.conexoes{display:grid;gap:18px}
+@media(min-width:760px){.conexoes{grid-template-columns:1fr 1fr}}
+.conexao{display:grid;gap:14px;align-content:start;padding:22px 20px;border-radius:24px;background:var(--nv-h);border:1px solid var(--nv-ln)}
+.conexao h3{font:800 24px/1.1 var(--fd);font-stretch:92%;letter-spacing:-.03em}
+.conexao p{color:var(--nv-t2)}
+.conexao .st{background:var(--nv);color:var(--sf)}
+.conexao .st--ok::before{background:#7BD389}
+.conexao .bt--sec{background:transparent;color:var(--sf);box-shadow:inset 0 0 0 2px var(--sf)}
+.conexao .bt--sec:hover{background:var(--nv)}
+.rodape{padding-top:28px;margin-top:28px;border-top:1px solid var(--nv-ln);font-size:14px;color:var(--nv-t2);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+
+.aparece{animation:aparece 220ms cubic-bezier(.2,.7,.2,1)}
+@keyframes aparece{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){
+  .chip-bts .ic{width:40px}
+  .chip{gap:6px}
+  .quem span{display:none}
+  .fichas{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .ficha b{font-size:19px}
+  table{font-size:14px}
+}
+</style>
+</head>
+<body>
+
+<div class="previa faixa"><div class="env"><strong>Prévia visual</strong><span>Dados de exemplo. Nada aqui consulta a Meta, mexe em planilha ou salva no Data Hub.</span></div></div>
+
+<header class="topo faixa">
+  <div class="env">
+    <span class="marca">Dácora</span>
+    <span class="marca-sep" aria-hidden="true"></span>
+    <span class="marca-ap">Data Hub</span>
+    <div class="quem"><span>equipe@dacora.com.br</span><button type="button" class="pil" id="sair">Sair</button></div>
+  </div>
+  <nav class="env nav" aria-label="Seções do painel">
+    <a class="pil" href="#relatorios">Relatórios</a>
+    <a class="pil" aria-current="page" href="#data-hub">Data Hub</a>
+    <a class="pil" href="#fluxo">Dácora Fluxo ↗</a>
+  </nav>
+</header>
+
+<main>
+<!-- LISTA -->
+<div class="lista-vista" id="vista-lista">
+  <section class="abre faixa" aria-labelledby="lista-titulo">
+    <div class="env">
+      <div class="abre-linha">
+        <div>
+          <p class="rot">Suas extrações</p>
+          <h1 class="disp" id="lista-titulo" tabindex="-1">Dados de marketing, <span class="grifo">sob controle.</span></h1>
+        </div>
+        <button type="button" class="bt bt--pri" id="criar">Criar extração</button>
+      </div>
+      <div class="sinais" aria-label="Situação das conexões">
+        <span class="sinal" id="sinal-google"><i></i>Google conectado</span>
+        <span class="sinal"><i></i>Catálogo com 655 campos</span>
+        <span class="sinal"><i></i>3 extrações salvas</span>
+      </div>
+      <ul class="cartoes" id="cartoes"></ul>
+    </div>
+  </section>
+
+  <!-- CONSULTA -->
+  <section class="consulta faixa" aria-labelledby="consulta-titulo">
+    <div class="env">
+      <div class="cab">
+        <p class="rot">Consulta avulsa</p>
+        <h2 class="disp" id="consulta-titulo">Montar consulta por campos</h2>
+        <p class="apoio">Campos prontos consultam direto. Os marcados como “verificar nesta conta” são conferidos na Meta antes e só entram se houver dado compatível.</p>
+      </div>
+
+      <div class="mesa">
+        <div>
+          <div class="passo">
+            <div class="passo-cab"><span class="bola" id="b1">1</span><h3>Conta e período</h3></div>
+            <div class="linha3">
+              <label class="cp" for="conta"><span>Conta</span>
+                <select id="conta">
+                  <option value="">Escolha uma conta</option>
+                  <option value="aurora" selected>Clínica Aurora</option>
+                  <option value="vento">Loja Vento Sul</option>
+                  <option value="horizonte">Escola Horizonte</option>
+                </select>
+              </label>
+              <label class="cp" for="ini"><span>Data inicial</span><input id="ini" type="date" value="2026-12-01"></label>
+              <label class="cp" for="fim"><span>Data final</span><input id="fim" type="date" value="2026-12-07"></label>
+            </div>
+            <div class="atalhos" role="group" aria-label="Atalhos de período">
+              <button type="button" class="pil" data-dias="7" aria-pressed="true">Últimos 7 dias</button>
+              <button type="button" class="pil" data-dias="14" aria-pressed="false">14 dias</button>
+              <button type="button" class="pil" data-dias="30" aria-pressed="false">30 dias</button>
+              <button type="button" class="pil" data-mes="1" aria-pressed="false">Mês passado</button>
+            </div>
+            <p class="st st--erro" id="erro-data" role="alert" hidden>A data inicial não pode ser depois da final.</p>
+          </div>
+
+          <div class="passo">
+            <div class="passo-cab"><span class="bola" id="b2">2</span><h3>Campos</h3></div>
+            <div class="busca" id="busca-grupo">
+              <label class="cp" for="busca"><span>Buscar campos</span>
+                <input id="busca" type="text" role="combobox" autocomplete="off" spellcheck="false" aria-expanded="false" aria-controls="lista" aria-autocomplete="list" placeholder="Investimento, cliques, compras…">
+              </label>
+              <div class="lista" id="lista" role="listbox" aria-label="Campos disponíveis" aria-multiselectable="true" hidden></div>
+            </div>
+            <p class="miudo" id="ordem-aviso">A ordem abaixo é a ordem das colunas no resultado e na planilha.</p>
+            <ol class="escolhidos" id="escolhidos" aria-label="Campos escolhidos, na ordem das colunas"></ol>
+            <p class="st st--erro" id="erro-campos" role="alert" hidden></p>
+          </div>
+        </div>
+
+        <aside class="resumo" aria-labelledby="resumo-titulo">
+          <h3 id="resumo-titulo">Sua consulta</h3>
+          <dl>
+            <div><dt>Conta</dt><dd id="r-conta">—</dd></div>
+            <div><dt>Período</dt><dd id="r-periodo" class="num">—</dd></div>
+            <div><dt>Campos</dt><dd id="r-campos" class="num">0</dd></div>
+            <div><dt>Cada linha é</dt><dd id="r-nivel">—</dd></div>
+          </dl>
+          <div>
+            <p class="miudo" style="margin-bottom:6px">Conferidos na Meta antes (máximo 3)</p>
+            <div class="cota" id="cota" aria-live="polite"></div>
+          </div>
+          <button type="button" class="bt bt--pri" id="executar">Executar consulta</button>
+          <p class="miudo" id="r-status" aria-live="polite">Pronta para executar.</p>
+        </aside>
+      </div>
+
+      <div class="resultado" id="resultado" hidden aria-live="polite">
+        <div class="res-cab">
+          <h3>Resultado</h3>
+          <div class="fatos">
+            <span class="sinal" id="f-linhas"><i></i>7 linhas</span>
+            <span class="sinal"><i></i>Dados completos</span>
+          </div>
+        </div>
+        <p class="miudo">Traço quer dizer que a Meta não devolveu esse campo naquela linha. Não vira zero. Referência desta consulta: <code>qr_7f3a·c21e</code></p>
+        <div class="tab-wrap"><table id="tabela"></table></div>
+
+        <div class="entrega" id="entrega">
+          <div class="passo-cab"><span class="bola">3</span><h3>Entregar na planilha</h3></div>
+          <p class="apoio">Uma planilha por cliente, uma aba por tipo de consulta. O destino fica guardado para esta conta e a consulta seguinte substitui a anterior na mesma aba. É isso que deixa o Looker Studio se atualizar sozinho.</p>
+          <div class="planilha">
+            <span class="planilha-ic" aria-hidden="true"><svg width="20" height="22" viewBox="0 0 20 22"><rect x="1" y="1" width="18" height="20" rx="2" fill="none" stroke="#2E7D32" stroke-width="2"/><path d="M1 8h18M1 14h18M8 8v13" stroke="#2E7D32" stroke-width="2"/></svg></span>
+            <div style="flex:1"><b id="pl-nome">Clínica Aurora · Mídia paga</b><span class="miudo">Lembrada para esta conta</span></div>
+            <button type="button" class="bt bt--claro bt--peq" id="trocar">Trocar planilha</button>
+          </div>
+          <div class="linha2">
+            <label class="cp" for="aba"><span>Aba</span>
+              <select id="aba"><option>Diário por anúncio</option><option>Mensal</option><option>Criativos</option></select>
+            </label>
+            <label class="cp" for="celula"><span>Começar em</span><input id="celula" value="A1" inputmode="text" aria-describedby="celula-ajuda"></label>
+          </div>
+          <div class="nova-aba">
+            <label class="cp" for="nova-aba"><span>Criar aba</span><input id="nova-aba" placeholder="Mensal, Criativos, Posicionamentos…"></label>
+            <button type="button" class="bt bt--sec bt--peq" id="criar-aba" disabled>Criar e usar</button>
+          </div>
+          <p class="miudo" id="celula-ajuda">Célula como A1 ou B3. Linhas sem dado chegam em branco na planilha, nunca como zero.</p>
+          <div><button type="button" class="bt bt--pri" id="entregar">Entregar nesta aba</button></div>
+          <p class="st" id="entrega-st" role="status"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- CRIADOR -->
+<section class="criador faixa" id="vista-criador" hidden aria-labelledby="criador-titulo">
+  <div class="env">
+    <div class="abre-linha" style="margin-bottom:22px">
+      <div>
+        <p class="rot">Nova extração</p>
+        <h1 class="disp" id="criador-titulo" tabindex="-1" style="font-size:clamp(34px,5.6vw,56px)">Monte sua extração.</h1>
+      </div>
+      <button type="button" class="bt bt--claro" id="cancelar">Cancelar</button>
+    </div>
+    <ol class="esteira" id="esteira" aria-label="Etapas da criação"></ol>
+    <div class="cr-grade">
+      <div>
+        <div class="etapa" data-e="0">
+          <h2 class="disp">Origem dos dados</h2>
+          <p class="apoio">Escolha a conta de anúncios. Um modelo pronto preenche os campos de uma vez; dá para ajustar depois.</p>
+          <div class="duas">
+            <label class="cp" for="c-conta"><span>Conta</span>
+              <select id="c-conta"><option>Clínica Aurora</option><option>Loja Vento Sul</option><option>Escola Horizonte</option><option disabled>Padaria Trigo — indisponível</option></select>
+            </label>
+            <label class="cp" for="c-modelo"><span>Modelo</span>
+              <select id="c-modelo"><option>Montar seleção manualmente</option><option selected>Desempenho diário por campanha</option><option>Criativos da semana</option></select>
+            </label>
+          </div>
+        </div>
+        <div class="etapa" data-e="1" hidden>
+          <h2 class="disp">Campos</h2>
+          <p class="apoio">Os mesmos campos da consulta avulsa. O nível de cada linha sai da sua escolha: se tiver “Nome do anúncio”, cada linha é um anúncio.</p>
+          <div class="caixa"><h3>Escolhidos pelo modelo</h3><ol class="escolhidos" id="c-escolhidos"></ol></div>
+        </div>
+        <div class="etapa" data-e="2" hidden>
+          <h2 class="disp">Período e agrupamento</h2>
+          <p class="apoio">O período anda junto com o calendário: “últimos 7 dias” sempre olha para a semana que acabou de passar.</p>
+          <div class="duas">
+            <label class="cp" for="c-periodo"><span>Período</span><select id="c-periodo"><option>Últimos 7 dias</option><option>Últimos 14 dias</option><option selected>Últimos 30 dias</option><option>Mês passado</option></select></label>
+            <label class="cp" for="c-agrup"><span>Agrupar por</span><select id="c-agrup"><option selected>Dia</option><option>Semana</option><option>Mês</option><option>Período inteiro</option></select></label>
+          </div>
+        </div>
+        <div class="etapa" data-e="3" hidden>
+          <h2 class="disp">Destino no Google Sheets</h2>
+          <p class="apoio">Crie uma planilha nova, cole o link de uma existente ou escolha um arquivo no Drive.</p>
+          <div class="duas">
+            <div class="caixa"><h3>Criar uma planilha</h3>
+              <label class="cp" for="c-nova"><span>Nome da planilha</span><input id="c-nova" value="Clínica Aurora · Mídia paga"></label>
+              <button type="button" class="bt bt--pri bt--peq">Criar planilha</button></div>
+            <div class="caixa"><h3>Usar uma existente</h3>
+              <label class="cp" for="c-link"><span>Link da planilha</span><input id="c-link" placeholder="Cole o link aqui…"></label>
+              <button type="button" class="bt bt--sec bt--peq">Usar esta</button></div>
+          </div>
+          <div><button type="button" class="bt bt--claro bt--peq">Escolher no Google Drive</button></div>
+        </div>
+        <div class="etapa" data-e="4" hidden>
+          <h2 class="disp">Revisão</h2>
+          <p class="apoio">Confira antes de salvar. Nada é executado ao salvar: a primeira atualização acontece quando você clicar em “Executar agora”.</p>
+          <dl class="rev">
+            <div><dt>Conta</dt><dd>Clínica Aurora</dd></div>
+            <div><dt>Cada linha é</dt><dd>uma campanha por dia</dd></div>
+            <div><dt>Campos</dt><dd class="num">6</dd></div>
+            <div><dt>Período</dt><dd>Últimos 30 dias</dd></div>
+            <div><dt>Agrupar por</dt><dd>Dia</dd></div>
+            <div><dt>Planilha</dt><dd>Clínica Aurora · Mídia paga</dd></div>
+          </dl>
+          <p class="st st--ok">Combinação e destino válidos.</p>
+        </div>
+        <div class="nav-etapas">
+          <button type="button" class="bt bt--claro" id="voltar">Voltar</button>
+          <button type="button" class="bt bt--pri" id="avancar">Continuar</button>
+        </div>
+      </div>
+      <aside class="resumo" aria-label="Resumo da extração">
+        <h3>Resumo</h3>
+        <dl>
+          <div><dt>Conta</dt><dd>Clínica Aurora</dd></div>
+          <div><dt>Cada linha é</dt><dd>campanha</dd></div>
+          <div><dt>Campos</dt><dd class="num">6</dd></div>
+          <div><dt>Período</dt><dd>30 dias, por dia</dd></div>
+          <div><dt>Destino</dt><dd>Mídia paga · Diário</dd></div>
+        </dl>
+        <p class="miudo">A configuração é salva no Data Hub ao concluir.</p>
+      </aside>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- FAIXA ESCURA -->
+<section class="escura faixa" aria-labelledby="conexoes-titulo">
+  <div class="env">
+    <div class="cab">
+      <p class="rot">Conexões</p>
+      <h2 class="disp" id="conexoes-titulo">Para onde os dados vão</h2>
+    </div>
+    <div class="conexoes">
+      <div class="conexao">
+        <h3>Google Sheets</h3>
+        <p>Conecte sua conta Google para criar uma planilha nova ou escolher uma pelo Drive.</p>
+        <p class="st st--ok" id="g-st" role="status">Google conectado: eq•••@dacora.com.br</p>
+        <div><button type="button" class="bt bt--sec bt--peq" id="g-bt">Desconectar Google</button></div>
+      </div>
+      <div class="conexao">
+        <h3>Canal privado</h3>
+        <p>Sua sessão autoriza o portal, e credenciais curtas ligam o servidor ao Data Hub. Este teste não cria planilha nem agenda nada.</p>
+        <p class="st" id="t-st" role="status">Nenhum dado será alterado neste teste.</p>
+        <div><button type="button" class="bt bt--pri bt--peq" id="t-bt">Testar conexão</button></div>
+      </div>
+    </div>
+    <div class="rodape"><span>Dácora · portal interno</span><span>Prévia na identidade nova. Contas, campos e números são de exemplo.</span></div>
+  </div>
+</section>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const reduz=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const CONTAS={aurora:'Clínica Aurora',vento:'Loja Vento Sul',horizonte:'Escola Horizonte'};
+const PLANILHAS={aurora:'Clínica Aurora · Mídia paga',vento:'Loja Vento Sul · Desempenho',horizonte:'Escola Horizonte · Captação'};
+
+// catálogo de exemplo: pronto = consulta direto; nivel indica o grão que o campo impõe
+const CAMPOS=[
+ {id:'date',nome:'Dia',cat:'Tempo',pronto:1},
+ {id:'campaign_name',nome:'Nome da campanha',cat:'Estrutura',pronto:1,nivel:'campanha'},
+ {id:'adset_name',nome:'Nome do conjunto',cat:'Estrutura',pronto:1,nivel:'conjunto'},
+ {id:'ad_name',nome:'Nome do anúncio',cat:'Estrutura',pronto:1,nivel:'anúncio'},
+ {id:'spend',nome:'Valor investido',cat:'Custo',pronto:1,n:1},
+ {id:'impressions',nome:'Impressões',cat:'Alcance',pronto:1,n:1},
+ {id:'reach',nome:'Alcance',cat:'Alcance',pronto:1,n:1},
+ {id:'frequency',nome:'Frequência',cat:'Alcance',pronto:1,n:1},
+ {id:'clicks',nome:'Cliques',cat:'Cliques',pronto:1,n:1},
+ {id:'link_clicks',nome:'Cliques no link',cat:'Cliques',pronto:1,n:1},
+ {id:'ctr',nome:'Taxa de cliques (CTR)',cat:'Cliques',pronto:1,n:1},
+ {id:'cpc',nome:'Custo por clique',cat:'Custo',pronto:1,n:1},
+ {id:'cpm',nome:'Custo por mil impressões',cat:'Custo',pronto:1,n:1},
+ {id:'quality',nome:'Classificação de qualidade',cat:'Qualidade',pronto:1},
+ {id:'engagement',nome:'Classificação de engajamento',cat:'Qualidade',pronto:1},
+ {id:'msg',nome:'Conversas iniciadas',cat:'Mensagens',pronto:1,n:1},
+ {id:'msg_cost',nome:'Custo por conversa iniciada',cat:'Mensagens',pronto:1,n:1},
+ {id:'leads',nome:'Cadastros',cat:'Conversões',pronto:1,n:1},
+ {id:'lead_cost',nome:'Custo por cadastro',cat:'Conversões',pronto:1,n:1},
+ {id:'purchase',nome:'Compras',cat:'Conversões',pronto:0,n:1},
+ {id:'purchase_value',nome:'Valor das compras',cat:'Conversões',pronto:0,n:1},
+ {id:'purchase_cost',nome:'Custo por compra',cat:'Conversões',pronto:0,n:1},
+ {id:'add_cart',nome:'Adições ao carrinho',cat:'Conversões',pronto:0,n:1},
+ {id:'checkout',nome:'Finalizações de compra iniciadas',cat:'Conversões',pronto:0,n:1},
+ {id:'video_3s',nome:'Reproduções de 3 segundos',cat:'Vídeo',pronto:0,n:1},
+ {id:'video_100',nome:'Vídeo assistido até o fim',cat:'Vídeo',pronto:0,n:1},
+ {id:'post_eng',nome:'Engajamento com a publicação',cat:'Engajamento',pronto:0,n:1},
+ {id:'profile_visits',nome:'Visitas ao perfil do Instagram',cat:'Engajamento',pronto:0,n:1},
+ {id:'landing',nome:'Visualizações da página de destino',cat:'Cliques',pronto:0,n:1},
+ {id:'placement',nome:'Posicionamento',cat:'Divisão',pronto:1},
+ {id:'age',nome:'Faixa de idade',cat:'Divisão',pronto:1},
+];
+const porId=Object.fromEntries(CAMPOS.map(c=>[c.id,c]));
+
+let escolhidos=['date','ad_name','quality','spend','msg'];
+let ativo=-1,aberto=false;
+
+const EXTRACOES=[
+ {nome:'Clínica Aurora · diário por campanha',campos:6,dias:30,agrup:'dia',destino:'Mídia paga › Diário',ok:1,ultima:'hoje, 07:02'},
+ {nome:'Loja Vento Sul · criativos da semana',campos:9,dias:7,agrup:'semana',destino:'Desempenho › Criativos',ok:1,ultima:'ontem, 18:40'},
+ {nome:'Escola Horizonte · captação mensal',campos:5,dias:90,agrup:'mês',destino:null,ok:0},
+];
+
+function cartoes(){
+  $('#cartoes').innerHTML=EXTRACOES.map((x,i)=>`
+   <li class="cartao${x.ok?'':' cartao--falta'}">
+     <h2>${esc(x.nome)}</h2>
+     <div class="fichas">
+       <div class="ficha"><b>${x.campos}</b><small>campos</small></div>
+       <div class="ficha"><b>${x.dias}</b><small>dias</small></div>
+       <div class="ficha"><b style="font-size:17px;line-height:1.55">${esc(x.agrup)}</b><small>agrupado</small></div>
+     </div>
+     <p class="destino"><span class="miudo">Planilha</span><b>${x.destino?esc(x.destino):'ainda não escolhida'}</b></p>
+     ${x.ok?`<p class="miudo">Última atualização: ${esc(x.ultima)}</p>`:`<p class="miudo">Confirme uma planilha para poder executar.</p>`}
+     <div class="cartao-acoes">
+       <button type="button" class="bt bt--claro bt--peq" data-editar="${i}">${x.ok?'Editar':'Completar configuração'}</button>
+       <button type="button" class="bt bt--pri bt--peq" data-exec="${i}" ${x.ok?'':'disabled'}>Executar agora</button>
+     </div>
+     <p class="st" id="ex-${i}" role="status"></p>
+   </li>`).join('');
+}
+
+function filtrados(){
+  const t=$('#busca').value.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();
+  const base=t?CAMPOS.filter(c=>(c.nome+' '+c.cat).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().includes(t)):[...CAMPOS].sort((a,b)=>b.pronto-a.pronto);
+  return base;
+}
+function lista(){
+  const el=$('#lista'),inp=$('#busca');
+  el.hidden=!aberto;inp.setAttribute('aria-expanded',aberto);
+  if(!aberto){inp.removeAttribute('aria-activedescendant');return}
+  const itens=filtrados(),mostra=itens.slice(0,12);
+  el.innerHTML=mostra.length?mostra.map((c,i)=>`
+    <div class="op${i===ativo?' op--ativa':''}" id="op-${i}" role="option" aria-selected="${escolhidos.includes(c.id)}" data-id="${c.id}">
+      <span class="marca-op" aria-hidden="true">${escolhidos.includes(c.id)?'✓':''}</span>
+      <span><span class="op-nome">${esc(c.nome)}</span><span class="op-cat">${esc(c.cat)}</span></span>
+      <span class="tag${c.pronto?'':' tag--ver'}">${c.pronto?'Pronto':'Verificar nesta conta'}</span>
+    </div>`).join('')+(itens.length>mostra.length?`<p class="lista-rodape">Mostrando ${mostra.length} de ${itens.length}. Digite para achar o resto.</p>`:'')
+    :`<p class="vazio">Nenhum campo com esse nome. Tente outra palavra, como “compra” ou “clique”.</p>`;
+  if(ativo>=0)inp.setAttribute('aria-activedescendant','op-'+ativo);else inp.removeAttribute('aria-activedescendant');
+  const a=el.querySelector('.op--ativa');if(a)a.scrollIntoView({block:'nearest'});
+}
+function aVerificar(){return escolhidos.filter(id=>!porId[id].pronto)}
+function alterna(id){
+  const e=$('#erro-campos');e.hidden=true;
+  if(escolhidos.includes(id)){escolhidos=escolhidos.filter(x=>x!==id)}
+  else{
+    if(!porId[id].pronto&&aVerificar().length>=3){e.textContent='Escolha no máximo 3 campos para conferir na Meta. Isso evita consultas demais na conta.';e.hidden=false;return}
+    escolhidos=[...escolhidos,id];
+  }
+  chips();lista();resumo();
+}
+function chips(){
+  $('#ordem-aviso').hidden=!escolhidos.length;
+  $('#escolhidos').innerHTML=escolhidos.length?escolhidos.map((id,i)=>{const c=porId[id];return`
+   <li class="chip">
+     <span class="bola num" aria-hidden="true">${i+1}</span>
+     <span class="chip-nome">${esc(c.nome)}<small>${c.pronto?esc(c.cat):'Será conferido na Meta'}</small></span>
+     <span class="chip-bts">
+       <button type="button" class="ic" data-mover="${i}" data-p="-1" ${i===0?'disabled':''} aria-label="Mover ${esc(c.nome)} para antes">↑</button>
+       <button type="button" class="ic" data-mover="${i}" data-p="1" ${i===escolhidos.length-1?'disabled':''} aria-label="Mover ${esc(c.nome)} para depois">↓</button>
+       <button type="button" class="ic ic--x" data-tirar="${id}" aria-label="Remover ${esc(c.nome)}">×</button>
+     </span>
+   </li>`}).join(''):`<li class="vazio">Nenhum campo escolhido ainda. Busque acima.</li>`;
+}
+function nivel(){
+  const n=['anúncio','conjunto','campanha'].find(v=>escolhidos.some(id=>porId[id].nivel===v));
+  const tempo=escolhidos.includes('date');
+  return (n?'um '+n:'a conta')+(tempo?' por dia':'');
+}
+function dataBR(s){const[a,m,d]=s.split('-');return `${d}/${m}`}
+function valido(){const i=$('#ini').value,f=$('#fim').value;return $('#conta').value&&i&&f&&i<=f&&escolhidos.length}
+function resumo(){
+  const i=$('#ini').value,f=$('#fim').value,c=$('#conta').value;
+  $('#r-conta').textContent=CONTAS[c]||'—';
+  $('#r-periodo').textContent=i&&f?`${dataBR(i)} a ${dataBR(f)}`:'—';
+  $('#r-campos').textContent=escolhidos.length;
+  $('#r-nivel').textContent=escolhidos.length?nivel():'—';
+  const v=aVerificar().length;
+  $('#cota').innerHTML=[0,1,2].map(k=>`<i class="${k<v?'on':''}"></i>`).join('')+`<span class="miudo num" style="margin-left:6px">${v} de 3</span>`;
+  $('#erro-data').hidden=!(i&&f&&i>f);
+  $('#b1').className='bola'+(c&&i&&f&&i<=f?' bola--ok':'');$('#b1').textContent=c&&i&&f&&i<=f?'✓':'1';
+  $('#b2').className='bola'+(escolhidos.length?' bola--ok':'');$('#b2').textContent=escolhidos.length?'✓':'2';
+  $('#executar').disabled=!valido();
+  $('#r-status').textContent=valido()?'Pronta para executar.':'Falta escolher conta, período ou campos.';
+}
+
+// dados de exemplo da tabela
+const ANUNCIOS=['Vídeo depoimento','Carrossel antes e depois','Foto equipe'];
+function valor(id,d,a){
+  const s=(d*7+a*13+id.length*3)%17;
+  if(id==='date')return {t:`0${d+1}/12`.slice(-5)};
+  if(id==='ad_name')return {t:ANUNCIOS[a]};
+  if(id==='campaign_name')return {t:'Avaliação gratuita'};
+  if(id==='adset_name')return {t:a?'Interesses saúde':'Público semelhante'};
+  if(id==='quality')return {t:['Acima da média','Na média','Abaixo da média'][s%3]};
+  if(id==='engagement')return {t:['Acima da média','Na média'][s%2]};
+  if(id==='placement')return {t:['Feed do Instagram','Stories','Reels'][a]};
+  if(id==='age')return {t:['25-34','35-44','45-54'][a]};
+  if((id==='msg'||id==='msg_cost')&&a===2&&d%3===0)return {aus:1};
+  if(!porId[id].pronto&&s%5===0)return {aus:1};
+  const base={spend:38+s*4.3,impressions:2100+s*311,reach:1600+s*240,frequency:1.1+s/40,clicks:40+s*6,link_clicks:28+s*4,ctr:1.2+s/12,cpc:.62+s/30,cpm:14+s*.8,msg:2+s%6,msg_cost:9+s*1.7,leads:1+s%4,lead_cost:18+s*2.1,purchase:s%3,purchase_value:(s%3)*189.9,purchase_cost:42+s*3,add_cart:3+s%5,checkout:1+s%3,video_3s:900+s*70,video_100:110+s*9,post_eng:60+s*11,profile_visits:12+s*2,landing:20+s*3}[id]??s;
+  const moeda=['spend','cpc','cpm','msg_cost','lead_cost','purchase_value','purchase_cost'].includes(id);
+  const pct=id==='ctr',dec=id==='frequency';
+  return {n:1,t:moeda?'R$ '+base.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}):pct?base.toLocaleString('pt-BR',{maximumFractionDigits:2})+'%':dec?base.toLocaleString('pt-BR',{maximumFractionDigits:2}):Math.round(base).toLocaleString('pt-BR')};
+}
+function tabela(){
+  const temAnuncio=escolhidos.some(id=>porId[id].nivel), temDia=escolhidos.includes('date');
+  const linhas=[];
+  const dias=temDia?7:1, ads=temAnuncio?3:1;
+  for(let d=0;d<dias;d++)for(let a=0;a<ads;a++)linhas.push([d,a]);
+  const corte=linhas.slice(0,7);
+  $('#f-linhas').innerHTML=`<i></i>${linhas.length} linhas${linhas.length>corte.length?` · mostrando ${corte.length}`:''}`;
+  $('#tabela').innerHTML=`<thead><tr>${escolhidos.map((id,i)=>`<th scope="col" class="${porId[id].n?'n':''}"><span class="bola num">${i+1}</span>${esc(porId[id].nome)}</th>`).join('')}</tr></thead>
+   <tbody>${corte.map(([d,a])=>`<tr>${escolhidos.map(id=>{const v=valor(id,d,a);return v.aus?`<td class="${porId[id].n?'n':''}"><span class="ausente" title="Campo ausente na resposta">—</span></td>`:`<td class="${v.n?'n':''}">${esc(v.t)}</td>`}).join('')}</tr>`).join('')}</tbody>`;
+}
+
+function executar(){
+  if(!valido())return;
+  const b=$('#executar');b.disabled=true;b.textContent='Consultando…';$('#r-status').textContent='Buscando na Meta…';
+  setTimeout(()=>{
+    b.textContent='Executar consulta';resumo();
+    $('#r-status').textContent='Consulta concluída.';
+    tabela();$('#entrega-st').className='st';$('#entrega-st').textContent='';
+    const r=$('#resultado');r.hidden=false;if(!reduz){r.classList.remove('aparece');void r.offsetWidth;r.classList.add('aparece')}
+    r.scrollIntoView({behavior:reduz?'auto':'smooth',block:'start'});
+  },reduz?50:900);
+}
+
+function estado(el,tipo,txt){el.className='st'+(tipo?' st--'+tipo:'');el.textContent=txt}
+
+// período rápido
+function aplicaDias(dias){const f=new Date(2026,11,7),i=new Date(f);i.setDate(f.getDate()-dias+1);const fmt=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;$('#ini').value=fmt(i);$('#fim').value=fmt(f)}
+
+// criador
+const ETAPAS=['Origem','Campos','Período','Destino','Revisão'];
+let etapa=0;
+function esteira(){
+  $('#esteira').innerHTML=ETAPAS.map((n,i)=>`<li><button type="button" class="pil" data-etapa="${i}" ${i===etapa?'aria-current="step"':''}><span class="bola num">${i<etapa?'✓':i+1}</span>${n}</button></li>`).join('');
+  document.querySelectorAll('.etapa').forEach(e=>e.hidden=+e.dataset.e!==etapa);
+  $('#voltar').disabled=etapa===0;
+  $('#avancar').textContent=etapa===ETAPAS.length-1?'Salvar extração':'Continuar';
+}
+function vista(v){
+  $('#vista-lista').hidden=v!=='lista';$('#vista-criador').hidden=v!=='criador';
+  window.scrollTo({top:0,behavior:'auto'});
+  (v==='lista'?$('#lista-titulo'):$('#criador-titulo')).focus({preventScroll:true});
+}
+
+// ligações
+cartoes();chips();resumo();esteira();
+$('#c-escolhidos').innerHTML=['date','campaign_name','spend','impressions','link_clicks','msg'].map((id,i)=>`<li class="chip"><span class="bola num">${i+1}</span><span class="chip-nome">${esc(porId[id].nome)}<small>${esc(porId[id].cat)}</small></span><span></span></li>`).join('');
+
+const inp=$('#busca');
+inp.addEventListener('focus',()=>{aberto=true;lista()});
+inp.addEventListener('input',()=>{aberto=true;ativo=0;lista()});
+inp.addEventListener('blur',e=>{if(!$('#busca-grupo').contains(e.relatedTarget)){aberto=false;ativo=-1;lista()}});
+inp.addEventListener('keydown',e=>{
+  const total=Math.min(filtrados().length,12);
+  if(e.key==='Escape'){aberto=false;ativo=-1;lista();return}
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(!aberto){aberto=true;ativo=0;lista();return}if(!total)return;ativo=(ativo+(e.key==='ArrowDown'?1:-1)+total)%total;lista();return}
+  if(e.key==='Home'&&aberto){e.preventDefault();ativo=0;lista();return}
+  if(e.key==='End'&&aberto){e.preventDefault();ativo=total-1;lista();return}
+  if(e.key==='Enter'&&aberto&&ativo>=0&&ativo<total){e.preventDefault();alterna(filtrados()[ativo].id)}
+});
+$('#lista').addEventListener('mousedown',e=>{const o=e.target.closest('.op');if(!o)return;e.preventDefault();alterna(o.dataset.id)});
+$('#lista').addEventListener('mousemove',e=>{const o=e.target.closest('.op');if(!o)return;const i=+o.id.slice(3);if(i!==ativo){ativo=i;lista()}});
+$('#escolhidos').addEventListener('click',e=>{
+  const m=e.target.closest('[data-mover]'),t=e.target.closest('[data-tirar]');
+  if(m){const i=+m.dataset.mover,j=i+ +m.dataset.p;[escolhidos[i],escolhidos[j]]=[escolhidos[j],escolhidos[i]];chips();resumo();const alvo=document.querySelector(`[data-mover="${j}"][data-p="${m.dataset.p}"]`)||document.querySelector(`[data-mover="${j}"]`);alvo&&!alvo.disabled?alvo.focus():document.querySelector(`[data-mover="${j}"]:not(:disabled)`)?.focus()}
+  if(t){alterna(t.dataset.tirar);inp.focus()}
+});
+['#conta','#ini','#fim'].forEach(s=>$(s).addEventListener('change',()=>{
+  if(s!=='#conta')document.querySelectorAll('.atalhos .pil').forEach(b=>b.setAttribute('aria-pressed','false'));
+  if(s==='#conta'&&$('#conta').value){$('#pl-nome').textContent=PLANILHAS[$('#conta').value];$('#resultado').hidden=true}
+  resumo()}));
+document.querySelector('.atalhos').addEventListener('click',e=>{
+  const b=e.target.closest('.pil');if(!b)return;
+  document.querySelectorAll('.atalhos .pil').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+  if(b.dataset.mes){$('#ini').value='2026-11-01';$('#fim').value='2026-11-30'}else aplicaDias(+b.dataset.dias);
+  resumo();
+});
+$('#executar').addEventListener('click',executar);
+
+$('#celula').addEventListener('input',e=>{e.target.value=e.target.value.toUpperCase().trim();const ok=/^[A-Z]{1,3}[1-9][0-9]{0,6}$/.test(e.target.value);$('#entregar').disabled=!ok;estado($('#entrega-st'),ok?'':'erro',ok?'':'Célula inválida. Use algo como A1.')});
+$('#nova-aba').addEventListener('input',e=>$('#criar-aba').disabled=!e.target.value.trim());
+$('#criar-aba').addEventListener('click',()=>{const n=$('#nova-aba').value.trim();if(!n)return;const o=document.createElement('option');o.textContent=n;$('#aba').append(o);$('#aba').value=n;$('#nova-aba').value='';$('#criar-aba').disabled=true;estado($('#entrega-st'),'ok',`Aba “${n}” criada e escolhida.`)});
+$('#trocar').addEventListener('click',()=>estado($('#entrega-st'),'','Aqui abriria o seletor de arquivos do Google Drive.'));
+let entregues=new Set();
+$('#entregar').addEventListener('click',()=>{
+  const chave=$('#aba').value+'|'+$('#celula').value,b=$('#entregar');
+  if(entregues.has(chave)){estado($('#entrega-st'),'ok','Esta mesma entrega já tinha sido feita. Nada foi escrito de novo.');return}
+  b.disabled=true;b.textContent='Entregando…';estado($('#entrega-st'),'vai','Escrevendo na planilha…');
+  setTimeout(()=>{b.disabled=false;b.textContent='Entregar nesta aba';entregues.add(chave);estado($('#entrega-st'),'ok',`Entregue na aba ${$('#aba').value}, a partir de ${$('#celula').value}.`)},reduz?50:900);
+});
+
+$('#cartoes').addEventListener('click',e=>{
+  const x=e.target.closest('[data-exec]'),ed=e.target.closest('[data-editar]');
+  if(x){const i=x.dataset.exec,s=$('#ex-'+i);x.disabled=true;x.textContent='Executando…';estado(s,'vai','Preparando a atualização da planilha…');
+    setTimeout(()=>{x.textContent='Execução aceita';estado(s,'ok','Aceita. A planilha é atualizada em alguns minutos.')},reduz?50:1000)}
+  if(ed){etapa=EXTRACOES[+ed.dataset.editar].ok?4:3;esteira();vista('criador')}
+});
+$('#criar').addEventListener('click',()=>{etapa=0;esteira();vista('criador')});
+$('#cancelar').addEventListener('click',()=>vista('lista'));
+$('#esteira').addEventListener('click',e=>{const b=e.target.closest('[data-etapa]');if(b){etapa=+b.dataset.etapa;esteira()}});
+$('#voltar').addEventListener('click',()=>{if(etapa>0){etapa--;esteira()}});
+$('#avancar').addEventListener('click',()=>{if(etapa<ETAPAS.length-1){etapa++;esteira()}else vista('lista')});
+
+let gOn=true;
+$('#g-bt').addEventListener('click',()=>{
+  gOn=!gOn;
+  estado($('#g-st'),gOn?'ok':'',gOn?'Google conectado: eq•••@dacora.com.br':'Nenhuma conta Google conectada.');
+  $('#g-bt').textContent=gOn?'Desconectar Google':'Conectar Google Drive';
+  $('#g-bt').className='bt bt--peq '+(gOn?'bt--sec':'bt--pri');
+  $('#sinal-google').className='sinal'+(gOn?'':' sinal--falta');
+  $('#sinal-google').innerHTML=`<i></i>${gOn?'Google conectado':'Google desconectado'}`;
+});
+$('#t-bt').addEventListener('click',()=>{
+  const b=$('#t-bt');b.disabled=true;b.textContent='Validando…';estado($('#t-st'),'vai','Validando identidade e canal privado…');
+  setTimeout(()=>{b.disabled=false;b.textContent='Testar conexão';estado($('#t-st'),'ok','Conexão validada. Referência: req_51b0·9d2a')},reduz?50:900);
+});
+document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>e.preventDefault()));
+$('#sair').addEventListener('click',()=>{});
+}
+</script>
+</body>
+</html>
