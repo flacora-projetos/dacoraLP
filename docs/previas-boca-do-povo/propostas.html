@@ -26,11 +26,11 @@
   --erro:#C2362B;
   --sombra:0 10px 0 #13294B;--sombra-c:0 6px 0 #13294B;--sombra-peca:0 6px 0 rgba(19,41,75,.18);
   --pilula:999px;--raio-c:24px;--raio-b:20px;--raio-campo:14px;
-  --f-d:"Bricolage Grotesque",system-ui,sans-serif;--d-largura:92%;--d-espaco:-.035em;--d-peso:800;
+  --f-d:"Schibsted Grotesk",system-ui,sans-serif;--d-largura:100%;--d-espaco:-.04em;--d-peso:850;
   --f-t:"Inter Tight",system-ui,-apple-system,"Segoe UI",sans-serif;
   --curva:cubic-bezier(.2,.7,.2,1);
 }
-:root[data-letra="revista"]{--f-d:"Schibsted Grotesk",system-ui,sans-serif;--d-largura:100%;--d-espaco:-.04em;--d-peso:850}
+:root[data-letra="bricolage"]{--f-d:"Bricolage Grotesque",system-ui,sans-serif;--d-largura:92%;--d-espaco:-.035em;--d-peso:800}
 :root[data-letra="impacto"]{--f-d:"Anybody",system-ui,sans-serif;--d-largura:78%;--d-espaco:-.02em;--d-peso:850}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -612,8 +612,8 @@ dialog.detalhe[open]{animation:sobe .32s var(--curva)}
   </label>
   <label><span class="so-pc">Letra</span>
     <select id="letra-sel" aria-label="Escolher a tipografia">
-      <option value="">Bricolage</option>
-      <option value="revista">Schibsted</option>
+      <option value="">Schibsted</option>
+      <option value="bricolage">Bricolage</option>
       <option value="impacto">Anybody</option>
     </select>
   </label>
@@ -664,10 +664,10 @@ dialog.detalhe[open]{animation:sobe .32s var(--curva)}
   selTela.addEventListener('change', () => mostrar(selTela.value));
   selLetra.addEventListener('change', () => {
     if (selLetra.value) raiz.dataset.letra = selLetra.value; else delete raiz.dataset.letra;
-    try { localStorage.setItem('previa-propostas-letra', selLetra.value); } catch (e) {}
+    try { localStorage.setItem('previa-propostas-letra-2', selLetra.value); } catch (e) {}
   });
   try {
-    const guardada = localStorage.getItem('previa-propostas-letra');
+    const guardada = localStorage.getItem('previa-propostas-letra-2');
     if (guardada) { selLetra.value = guardada; raiz.dataset.letra = guardada; }
   } catch (e) {}
   window.addEventListener('hashchange', () => {
