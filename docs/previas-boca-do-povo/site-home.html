@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR" data-tipo="a">
+<html lang="pt-BR" data-tipo="b">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -498,8 +498,8 @@ ul{padding:0;list-style:none}
 
 <div class="previa" role="group" aria-label="Controles da prévia">
   <span class="t">prévia · letra</span>
-  <button type="button" id="tipo-a" aria-pressed="true"><span class="longo">Bricolage + Inter Tight</span><span class="curto">A</span></button>
-  <button type="button" id="tipo-b" aria-pressed="false"><span class="longo">Anybody + Inter Tight</span><span class="curto">B</span></button>
+  <button type="button" id="tipo-a" aria-pressed="false"><span class="longo">Bricolage + Inter Tight</span><span class="curto">A</span></button>
+  <button type="button" id="tipo-b" aria-pressed="true"><span class="longo">Anybody + Inter Tight (aprovada)</span><span class="curto">B</span></button>
 </div>
 
 <script>
@@ -530,7 +530,7 @@ const poeTipo = t => {
 };
 btA.addEventListener('click', () => poeTipo('a'));
 btB.addEventListener('click', () => poeTipo('b'));
-try { if (localStorage.getItem('dacora-previa-tipo-m') === 'b') poeTipo('b'); } catch (e) {}
+try { if (localStorage.getItem('dacora-previa-tipo-m') === 'a') poeTipo('a'); } catch (e) {}
 
 /* grifo amarelo que se desenha (o texto já está visível; só o grifo entra) */
 const grifos = document.querySelectorAll('.grifo');
