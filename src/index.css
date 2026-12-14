@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./pages/negocios-servicos.css";
+@import "./pages/home-boca.css";
 
 @theme {
   --color-dacora-primary: #014029;

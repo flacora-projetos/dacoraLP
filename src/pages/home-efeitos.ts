@@ -1,318 +1,354 @@
 /**
- * Efeitos da home (remodelação "manifesto", 16/11/2026 — opção 2 escolhida
- * pela Fernanda). Tudo aqui roda só no navegador, chamado de dentro de um
- * useEffect da Home: a versão pré-renderizada (a que buscadores e IAs leem)
- * continua com todo o texto, sem depender de JavaScript.
+ * Efeitos da página inicial — identidade Boca do Povo, nível manifesto
+ * (aprovada pelo PO em 14/12/2026). Tudo roda só no navegador, chamado de um
+ * useEffect da Home: a página pré-renderizada (a que buscadores e IAs leem)
+ * tem todo o texto e nada escondido.
  *
- * Cada função devolve a sua limpeza. Os desenhos em canvas param quando saem
- * da tela ou a aba fica oculta, e nenhum anima sob "reduzir movimento".
+ * Um espetáculo (balões-lead que caem nas letras do título) e três marcantes
+ * (virada dos gargalos, número das etapas, 150+). Cada função devolve a sua
+ * limpeza; o canvas para fora da tela e com a aba oculta; sob "reduzir
+ * movimento" a pilha de balões aparece parada e nada anima.
  */
 
 type Limpeza = () => void;
 
 const menosMovimento = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const semMouse = () => window.matchMedia('(hover: none)').matches;
 
 /* ------------------------------------------------------------------ */
-/* Espetáculo: bando de leads no herói                                 */
+/* Espetáculo: cada balão é um lead                                    */
 /* ------------------------------------------------------------------ */
 
-type Ponto = { x: number; y: number; vx: number; vy: number; a: number; r: number; u: number; c: string; s: number; f: number };
+type Tipo = { f: string; p: number; certo?: boolean };
+type Bola = { x: number; y: number; vx: number; vy: number; r: number; t: Tipo; a: number; va: number; dots: boolean };
+type Ret = { x1: number; x2: number; y1: number; y2: number };
 
-/** Ponto no contorno arredondado do botão, para o bando "abraçar" o botão. */
-function pontoNoBotao(u: number, r: { left: number; top: number; width: number; height: number }, folga: number): [number, number] {
-  const x0 = r.left - folga, y0 = r.top - folga, w = r.width + folga * 2, h = r.height + folga * 2;
-  const rad = h / 2, reto = w - 2 * rad, per = 2 * reto + 2 * Math.PI * rad;
-  let d = u * per;
-  if (d < reto) return [x0 + rad + d, y0];
-  d -= reto;
-  if (d < Math.PI * rad) { const a = -Math.PI / 2 + d / rad; return [x0 + w - rad + Math.cos(a) * rad, y0 + rad + Math.sin(a) * rad]; }
-  d -= Math.PI * rad;
-  if (d < reto) return [x0 + w - rad - d, y0 + h];
-  d -= reto;
-  const b = Math.PI / 2 + d / rad;
-  return [x0 + rad + Math.cos(b) * rad, y0 + rad + Math.sin(b) * rad];
-}
+const COR = { cr: '#FFF8EE', tx: '#1A1A1A', lar: '#FF5A1F', ama: '#FFB020', mar: '#13294B', br: '#FFFFFF' };
+const TIPOS: Tipo[] = [
+  { f: COR.lar, p: .16, certo: true },
+  { f: COR.ama, p: .16 },
+  { f: COR.mar, p: .22 },
+  { f: COR.br, p: .46 },
+];
+const G = 1500;
 
-export function iniciarBando(cv: HTMLCanvasElement, heroi: HTMLElement, cta: HTMLElement | null): Limpeza {
-  const cx = cv.getContext('2d');
-  if (!cx) return () => {};
+export function iniciarBaloes(heroi: HTMLElement, cv: HTMLCanvasElement, cta: HTMLElement | null, deNovo: HTMLElement | null): Limpeza {
+  const ctx = cv.getContext('2d');
+  if (!ctx) return () => {};
   const reduz = menosMovimento();
-  const toque = semMouse();
-  const DPR = Math.min(2, window.devicePixelRatio || 1);
-  const N = toque ? 320 : 760;
-  const CEL = 22;
-  const cores = ['#CFE3B8', '#A9D17E', '#8A9E95', '#F2EFEB'];
-  let W = 0, H = 0, cols = 0, rows = 0, grade = new Float32Array(0);
-  let P: Ponto[] = [];
-  const mouse = { x: -1e4, y: -1e4, ativo: false, t: 0 };
-  let alvoBotao: HTMLElement | null = null;
-  let visivel = true, explosao = 0, t = 0, rodando = false, quadro = 0;
+  let W = 0, H = 0, bolas: Bola[] = [], obst: Ret[] = [], fila = 0, ultimoNasc = 0, quieto = 0;
+  let pega: Bola | null = null, rodando = false, visivel = true, antes = 0, raf = 0, vivo = true;
+  const ptr = { x: -999, y: -999, vx: 0, vy: 0, dentro: false, rato: false, t: 0, x0: 0, y0: 0, t0: 0 };
+  const timers: number[] = [];
 
-  const medir = () => {
-    const r = heroi.getBoundingClientRect();
-    W = r.width; H = r.height;
-    cv.width = W * DPR; cv.height = H * DPR;
-    cx.setTransform(DPR, 0, 0, DPR, 0, 0);
-    cols = Math.ceil(W / CEL); rows = Math.ceil(H / CEL);
-    grade = new Float32Array(cols * rows);
-  };
-  const semear = () => {
-    P = [];
-    for (let k = 0; k < N; k++) {
-      P.push({
-        x: Math.random() * W, y: Math.random() * H, vx: 0, vy: 0,
-        a: Math.random() * 6.283, r: 40 + Math.random() * 170, u: Math.random(),
-        c: cores[k % 7 === 0 ? 3 : k % 3], s: 1.8 + Math.random() * 2.2, f: 0.6 + Math.random() * 0.8,
-      });
-    }
-  };
+  const sorteia = () => { const r = Math.random(); let a = 0; for (const t of TIPOS) { a += t.p; if (r < a) return t; } return TIPOS[3]; };
 
-  const desenhar = () => {
-    const agora = performance.now();
-    const parado = !mouse.ativo || agora - mouse.t > 2600;
-    const hx = parado ? W * (0.62 + 0.22 * Math.sin(t * 0.23)) : mouse.x;
-    const hy = parado ? H * (0.42 + 0.2 * Math.sin(t * 0.37 + 1)) : mouse.y;
-    let rb: { left: number; top: number; width: number; height: number } | null = null;
-    if (alvoBotao) {
-      const hr = heroi.getBoundingClientRect(), b = alvoBotao.getBoundingClientRect();
-      rb = { left: b.left - hr.left, top: b.top - hr.top, width: b.width, height: b.height };
-    }
-    grade.fill(0);
-    cx.clearRect(0, 0, W, H);
-    const ex = explosao; explosao *= 0.9;
-    for (let k = 0; k < P.length; k++) {
-      const p = P[k];
-      let tx: number, ty: number, forca: number;
-      if (rb) {
-        [tx, ty] = pontoNoBotao((p.u + t * 0.04) % 1, rb, 6 + p.f * 16 * (k % 4));
-        forca = 0.012;
-      } else {
-        const giro = p.a + t * (0.35 + p.f * 0.25) * (k % 2 ? 1 : -1);
-        const raio = p.r * (parado ? 1.6 : 1) * (1 + 0.25 * Math.sin(t * 1.3 + k));
-        tx = hx + Math.cos(giro) * raio; ty = hy + Math.sin(giro) * raio * 0.72;
-        forca = parado ? 0.0025 : 0.006;
-      }
-      p.vx += (tx - p.x) * forca * p.f; p.vy += (ty - p.y) * forca * p.f;
-      if (ex > 0.05) {
-        const dx = p.x - mouse.x, dy = p.y - mouse.y, dd = Math.sqrt(dx * dx + dy * dy) + 1;
-        if (dd < 260) { p.vx += (dx / dd) * ex * 9; p.vy += (dy / dd) * ex * 9; }
-      }
-      p.vx += Math.sin(t * 1.7 + k) * 0.04; p.vy += Math.cos(t * 1.3 + k * 0.7) * 0.04;
-      p.vx *= 0.9; p.vy *= 0.9; p.x += p.vx; p.y += p.vy;
-      const gc = (p.x / CEL) | 0, gr = (p.y / CEL) | 0;
-      if (gc >= 0 && gc < cols && gr >= 0 && gr < rows) grade[gr * cols + gc] += 1;
-    }
-    // mosaico: as células acendem por onde o bando passa
-    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
-      const v = grade[r * cols + c];
-      if (v > 1) { cx.fillStyle = `rgba(169,209,126,${Math.min(0.22, v * 0.018)})`; cx.fillRect(c * CEL + 1, r * CEL + 1, CEL - 2, CEL - 2); }
-    }
-    for (const p of P) {
-      const vel = Math.min(1, Math.abs(p.vx) + Math.abs(p.vy));
-      cx.globalAlpha = 0.45 + vel * 0.55; cx.fillStyle = p.c; cx.fillRect(p.x, p.y, p.s, p.s);
-    }
-    cx.globalAlpha = 1;
-  };
-
-  const passo = () => { rodando = false; if (!visivel || document.hidden) return; t += 1 / 60; desenhar(); pedir(); };
-  const pedir = () => { if (!rodando && visivel && !document.hidden && !reduz) { rodando = true; quadro = requestAnimationFrame(passo); } };
-
-  const aoMover = (e: PointerEvent) => { const r = heroi.getBoundingClientRect(); mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top; mouse.ativo = true; mouse.t = performance.now(); };
-  const aoSair = () => { mouse.ativo = false; };
-  const aoTocar = (e: PointerEvent) => { aoMover(e); explosao = 1; };
-  const entraBotao = () => { alvoBotao = cta; };
-  const saiBotao = () => { alvoBotao = null; };
-  const aoRedimensionar = () => medir();
-  const aoVoltarAba = () => { if (!document.hidden) pedir(); };
-
-  medir(); semear();
-  window.addEventListener('resize', aoRedimensionar);
-  heroi.addEventListener('pointermove', aoMover);
-  heroi.addEventListener('pointerleave', aoSair);
-  heroi.addEventListener('pointerdown', aoTocar);
-  cta?.addEventListener('pointerenter', entraBotao);
-  cta?.addEventListener('pointerleave', saiBotao);
-  cta?.addEventListener('focus', entraBotao);
-  cta?.addEventListener('blur', saiBotao);
-  document.addEventListener('visibilitychange', aoVoltarAba);
-  const io = new IntersectionObserver((es) => { visivel = es[0].isIntersecting; if (visivel) pedir(); }, { threshold: 0 });
-  io.observe(heroi);
-  if (reduz) desenhar(); else pedir();
-
-  return () => {
-    cancelAnimationFrame(quadro); io.disconnect();
-    window.removeEventListener('resize', aoRedimensionar);
-    heroi.removeEventListener('pointermove', aoMover);
-    heroi.removeEventListener('pointerleave', aoSair);
-    heroi.removeEventListener('pointerdown', aoTocar);
-    cta?.removeEventListener('pointerenter', entraBotao);
-    cta?.removeEventListener('pointerleave', saiBotao);
-    cta?.removeEventListener('focus', entraBotao);
-    cta?.removeEventListener('blur', saiBotao);
-    document.removeEventListener('visibilitychange', aoVoltarAba);
-  };
-}
-
-/* ------------------------------------------------------------------ */
-/* Marcante: retícula que revela a foto do diagnóstico                 */
-/* ------------------------------------------------------------------ */
-
-export function iniciarReticula(fig: HTMLElement): Limpeza {
-  const img = fig.querySelector('img');
-  const rc = fig.querySelector('canvas');
-  const rx = rc?.getContext('2d');
-  if (!img || !rc || !rx || menosMovimento()) {
-    if (rc) rc.hidden = true;
-    const legenda = fig.querySelector('figcaption'); if (legenda) legenda.hidden = true;
-    return () => {};
-  }
-  const toque = semMouse();
-  const DPR = Math.min(2, window.devicePixelRatio || 1);
-  const PASSO = 9;
-  let RW = 0, RH = 0, rcols = 0, rrows = 0, lum: Float32Array | null = null, ener = new Float32Array(0);
-  const rm = { x: -999, y: -999, dentro: false };
-  let rodando = false, visivel = false, t = 0, quadro = 0;
-
-  const pintar = () => {
-    if (!lum) return;
-    rx.clearRect(0, 0, RW, RH);
-    for (let r = 0; r < rrows; r++) for (let c = 0; c < rcols; c++) {
-      const k = r * rcols + c, cobre = 1 - ener[k];
-      if (cobre < 0.02) continue;
-      rx.globalAlpha = cobre; rx.fillStyle = '#F2EFEB'; rx.fillRect(c * PASSO, r * PASSO, PASSO + 0.5, PASSO + 0.5);
-      const raio = (1 - lum[k]) * PASSO * 0.62 + 0.4;
-      rx.fillStyle = '#014029'; rx.beginPath(); rx.arc(c * PASSO + PASSO / 2, r * PASSO + PASSO / 2, raio, 0, 6.283); rx.fill();
-    }
-    rx.globalAlpha = 1;
-  };
-  const preparar = () => {
-    const r = fig.getBoundingClientRect();
-    RW = r.width; RH = r.height;
-    rc.width = RW * DPR; rc.height = RH * DPR; rx.setTransform(DPR, 0, 0, DPR, 0, 0);
-    rcols = Math.ceil(RW / PASSO); rrows = Math.ceil(RH / PASSO); ener = new Float32Array(rcols * rrows);
-    const o = document.createElement('canvas'); o.width = rcols; o.height = rrows;
-    const ox = o.getContext('2d'); if (!ox) return;
-    const ir = img.naturalWidth / img.naturalHeight, cr = RW / RH;
-    let sw: number, sh: number, sx: number, sy: number;
-    if (ir > cr) { sh = img.naturalHeight; sw = sh * cr; sx = (img.naturalWidth - sw) / 2; sy = 0; }
-    else { sw = img.naturalWidth; sh = sw / cr; sx = 0; sy = (img.naturalHeight - sh) / 2; }
-    ox.drawImage(img, sx, sy, sw, sh, 0, 0, rcols, rrows);
-    try {
-      const d = ox.getImageData(0, 0, rcols, rrows).data;
-      lum = new Float32Array(rcols * rrows);
-      for (let k = 0; k < lum.length; k++) lum[k] = (d[k * 4] * 0.3 + d[k * 4 + 1] * 0.59 + d[k * 4 + 2] * 0.11) / 255;
-    } catch { lum = null; }
-    pintar();
-  };
-  const passo = () => {
-    rodando = false; if (!visivel || document.hidden) return;
-    t += 1 / 60;
-    let ax = rm.x, ay = rm.y, ativo = rm.dentro;
-    if (!ativo && toque) { ax = RW * (0.5 + 0.32 * Math.sin(t * 0.6)); ay = RH * (0.5 + 0.3 * Math.sin(t * 0.43 + 1)); ativo = true; }
-    const R = Math.max(90, RW * 0.26);
-    let mudou = false;
-    for (let r = 0; r < rrows; r++) for (let c = 0; c < rcols; c++) {
-      const k = r * rcols + c, v = ener[k];
-      if (ativo) {
-        const dx = c * PASSO - ax, dy = r * PASSO - ay, d = Math.sqrt(dx * dx + dy * dy);
-        if (d < R) { const alvo = 1 - Math.pow(d / R, 2); if (alvo > v) { ener[k] = v + (alvo - v) * 0.35; mudou = true; continue; } }
-      }
-      if (v > 0) { ener[k] = Math.max(0, v - 0.012); mudou = true; }
-    }
-    if (mudou) pintar();
-    pedir();
-  };
-  const pedir = () => { if (!rodando && visivel && !document.hidden) { rodando = true; quadro = requestAnimationFrame(passo); } };
-
-  const aoMover = (e: PointerEvent) => { const r = fig.getBoundingClientRect(); rm.x = e.clientX - r.left; rm.y = e.clientY - r.top; rm.dentro = true; };
-  const aoSair = () => { rm.dentro = false; };
-  const aoRedimensionar = () => { if (img.naturalWidth) preparar(); };
-  const aoCarregar = () => preparar();
-
-  fig.addEventListener('pointermove', aoMover);
-  fig.addEventListener('pointerleave', aoSair);
-  window.addEventListener('resize', aoRedimensionar);
-  const io = new IntersectionObserver((es) => { visivel = es[0].isIntersecting; if (visivel) pedir(); }, { threshold: 0 });
-  io.observe(fig);
-  if (img.complete && img.naturalWidth) preparar(); else img.addEventListener('load', aoCarregar);
-
-  return () => {
-    cancelAnimationFrame(quadro); io.disconnect();
-    fig.removeEventListener('pointermove', aoMover);
-    fig.removeEventListener('pointerleave', aoSair);
-    window.removeEventListener('resize', aoRedimensionar);
-    img.removeEventListener('load', aoCarregar);
-  };
-}
-
-/* ------------------------------------------------------------------ */
-/* Marcantes leves: texto que acende, etapas presas, contagem, ímã      */
-/* ------------------------------------------------------------------ */
-
-export function iniciarTextoQueAcende(el: HTMLElement): Limpeza {
-  const ws = Array.from(el.querySelectorAll<HTMLElement>('.w'));
-  if (menosMovimento()) return () => {};
-  const acende = () => {
-    const r = el.getBoundingClientRect(), vh = window.innerHeight;
-    const p = Math.min(1, Math.max(0, (vh * 0.85 - r.top) / (r.height + vh * 0.35)));
-    const n = Math.round(p * ws.length);
-    ws.forEach((w, k) => w.classList.toggle('on', k < n));
-  };
-  window.addEventListener('scroll', acende, { passive: true });
-  acende();
-  return () => window.removeEventListener('scroll', acende);
-}
-
-export function iniciarEtapas(raiz: HTMLElement): Limpeza {
-  const passos = Array.from(raiz.querySelectorAll<HTMLElement>('.passo'));
-  const num = raiz.querySelector<HTMLElement>('[data-num]');
-  const barra = raiz.querySelector<HTMLElement>('[data-barra]');
-  const io = new IntersectionObserver((es) => {
-    es.forEach((e) => {
-      if (!e.isIntersecting) return;
-      const alvo = e.target as HTMLElement, n = alvo.dataset.n || '01';
-      passos.forEach((p) => p.classList.toggle('ativo', p === alvo));
-      if (num) num.textContent = n;
-      if (barra) barra.style.width = `${(parseInt(n, 10) / passos.length) * 100}%`;
+  const lerObstaculos = () => {
+    const base = cv.getBoundingClientRect();
+    const linhas = new Map<number, Ret>();
+    heroi.querySelectorAll('h1 .w').forEach((w) => {
+      const r = w.getBoundingClientRect();
+      const k = Math.round((r.top - base.top) / 8);
+      const l = linhas.get(k) || { x1: 1e9, x2: -1e9, y1: 1e9, y2: -1e9 };
+      l.x1 = Math.min(l.x1, r.left - base.left); l.x2 = Math.max(l.x2, r.right - base.left);
+      l.y1 = Math.min(l.y1, r.top - base.top + r.height * .16); l.y2 = Math.max(l.y2, r.bottom - base.top - r.height * .1);
+      linhas.set(k, l);
     });
-  }, { rootMargin: '-45% 0px -45% 0px' });
-  passos.forEach((p) => io.observe(p));
-  passos[0]?.classList.add('ativo');
-  return () => io.disconnect();
+    obst = [...linhas.values()];
+    heroi.querySelectorAll('.rot, .txt, .cta').forEach((el) => {
+      const r = el.getBoundingClientRect();
+      obst.push({ x1: r.left - base.left, x2: r.right - base.left, y1: r.top - base.top, y2: r.bottom - base.top });
+    });
+    // no celular o texto ocupa a largura toda: do fim do título para baixo vira um bloco só
+    const t = heroi.querySelector('h1')?.getBoundingClientRect();
+    if (t && base.width < 700) obst.push({ x1: 0, x2: base.width, y1: t.bottom - base.top - t.height * .08, y2: base.height + 200 });
+  };
+  const medir = () => {
+    const r = cv.getBoundingClientRect();
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const W0 = W, H0 = H;
+    W = r.width; H = r.height;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (W0 && H0) bolas.forEach((b) => { b.x *= W / W0; b.y *= H / H0; });
+    lerObstaculos();
+  };
+  const raioBase = () => Math.max(14, Math.min(36, W * .028));
+  const quantas = () => { const r = raioBase(); return Math.max(12, Math.min(46, Math.round(W * H * (W < 700 ? .045 : .12) / (Math.PI * r * r)))); };
+  const nova = (): Bola => {
+    const r = raioBase() * (.65 + Math.random() * .7);
+    return { x: r + Math.random() * (W - 2 * r), y: -r - Math.random() * 40, vx: (Math.random() - .5) * 140, vy: 60, r, t: sorteia(), a: Math.random() - .5, va: 0, dots: Math.random() < .45 };
+  };
+  const encher = () => { bolas = []; fila = quantas(); ultimoNasc = 0; };
+
+  const bateRet = (b: Bola, o: Ret) => {
+    const cx = Math.max(o.x1, Math.min(b.x, o.x2)), cy = Math.max(o.y1, Math.min(b.y, o.y2));
+    const dx = b.x - cx, dy = b.y - cy, d2 = dx * dx + dy * dy;
+    if (d2 >= b.r * b.r) return;
+    let nx: number, ny: number, sob: number;
+    if (d2 === 0) { // centro dentro: sai pelo lado mais perto
+      const op = ([[b.y - o.y1, 0, -1], [o.y2 - b.y, 0, 1], [b.x - o.x1, -1, 0], [o.x2 - b.x, 1, 0]] as const).slice().sort((p, q) => p[0] - q[0])[0];
+      nx = op[1]; ny = op[2]; sob = op[0] + b.r;
+    } else { const d = Math.sqrt(d2); nx = dx / d; ny = dy / d; sob = b.r - d; }
+    b.x += nx * sob; b.y += ny * sob;
+    const vn = b.vx * nx + b.vy * ny;
+    if (vn < 0) { b.vx -= 1.3 * vn * nx; b.vy -= 1.3 * vn * ny; b.vx *= .985; }
+  };
+  const passo = (dt: number) => {
+    for (const b of bolas) {
+      if (b === pega) { b.vx = (ptr.x - b.x) * 14; b.vy = (ptr.y - b.y) * 14; }
+      else {
+        b.vy += G * dt;
+        if (ptr.dentro && ptr.rato && !pega) {
+          const dx = b.x - ptr.x, dy = b.y - ptr.y, d2 = dx * dx + dy * dy, R = 100 + b.r;
+          if (d2 < R * R && d2 > 1) { const d = Math.sqrt(d2), f = (1 - d / R) * 2800 * dt; b.vx += dx / d * f; b.vy += dy / d * f; }
+        }
+        b.vx *= .999; b.vy *= .999;
+      }
+      b.x += b.vx * dt; b.y += b.vy * dt;
+    }
+    for (let k = 0; k < 3; k++) {
+      for (let i = 0; i < bolas.length; i++) {
+        const a = bolas[i];
+        for (let j = i + 1; j < bolas.length; j++) {
+          const b = bolas[j];
+          const dx = b.x - a.x, dy = b.y - a.y, min = a.r + b.r, d2 = dx * dx + dy * dy;
+          if (d2 >= min * min || d2 === 0) continue;
+          const d = Math.sqrt(d2), nx = dx / d, ny = dy / d, sob = min - d;
+          const ma = a === pega ? 0 : a.r * a.r, mb = b === pega ? 0 : b.r * b.r, mt = ma + mb || 1;
+          a.x -= nx * sob * ma / mt; a.y -= ny * sob * ma / mt;
+          b.x += nx * sob * mb / mt; b.y += ny * sob * mb / mt;
+          const rv = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
+          if (rv < 0) { const imp = -1.3 * rv / mt; a.vx -= imp * mb * nx; a.vy -= imp * mb * ny; b.vx += imp * ma * nx; b.vy += imp * ma * ny; }
+        }
+      }
+      for (const b of bolas) {
+        if (b !== pega) for (const o of obst) bateRet(b, o);
+        if (b.x < b.r) { b.x = b.r; b.vx = Math.abs(b.vx) * .4; }
+        if (b.x > W - b.r) { b.x = W - b.r; b.vx = -Math.abs(b.vx) * .4; }
+        if (b.y > H - b.r) { b.y = H - b.r; b.vy = -Math.abs(b.vy) * .28; b.vx *= .985; }
+      }
+    }
+    for (const b of bolas) { b.va = b.va * .9 + b.vx / b.r * .1; b.a += b.va * dt; }
+  };
+
+  const desenha = () => {
+    ctx.clearRect(0, 0, W, H);
+    for (const b of bolas) {
+      ctx.save();
+      ctx.translate(b.x, b.y); ctx.rotate(b.a);
+      const r = b.r;
+      ctx.fillStyle = 'rgba(19,41,75,.9)';
+      ctx.beginPath(); ctx.arc(0, r * .16, r, 0, 6.2832); ctx.fill();
+      ctx.beginPath();
+      ctx.arc(0, 0, r, -2.15, 2.21);
+      ctx.lineTo(-r * 1.02, r * 1.02);
+      ctx.closePath();
+      ctx.fillStyle = b.t.f; ctx.fill();
+      ctx.lineWidth = Math.max(1.8, r * .085); ctx.strokeStyle = COR.tx; ctx.lineJoin = 'round'; ctx.stroke();
+      if (b.dots || b.t.certo) {
+        ctx.fillStyle = b.t.f === COR.mar ? COR.cr : COR.tx;
+        const s = r * .3, rr = Math.max(1.6, r * .1);
+        for (let k = -1; k <= 1; k++) { ctx.beginPath(); ctx.arc(k * s, 0, rr, 0, 6.2832); ctx.fill(); }
+      }
+      ctx.restore();
+    }
+  };
+
+  const quadro = (agora: number) => {
+    raf = 0;
+    if (!vivo) return;
+    const dt = Math.min(1 / 30, (agora - (antes || agora)) / 1000) || 1 / 60;
+    antes = agora;
+    if (fila > 0 && agora - ultimoNasc > 85) { bolas.push(nova()); fila--; ultimoNasc = agora; }
+    passo(dt / 2); passo(dt / 2);
+    desenha();
+    let ener = 0;
+    for (const b of bolas) ener += b.vx * b.vx + b.vy * b.vy;
+    quieto = (ener / (bolas.length || 1) < 60 && fila === 0 && !pega && !(ptr.dentro && ptr.rato)) ? quieto + 1 : 0;
+    if (quieto > 90 || !visivel) { rodando = false; antes = 0; return; }
+    raf = requestAnimationFrame(quadro);
+  };
+  const liga = () => { if (reduz || rodando || !visivel || !vivo) return; rodando = true; quieto = 0; antes = 0; raf = requestAnimationFrame(quadro); };
+
+  const parado = () => {
+    bolas = [];
+    const n = quantas();
+    for (let i = 0; i < n; i++) { const b = nova(); b.y = Math.random() * H * .4; bolas.push(b); }
+    for (let i = 0; i < 900; i++) passo(1 / 60);
+    bolas.forEach((b) => { b.vx = 0; b.vy = 0; });
+    desenha();
+  };
+
+  const pos = (e: PointerEvent) => { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+  const acha = (p: { x: number; y: number }) => {
+    for (let i = bolas.length - 1; i >= 0; i--) {
+      const b = bolas[i], dx = b.x - p.x, dy = b.y - p.y;
+      if (dx * dx + dy * dy < (b.r + 8) * (b.r + 8)) return b;
+    }
+    return null;
+  };
+  const espalha = (p: { x: number; y: number }) => {
+    for (const b of bolas) {
+      const dx = b.x - p.x, dy = b.y - p.y, d = Math.hypot(dx, dy) || 1;
+      if (d < 200) { const f = (1 - d / 200) * 1000; b.vx += dx / d * f; b.vy += dy / d * f - 260; }
+    }
+    liga();
+  };
+  const ehControle = (e: Event) => !!(e.target as Element | null)?.closest?.('a, button');
+
+  const aoDescer = (e: PointerEvent) => {
+    if (ehControle(e)) return;
+    const p = pos(e), agora = performance.now();
+    Object.assign(ptr, { x: p.x, y: p.y, x0: p.x, y0: p.y, vx: 0, vy: 0, t: agora, t0: agora, dentro: true, rato: e.pointerType === 'mouse' });
+    if (e.pointerType === 'mouse') {
+      pega = acha(p);
+      if (pega) {
+        e.preventDefault(); heroi.setPointerCapture(e.pointerId); heroi.style.cursor = 'grabbing';
+        bolas.splice(bolas.indexOf(pega), 1); bolas.push(pega); liga();
+      } else espalha(p);
+    }
+  };
+  const aoMover = (e: PointerEvent) => {
+    const p = pos(e), agora = performance.now(), dt = Math.max(8, agora - ptr.t);
+    ptr.vx = (p.x - ptr.x) / dt * 1000; ptr.vy = (p.y - ptr.y) / dt * 1000;
+    ptr.x = p.x; ptr.y = p.y; ptr.t = agora; ptr.dentro = true; ptr.rato = e.pointerType === 'mouse';
+    if (ptr.rato) { heroi.style.cursor = pega ? 'grabbing' : (acha(p) ? 'grab' : ''); liga(); }
+  };
+  const aoSubir = (e: PointerEvent) => {
+    if (pega) {
+      const lim = 2400;
+      pega.vx = Math.max(-lim, Math.min(lim, ptr.vx)); pega.vy = Math.max(-lim, Math.min(lim, ptr.vy));
+      pega = null; heroi.style.cursor = '';
+    } else if (e.pointerType !== 'mouse' && !ehControle(e)) {
+      // no toque: um toque rápido espalha; arrastar o dedo continua rolando a página
+      const p = pos(e);
+      if (performance.now() - ptr.t0 < 350 && Math.hypot(p.x - ptr.x0, p.y - ptr.y0) < 12) espalha(p);
+      ptr.dentro = false;
+    }
+  };
+  const aoCancelar = () => { pega = null; ptr.dentro = false; heroi.style.cursor = ''; };
+  const aoSair = () => { if (!pega) ptr.dentro = false; };
+  const aoDeNovo = () => {
+    if (reduz) { parado(); return; }
+    for (const b of bolas) { b.vy = -1100 - Math.random() * 600; b.vx = (Math.random() - .5) * 800; }
+    liga();
+    timers.push(window.setTimeout(() => { encher(); liga(); }, 650));
+  };
+  // o botão chama o cliente certo: só os balões laranja pulam
+  const aoBotao = () => {
+    for (const b of bolas) if (b.t.certo) { b.vy = -950 - Math.random() * 300; b.vx += (Math.random() - .5) * 220; }
+    liga();
+  };
+  const aoVisibilidade = () => { visivel = !document.hidden; if (visivel) liga(); };
+
+  deNovo?.addEventListener('click', aoDeNovo);
+  if (!reduz) {
+    heroi.addEventListener('pointerdown', aoDescer);
+    heroi.addEventListener('pointermove', aoMover);
+    heroi.addEventListener('pointerup', aoSubir);
+    heroi.addEventListener('pointercancel', aoCancelar);
+    heroi.addEventListener('pointerleave', aoSair);
+    cta?.addEventListener('pointerenter', aoBotao);
+    document.addEventListener('visibilitychange', aoVisibilidade);
+  }
+  const obsHeroi = new IntersectionObserver((es) => { visivel = es[0].isIntersecting; if (visivel) liga(); });
+  obsHeroi.observe(heroi);
+
+  let tRes = 0;
+  const remedir = () => { if (!W || !vivo) return; medir(); if (reduz) parado(); else { desenha(); liga(); } };
+  const obsTam = new ResizeObserver(() => { window.clearTimeout(tRes); tRes = window.setTimeout(remedir, 120); });
+  obsTam.observe(cv);
+
+  medir();
+  if (reduz) parado();
+  else { encher(); liga(); timers.push(window.setTimeout(remedir, 1100)); } // depois que o título termina de subir
+  document.fonts?.ready.then(remedir);
+
+  return () => {
+    vivo = false;
+    cancelAnimationFrame(raf);
+    timers.forEach((t) => window.clearTimeout(t));
+    window.clearTimeout(tRes);
+    obsHeroi.disconnect(); obsTam.disconnect();
+    deNovo?.removeEventListener('click', aoDeNovo);
+    heroi.removeEventListener('pointerdown', aoDescer);
+    heroi.removeEventListener('pointermove', aoMover);
+    heroi.removeEventListener('pointerup', aoSubir);
+    heroi.removeEventListener('pointercancel', aoCancelar);
+    heroi.removeEventListener('pointerleave', aoSair);
+    cta?.removeEventListener('pointerenter', aoBotao);
+    document.removeEventListener('visibilitychange', aoVisibilidade);
+  };
 }
 
-export function iniciarContagem(el: HTMLElement, total: number): Limpeza {
+/* ------------------------------------------------------------------ */
+/* Marcantes                                                           */
+/* ------------------------------------------------------------------ */
+
+/** Grifo amarelo que se desenha quando a frase chega na tela (o texto já está visível). */
+export function iniciarGrifos(raiz: HTMLElement): Limpeza {
+  const grifos = raiz.querySelectorAll('.grifo');
+  if (menosMovimento()) { grifos.forEach((g) => g.classList.add('on')); return () => {}; }
+  const obs = new IntersectionObserver((es) => es.forEach((e) => {
+    if (e.isIntersecting) { e.target.classList.add('on'); obs.unobserve(e.target); }
+  }), { rootMargin: '0px 0px -12% 0px' });
+  grifos.forEach((g) => obs.observe(g));
+  return () => obs.disconnect();
+}
+
+/** Virada do diagnóstico: a rolagem acende um gargalo por vez. Nada fica escondido. */
+export function iniciarVirada(secao: HTMLElement): Limpeza {
   if (menosMovimento()) return () => {};
-  let quadro = 0, contou = false;
-  const io = new IntersectionObserver((es) => {
-    if (!es[0].isIntersecting || contou) return;
-    contou = true;
-    const t0 = performance.now();
-    const f = (t: number) => {
-      const p = Math.min(1, (t - t0) / 1600);
-      el.textContent = String(Math.round(total * (1 - Math.pow(1 - p, 4))));
-      if (p < 1) quadro = requestAnimationFrame(f);
-    };
-    quadro = requestAnimationFrame(f);
-  }, { threshold: 0.4 });
-  io.observe(el);
-  return () => { io.disconnect(); cancelAnimationFrame(quadro); el.textContent = String(total); };
+  const itens = [...secao.querySelectorAll<HTMLElement>('.garg li')];
+  const marca = (i: number) => itens.forEach((li, k) => li.classList.toggle('at', k === i));
+  let visivel = false, raf = 0;
+  const ler = () => {
+    raf = 0;
+    if (window.innerWidth < 981) return;
+    const r = secao.getBoundingClientRect();
+    const total = r.height - window.innerHeight;
+    const p = Math.max(0, Math.min(1, -r.top / (total || 1)));
+    marca(Math.min(2, Math.floor(p * 3.2)));
+  };
+  const aoRolar = () => { if (visivel && !raf) raf = requestAnimationFrame(ler); };
+  const obs = new IntersectionObserver((es) => { visivel = es[0].isIntersecting; if (visivel) ler(); });
+  obs.observe(secao);
+  // no celular a seção não fica presa: cada gargalo acende ao chegar no meio da tela
+  const obsItem = new IntersectionObserver((es) => es.forEach((e) => {
+    if (window.innerWidth < 981 && e.isIntersecting) marca(itens.indexOf(e.target as HTMLElement));
+  }), { rootMargin: '-45% 0px -45% 0px' });
+  itens.forEach((li) => obsItem.observe(li));
+  window.addEventListener('scroll', aoRolar, { passive: true });
+  return () => { obs.disconnect(); obsItem.disconnect(); window.removeEventListener('scroll', aoRolar); cancelAnimationFrame(raf); };
 }
 
-export function iniciarIma(raiz: HTMLElement): Limpeza {
-  if (menosMovimento() || semMouse()) return () => {};
-  const botoes = Array.from(raiz.querySelectorAll<HTMLElement>('[data-ima]'));
-  const fns = botoes.map((b) => {
-    const mover = (e: PointerEvent) => {
-      const r = b.getBoundingClientRect();
-      b.style.setProperty('--mx', `${(e.clientX - r.left - r.width / 2) * 0.28}px`);
-      b.style.setProperty('--my', `${(e.clientY - r.top - r.height / 2) * 0.38}px`);
+/** Etapas: o número grande e a barra seguem a etapa que está no meio da tela. */
+export function iniciarEtapas(raiz: HTMLElement, num: HTMLElement, barra: HTMLElement): Limpeza {
+  const obs = new IntersectionObserver((es) => es.forEach((e) => {
+    if (!e.isIntersecting) return;
+    const n = (e.target as HTMLElement).dataset.n || '01';
+    num.textContent = n;
+    barra.style.width = `${(parseInt(n, 10) / 3) * 100}%`;
+  }), { rootMargin: '-45% 0px -45% 0px' });
+  raiz.querySelectorAll('.passo').forEach((p) => obs.observe(p));
+  return () => obs.disconnect();
+}
+
+/** O número real conta do 90 até o valor (o valor final já está no HTML). */
+export function iniciarContagem(el: HTMLElement, alvo: number): Limpeza {
+  if (menosMovimento()) return () => {};
+  let raf = 0;
+  const obs = new IntersectionObserver((es) => {
+    if (!es[0].isIntersecting) return;
+    obs.disconnect();
+    const t0 = performance.now(), dur = 1300, de = Math.round(alvo * .6);
+    const passo = (agora: number) => {
+      const p = Math.min(1, (agora - t0) / dur);
+      el.textContent = String(Math.round(de + (alvo - de) * (1 - Math.pow(1 - p, 3))));
+      if (p < 1) raf = requestAnimationFrame(passo);
     };
-    const soltar = () => { b.style.setProperty('--mx', '0px'); b.style.setProperty('--my', '0px'); };
-    b.addEventListener('pointermove', mover);
-    b.addEventListener('pointerleave', soltar);
-    return () => { b.removeEventListener('pointermove', mover); b.removeEventListener('pointerleave', soltar); };
-  });
-  return () => fns.forEach((f) => f());
+    raf = requestAnimationFrame(passo);
+  }, { threshold: .5 });
+  obs.observe(el);
+  return () => { obs.disconnect(); cancelAnimationFrame(raf); el.textContent = String(alvo); };
 }

@@ -2,27 +2,22 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  *
- * Home da Dácora — remodelação "manifesto" (opção 2), escolhida pela Fernanda
- * e transmitida pelo Flávio em 16/11/2026, com a tipografia Editorial.
- * Decisão: OpenClaw-Dacora/cerebro/decisoes/2026-11-16-remodelacao-home-dacora.md
+ * Home da Dácora — identidade Boca do Povo, nível manifesto da maestro, letra
+ * Anybody + Inter Tight. Aprovada pelo PO em 14/12/2026 a partir da prévia
+ * docs/previas-boca-do-povo/site-home.html (substitui a remodelação
+ * "manifesto" verde de 16/11/2026). Texto da página mantido.
  *
- * Os efeitos moram em ./home-efeitos e só ligam no navegador (useEffect); o
- * HTML pré-renderizado mantém todo o texto, que é o que buscadores e IAs leem.
+ * O estilo (home-boca.css) entra pelo index.css, para chegar já na página
+ * pré-renderizada. Os efeitos moram em ./home-efeitos e só ligam no navegador
+ * (useEffect); o HTML pré-renderizado mantém todo o texto, que é o que
+ * buscadores e IAs leem.
  */
 
-import { motion } from 'motion/react';
 import { Link } from 'react-router-dom';
-import { Fragment, useEffect, useRef } from 'react';
-import './home-manifesto.css';
-import {
-  iniciarBando,
-  iniciarContagem,
-  iniciarEtapas,
-  iniciarIma,
-  iniciarReticula,
-  iniciarTextoQueAcende,
-} from './home-efeitos';
+import { useEffect, useRef, type CSSProperties } from 'react';
+import { iniciarBaloes, iniciarContagem, iniciarEtapas, iniciarGrifos, iniciarVirada } from './home-efeitos';
 
+export const FONTES_BOCA = 'https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,700..900&display=swap';
 const CONTACT_LINK = 'https://wa.me/5519988947233?text=Ol%C3%A1%21+Vim+do+site+da+D%C3%A1cora+e+quero+saber+mais';
 const GOOGLE_ADS_CONVERSION_SEND_TO = 'AW-18415625900/F2OMCMWG1-kcEKzNoM1E';
 
@@ -65,7 +60,7 @@ const etapas = [
 ] as const;
 
 const WhatsAppIcon = () => (
-  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-6 h-6 lg:w-7 lg:h-7">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
     <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51a12.8 12.8 0 0 0-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/>
   </svg>
 );
@@ -106,77 +101,46 @@ const trackContact = () => {
 };
 
 /** Botão de contato: abre o WhatsApp e registra a conversão, como antes. */
-function Cta({ children, escuro, id }: { children: string; escuro?: boolean; id?: string }) {
+function Cta({ children, mar, id }: { children: string; mar?: boolean; id?: string }) {
   return (
-    <a
-      id={id}
-      className={escuro ? 'cta escuro' : 'cta'}
-      href={CONTACT_LINK}
-      target="_blank"
-      rel="noopener noreferrer"
-      onClick={trackContact}
-      data-ima=""
-    >
+    <a id={id} className={mar ? 'cta mar' : 'cta'} href={CONTACT_LINK} target="_blank" rel="noopener noreferrer" onClick={trackContact}>
       {children} <span className="s" aria-hidden="true">→</span>
     </a>
   );
 }
 
-/** Título palavra por palavra: cada palavra sobe da sua própria máscara. */
-function Palavras({ texto, inicio }: { texto: string; inicio: number }) {
-  const ws = texto.split(' ');
-  return (
-    <>
-      {ws.map((w, k) => (
-        <Fragment key={k}>
-          <span className="palavra">
-            <span style={{ ['--i' as string]: inicio + k }}>{w}</span>
-          </span>
-          {k < ws.length - 1 ? ' ' : null}
-        </Fragment>
-      ))}
-    </>
-  );
-}
+const TITULO_1 = ['Você', 'tem', 'um', 'serviço', 'diferenciado.'];
+const TITULO_2 = ['O', 'tráfego', 'pago', 'precisa'];
+const GRIFO_1 = 'refletir isso.';
 
-/** Texto que acende ao rolar: cada palavra vira um alvo. */
-function Acende({ texto }: { texto: string }) {
-  return (
-    <>
-      {texto.split(' ').map((w, k, ws) => (
-        <Fragment key={k}>
-          <span className="w">{w}</span>
-          {k < ws.length - 1 ? ' ' : null}
-        </Fragment>
-      ))}
-    </>
-  );
-}
-
-const TITULO_1 = 'Você tem um serviço diferenciado.';
-const TITULO_2 = 'O tráfego pago precisa refletir isso.';
+const palavra = (w: string, i: number, grifo = false) => (
+  <span key={i}>
+    <span className={grifo ? 'w grifo' : 'w'} style={{ '--i': i } as CSSProperties}>{w}</span>{' '}
+  </span>
+);
 
 export default function App() {
   const raiz = useRef<HTMLDivElement>(null);
   const heroi = useRef<HTMLElement>(null);
-  const bando = useRef<HTMLCanvasElement>(null);
-  const retic = useRef<HTMLElement>(null);
-  const acende = useRef<HTMLParagraphElement>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const cta = useRef<HTMLAnchorElement>(null);
+  const deNovo = useRef<HTMLButtonElement>(null);
+  const virada = useRef<HTMLElement>(null);
+  const num = useRef<HTMLSpanElement>(null);
+  const barra = useRef<HTMLElement>(null);
   const conta = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     const el = raiz.current;
     if (!el) return;
-    const reduz = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    // As classes que "apagam" texto e etapas só valem com os efeitos ligados.
-    if (!reduz) el.classList.add('fx');
+    // As classes que prendem a virada e apagam o grifo só valem com os efeitos ligados.
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) el.classList.add('fx');
     const limpezas = [
-      bando.current && heroi.current ? iniciarBando(bando.current, heroi.current, el.querySelector('#cta-heroi')) : null,
-      retic.current ? iniciarReticula(retic.current) : null,
-      acende.current ? iniciarTextoQueAcende(acende.current) : null,
-      iniciarEtapas(el),
+      heroi.current && canvas.current ? iniciarBaloes(heroi.current, canvas.current, cta.current, deNovo.current) : null,
+      iniciarGrifos(el),
+      virada.current ? iniciarVirada(virada.current) : null,
+      num.current && barra.current ? iniciarEtapas(el, num.current, barra.current) : null,
       conta.current ? iniciarContagem(conta.current, 150) : null,
-      iniciarIma(el),
     ];
     return () => {
       limpezas.forEach((f) => f?.());
@@ -185,7 +149,9 @@ export default function App() {
   }, []);
 
   return (
-    <div ref={raiz} className="hm">
+    <div ref={raiz} className="hb">
+      <link rel="stylesheet" href={FONTES_BOCA} precedence="default" />
+      <a className="pular" href="#conteudo">Pular para o conteúdo</a>
       <header className="topo lado">
         <div className="miolo">
           <a className="marca" href="#topo" aria-label="Dácora, início da página">dácora</a>
@@ -198,103 +164,106 @@ export default function App() {
       </header>
 
       <main id="topo">
-        {/* HERÓI — o espetáculo: cada ponto é um lead e o bando segue o mouse */}
-        <section ref={heroi} className="heroi lado grao" aria-labelledby="t1">
-          <div className="foto" aria-hidden="true">
-            <img
-              src="/img/hero-trafego-pago-1920.webp"
-              srcSet="/img/hero-trafego-pago-640.webp 640w, /img/hero-trafego-pago-828.webp 828w, /img/hero-trafego-pago-1280.webp 1280w, /img/hero-trafego-pago-1920.webp 1920w"
-              sizes="100vw"
-              width={1920}
-              height={1280}
-              alt=""
-              fetchPriority="high"
-              decoding="async"
-            />
+        {/* HERÓI — o espetáculo: cada balão é um lead e cai nas letras do título */}
+        <section ref={heroi} className="heroi lado" aria-labelledby="t1">
+          <canvas ref={canvas} aria-hidden="true" />
+          <div className="dica">
+            <div className="leg">
+              <span><b>cada balão é um lead.</b></span>
+              <span className="longo rato">arraste e jogue.</span>
+              <span className="longo toque">toque para espalhar.</span>
+            </div>
+            <i className="sep" aria-hidden="true" />
+            <div className="leg longo" aria-hidden="true">
+              <span><i style={{ background: 'var(--lar)' }} />o cliente certo</span>
+              <span><i style={{ background: 'var(--cr)' }} />não só volume</span>
+            </div>
+            <button ref={deNovo} className="ic" type="button" aria-label="Fazer os leads chegarem de novo" title="De novo">↻</button>
           </div>
-          <canvas ref={bando} aria-hidden="true" />
-          <p className="dica d" aria-hidden="true">cada ponto é um lead.<br />passe o mouse no <b>botão</b>.</p>
-          <div className="miolo">
-            <p className="rot d">tráfego pago para negócios locais</p>
-            <h1 id="t1" aria-label={`${TITULO_1} ${TITULO_2}`}>
-              <span aria-hidden="true"><Palavras texto={TITULO_1} inicio={0} /></span>
-              <span className="v" aria-hidden="true"><Palavras texto={TITULO_2} inicio={TITULO_1.split(' ').length} /></span>
+          <div className="miolo" id="conteudo">
+            <p className="rot">tráfego pago para negócios locais</p>
+            <h1 id="t1" className="disp" aria-label={`${TITULO_1.join(' ')} ${TITULO_2.join(' ')} ${GRIFO_1}`}>
+              <span aria-hidden="true">{TITULO_1.map((w, i) => palavra(w, i))}</span>
+              <span className="l2" aria-hidden="true">
+                {TITULO_2.map((w, i) => palavra(w, TITULO_1.length + i))}
+                <span className="w grifo" style={{ '--i': TITULO_1.length + TITULO_2.length } as CSSProperties}>{GRIFO_1}</span>
+              </span>
             </h1>
             <div className="base">
-              <p>
+              <p className="txt">
                 Ajudamos negócios locais a atrair leads qualificados, mas <b>o trabalho começa com um diagnóstico do seu processo comercial</b>, não com o gerenciador.
               </p>
-              <Cta id="cta-heroi">Solicitar proposta</Cta>
+              <a ref={cta} id="cta-heroi" className="cta" href={CONTACT_LINK} target="_blank" rel="noopener noreferrer" onClick={trackContact}>
+                Solicitar proposta <span className="s" aria-hidden="true">→</span>
+              </a>
             </div>
           </div>
         </section>
 
         {/* PARA QUEM É */}
-        <section className="manif papel lado grao" aria-labelledby="t2">
+        <section className="quem esc lado" aria-labelledby="t2">
           <div className="miolo">
-            <h2 className="d" id="t2">esse serviço é para você que</h2>
-            <p ref={acende} className="grande">
-              <Acende texto="Tem um serviço diferenciado e quer que os anúncios tragam" />{' '}
-              <span className="v"><Acende texto="o cliente certo" /></span>{' '}
-              <Acende texto="— não só volume." />
+            <h2 id="t2">esse serviço é para você que</h2>
+            <p className="grande disp">
+              Tem um serviço diferenciado e quer que os anúncios tragam <span className="grifo">o cliente certo</span> — não só volume.
             </p>
-            <div className="quem">
-              <article><span className="d n">01 · volume não basta</span><p>Investe em anúncios, mas os leads que chegam não viram cliente — e você nem sabe o porquê.</p></article>
-              <article><span className="d n">02 · processo antes de campanha</span><p>Quer uma gestão que entende o seu processo comercial, não só as métricas da campanha.</p></article>
-              <article><span className="d n">03 · prova toda semana</span><p>Quer ver, toda segunda, o que o investimento trouxe — em mensagem clara, no WhatsApp.</p></article>
+            <div className="cards">
+              <article className="card"><span className="chip"><b>01</b>volume não basta</span><p>Investe em anúncios, mas os leads que chegam não viram cliente — e você nem sabe o porquê.</p></article>
+              <article className="card"><span className="chip"><b>02</b>processo antes de campanha</span><p>Quer uma gestão que entende o seu processo comercial, não só as métricas da campanha.</p></article>
+              <article className="card"><span className="chip"><b>03</b>prova toda semana</span><p>Quer ver, toda segunda, o que o investimento trouxe — em mensagem clara, no WhatsApp.</p></article>
             </div>
           </div>
         </section>
 
-        {/* DIAGNÓSTICO — a foto se revela por trás da retícula */}
-        <section id="diagnostico" className="diag lado grao" aria-labelledby="t3">
-          <div className="miolo">
-            <div>
-              <p className="d">diagnóstico comercial</p>
-              <h2 id="t3">O problema nem sempre está <span className="v">no anúncio.</span></h2>
-              <p className="l">A maioria dos negócios locais que investe em tráfego pago encontra os gargalos antes do gerenciador:</p>
-              <ul className="garg">
-                <li>Atendimento desorganizado <span className="d">gargalo 1</span></li>
-                <li>Oferta mal posicionada <span className="d">gargalo 2</span></li>
-                <li>Follow-up inexistente <span className="d">gargalo 3</span></li>
-              </ul>
-              <p className="frase">O anúncio traz o lead. O processo comercial é o que <b>converte.</b> Por isso a gestão começa com diagnóstico.</p>
+        {/* DIAGNÓSTICO — a virada: a rolagem acende um gargalo por vez */}
+        <section ref={virada} id="diagnostico" className="virada" aria-labelledby="t3">
+          <div className="palco lado">
+            <div className="miolo">
+              <div>
+                <p className="rot">diagnóstico comercial</p>
+                <h2 id="t3" className="disp">O problema nem sempre está <span className="grifo">no anúncio.</span></h2>
+                <p className="l">A maioria dos negócios locais que investe em tráfego pago encontra os gargalos antes do gerenciador:</p>
+                <ul className="garg">
+                  <li className="at">Atendimento desorganizado <span>gargalo 1</span></li>
+                  <li>Oferta mal posicionada <span>gargalo 2</span></li>
+                  <li>Follow-up inexistente <span>gargalo 3</span></li>
+                </ul>
+                <p className="frase">O anúncio traz o lead. O processo comercial é o que <b className="grifo">converte.</b> Por isso a gestão começa com diagnóstico.</p>
+              </div>
+              <figure className="foto">
+                <img
+                  src="/img/diagnostico-comercial-828.webp"
+                  srcSet="/img/diagnostico-comercial-640.webp 640w, /img/diagnostico-comercial-828.webp 828w, /img/diagnostico-comercial-1200.webp 1200w"
+                  sizes="(min-width: 981px) 520px, 100vw"
+                  width={828}
+                  height={1242}
+                  alt="Reunião de diagnóstico do processo comercial antes de iniciar as campanhas"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </figure>
             </div>
-            <figure ref={retic} className="retic">
-              <img
-                src="/img/diagnostico-comercial-828.webp"
-                srcSet="/img/diagnostico-comercial-640.webp 640w, /img/diagnostico-comercial-828.webp 828w, /img/diagnostico-comercial-1200.webp 1200w"
-                sizes="(min-width: 900px) 600px, 100vw"
-                width={828}
-                height={1242}
-                alt="Reunião de diagnóstico do processo comercial antes de iniciar as campanhas"
-                loading="lazy"
-                decoding="async"
-              />
-              <canvas aria-hidden="true" />
-              <figcaption className="d" aria-hidden="true">passe o mouse para ver por trás do anúncio</figcaption>
-            </figure>
           </div>
         </section>
 
-        {/* COMO FUNCIONA — etapas presas na rolagem */}
-        <section id="etapas" className="etapas papel lado grao" aria-labelledby="t4">
+        {/* COMO FUNCIONA — número grande que segue a rolagem */}
+        <section id="etapas" className="etapas lado" aria-labelledby="t4">
           <div className="miolo">
             <div className="fixo">
-              <p className="d">como funciona</p>
-              <h2 id="t4">Três etapas, <span className="v">nessa ordem.</span></h2>
-              <div className="contador" aria-hidden="true"><span className="num"><span data-num="">01</span></span><span className="d tot">/ 03</span></div>
-              <div className="barra" aria-hidden="true"><i data-barra="" /></div>
-              <Cta escuro>Quero saber mais</Cta>
+              <p className="rot">como funciona</p>
+              <h2 id="t4" className="disp">Três etapas, nessa ordem.</h2>
+              <div className="contador" aria-hidden="true"><span ref={num} className="n">01</span><span className="tot">/ 03</span></div>
+              <div className="barra" aria-hidden="true"><i ref={barra} /></div>
+              <Cta mar>Quero saber mais</Cta>
             </div>
-            <div>
+            <div className="passos">
               {etapas.map((e) => (
                 <article key={e.n} className="passo" data-n={e.n}>
                   <figure>
                     <img
                       src={`/img/${e.img}-640.webp`}
                       srcSet={`/img/${e.img}-400.webp 400w, /img/${e.img}-640.webp 640w, /img/${e.img}-1000.webp 1000w`}
-                      sizes="(min-width: 900px) 640px, 100vw"
+                      sizes="(min-width: 981px) 640px, 100vw"
                       alt={e.alt}
                       width={640}
                       height={400}
@@ -302,25 +271,25 @@ export default function App() {
                       decoding="async"
                     />
                   </figure>
-                  <span className="d">etapa {e.n}</span>
-                  <h3>{e.titulo}</h3>
-                  <p>{e.texto}</p>
+                  <div className="c">
+                    <span className="chip"><b>{e.n}</b>etapa {e.n}</span>
+                    <h3 className="disp">{e.titulo}</h3>
+                    <p>{e.texto}</p>
+                  </div>
                 </article>
               ))}
             </div>
           </div>
         </section>
 
-        {/* PARCEIROS — o número grande e quem já passou pelo processo */}
-        <section id="parceiros" className="prova lado grao" aria-labelledby="t5">
+        {/* PARCEIROS — o número gigante e quem já passou pelo processo */}
+        <section id="parceiros" className="prova lado" aria-labelledby="t5">
           <div className="miolo">
-            <p className="d">parceiros</p>
-            <div className="topo-prova">
-              <div className="cento" aria-hidden="true"><span ref={conta}>150</span><span className="v">+</span></div>
-              <div>
-                <h2 id="t5">Mais de 150 empresas já passaram pelo nosso processo.</h2>
-                <p className="l">De negócios locais a empresas com operação nacional, nossa estratégia parte sempre do mesmo princípio: entender o negócio antes de decidir como anunciar.</p>
-              </div>
+            <p className="rot">parceiros</p>
+            <div className="cento" aria-hidden="true"><span ref={conta}>150</span>+</div>
+            <div className="par">
+              <h2 id="t5" className="disp">Mais de 150 empresas já passaram pelo nosso processo.</h2>
+              <p className="l">De negócios locais a empresas com operação nacional, nossa estratégia parte sempre do mesmo princípio: entender o negócio antes de decidir como anunciar.</p>
             </div>
             <ul className="logos" aria-label="Alguns clientes da Dácora">
               {partnerLogos.map((logo) => (
@@ -340,13 +309,27 @@ export default function App() {
         </section>
 
         {/* CHAMADA FINAL */}
-        <section className="final papel lado grao" aria-labelledby="t6">
+        <section className="final esc lado" aria-labelledby="t6">
           <div className="miolo">
-            <p className="d">próximo passo</p>
-            <h2 id="t6">Quer atrair os clientes certos e <span className="v">se destacar no seu mercado?</span></h2>
+            <p className="rot">próximo passo</p>
+            <h2 id="t6" className="disp">Quer atrair os clientes certos e <span className="grifo">se destacar no seu mercado?</span></h2>
             <div className="linha">
-              <p>Vagas limitadas. Trabalhamos com um número reduzido de clientes para garantir qualidade de entrega.</p>
-              <Cta escuro>Solicitar proposta</Cta>
+              <div>
+                <p>Vagas limitadas. Trabalhamos com um número reduzido de clientes para garantir qualidade de entrega.</p>
+                <Cta>Solicitar proposta</Cta>
+              </div>
+              <figure className="foto">
+                <img
+                  src="/img/hero-trafego-pago-828.webp"
+                  srcSet="/img/hero-trafego-pago-640.webp 640w, /img/hero-trafego-pago-828.webp 828w, /img/hero-trafego-pago-1280.webp 1280w"
+                  sizes="(min-width: 981px) 560px, 100vw"
+                  width={828}
+                  height={552}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                />
+              </figure>
             </div>
           </div>
         </section>
@@ -361,27 +344,14 @@ export default function App() {
             {/* Página de vendas do Dácora Fluxo: projeto próprio, servido em /fluxo/ pelo vercel.json */}
             <a href="/fluxo/">Dácora Fluxo</a>
           </nav>
-          <a className="d" href="https://wa.me/5562999465725" target="_blank" rel="noopener noreferrer">desenvolvido por flávio corá</a>
+          <a href="https://wa.me/5562999465725" target="_blank" rel="noopener noreferrer">desenvolvido por flávio corá</a>
         </div>
       </footer>
 
       {/* Botão flutuante do WhatsApp */}
-      <motion.a
-        href={CONTACT_LINK}
-        onClick={trackContact}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label="Fale conosco pelo WhatsApp"
-        className="fixed bottom-6 right-6 lg:bottom-10 lg:right-10 z-50 bg-[#25D366] text-white p-4 rounded-full shadow-lg hover:bg-[#1EBE5D] hover:scale-105 hover:shadow-xl transition-all duration-300 group flex items-center justify-center pointer-events-auto"
-        initial={{ scale: 0, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        transition={{ delay: 1, type: 'spring', bounce: 0.5 }}
-      >
+      <a className="zap" href={CONTACT_LINK} onClick={trackContact} target="_blank" rel="noopener noreferrer" aria-label="Fale conosco pelo WhatsApp">
         <WhatsAppIcon />
-        <span className="absolute right-full mr-4 bg-dacora-dark text-dacora-offwhite text-sm font-medium px-4 py-2 rounded shadow-sm opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none whitespace-nowrap hidden sm:block">
-          Fale conosco
-        </span>
-      </motion.a>
+      </a>
     </div>
   );
 }
