@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Prévia Data Hub</title>
-<meta name="claude:search" content="Prévia visual do Data Hub do portal Dácora, uma ferramenta interna para escolher a conta de anúncios, os campos e o período de uma consulta e entregar o resultado numa planilha. Tela clara com cartões de sombra dura, botões em pílula e faixa escura no fim, com dados de exemplo e tudo clicável sem chamar nada de verdade. Parecido com um montador de relatórios ou exportador de dados de marketing.">
+<meta name="claude:search" content="Prévia visual, em tom de manifesto, do Data Hub do portal Dácora, uma ferramenta interna para escolher a conta de anúncios, os campos e o período de uma consulta e entregar o resultado numa planilha. Abre com um título gigante e uma planilha viva cujas células acendem perto do cursor; cartões de sombra dura, botões em pílula, seletor de tipografia e faixa escura no fim, com dados de exemplo e tudo clicável sem chamar nada de verdade. Parecido com um montador de relatórios ou exportador de dados de marketing.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,600..800&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,600..800&family=Anybody:wdth,wght@75..125,700..900&family=Schibsted+Grotesk:wght@700;800;900&family=Inter+Tight:wght@400;500;600;700&family=Martian+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 :root{
   color-scheme:light;
@@ -16,7 +16,7 @@
   --nv:#13294B;--nv-h:#1C3966;--nv-ln:#2F4670;--nv-t2:#C9D3E3;
   --sel:#F3F6FB;--erro:#C2362B;--ph:#9A9288;
   --sombra:0 6px 0 var(--nv);--peca:0 6px 0 rgba(19,41,75,.18);
-  --fd:'Bricolage Grotesque',system-ui,sans-serif;--ft:'Inter Tight',system-ui,sans-serif;
+  --fd:'Bricolage Grotesque',system-ui,sans-serif;--ft:'Inter Tight',system-ui,sans-serif;--fm:'Martian Mono',ui-monospace,Consolas,monospace;--wd:92%;
   --t:160ms cubic-bezier(.2,.7,.2,1);
 }
 *{box-sizing:border-box;min-width:0}
@@ -29,7 +29,9 @@ button,input,select{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--nv);outline-offset:3px}
 .faixa{padding-left:max(16px,5vw,env(safe-area-inset-left,0px));padding-right:max(16px,5vw,env(safe-area-inset-right,0px))}
 .env{max-width:1160px;margin:0 auto}
-.disp{font-family:var(--fd);font-weight:800;font-stretch:92%;letter-spacing:-.035em;line-height:1.02;text-wrap:balance}
+:root[data-tipo=b]{--fd:'Anybody',system-ui,sans-serif;--wd:112%}
+:root[data-tipo=c]{--fd:'Schibsted Grotesk',system-ui,sans-serif;--wd:100%}
+.disp{font-family:var(--fd);font-weight:800;font-stretch:var(--wd);letter-spacing:-.035em;line-height:1.02;text-wrap:balance}
 .rot{font:600 13px/1.4 var(--ft);color:var(--t2)}
 .apoio{color:var(--t2);max-width:64ch}
 .miudo{font-size:14px;color:var(--t2)}
@@ -44,7 +46,7 @@ button,input,select{font:inherit;color:inherit}
 /* topo */
 .topo{background:var(--sf);border-bottom:1px solid var(--ln);box-shadow:inset 0 6px 0 var(--acc);padding-block:22px 14px}
 .topo .env{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap}
-.marca{font:800 26px/1 var(--fd);font-stretch:92%;letter-spacing:-.045em}
+.marca{font:800 26px/1 var(--fd);font-stretch:var(--wd);letter-spacing:-.045em}
 .marca-sep{width:1.5px;height:22px;background:var(--lf)}
 .marca-ap{font-weight:600}
 .quem{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:14px;color:var(--t2)}
@@ -83,10 +85,55 @@ button,input,select{font:inherit;color:inherit}
 .st--erro{background:#FBE9E7;color:#7A1F17}.st--erro::before{background:var(--erro)}
 .st--vai::before{background:var(--acc)}
 .st:empty,.st[hidden]{display:none}
-code{font:500 14px/1.4 ui-monospace,Consolas,monospace;background:var(--bg);padding:1px 6px;border-radius:6px;overflow-wrap:anywhere}
+code{font:400 13px/1.4 var(--fm);background:var(--bg);padding:1px 6px;border-radius:6px;overflow-wrap:anywhere}
 
 /* abertura */
 .abre{background:var(--sf);padding-block:clamp(28px,4vw,52px) clamp(28px,4vw,44px)}
+/* herói manifesto */
+.heroi{position:relative;background:var(--sf);border-bottom:2px solid var(--nv);overflow:hidden;padding-block:clamp(20px,3vw,36px) clamp(120px,14vw,170px)}
+.heroi .env{position:relative;display:grid;gap:clamp(18px,3vw,28px)}
+.heroi-topo{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.heroi h1{font-size:clamp(54px,12.4vw,168px);line-height:.9;letter-spacing:-.05em;max-width:9.5ch;position:relative;z-index:1}
+.heroi h1 .w{display:inline-block}
+.heroi h1.monta .w{opacity:0;transform:translateY(.18em);filter:blur(6px)}
+.heroi h1.monta.pronto .w{opacity:1;transform:none;filter:none;transition:opacity 500ms cubic-bezier(.22,1,.36,1),transform 500ms cubic-bezier(.22,1,.36,1),filter 500ms cubic-bezier(.22,1,.36,1);transition-delay:calc(var(--i)*70ms)}
+.heroi-pe{display:flex;gap:14px 20px;align-items:center;flex-wrap:wrap;position:relative;z-index:1}
+.heroi-pe .apoio{font-size:18px;max-width:36ch;color:var(--tx)}
+.viva{position:relative;margin-inline:calc(-1*max(16px,5vw));height:clamp(170px,30vw,250px);border-block:2px solid var(--nv);background:var(--bg)}
+@media(min-width:960px){
+  .heroi{padding-block:28px 190px}
+  .heroi .env{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);align-items:end}
+  .heroi-topo{grid-column:1/-1}
+  .viva{grid-column:2;grid-row:2/4;margin:0;height:min(440px,46vw);border:2px solid var(--nv);border-radius:24px;box-shadow:0 10px 0 var(--nv);transform:translateY(40px) rotate(1.2deg)}
+  .heroi h1{grid-column:1;grid-row:2;font-size:clamp(64px,8.2vw,132px);max-width:none}
+  .heroi-pe{grid-column:1;grid-row:3}
+}
+.viva canvas{display:block;width:100%;height:100%;border-radius:inherit;touch-action:pan-y}
+.viva-leg{position:absolute;left:12px;bottom:10px;font:400 12px/1.3 var(--fm);color:var(--t2);background:var(--bg);padding:3px 8px;border-radius:999px;box-shadow:inset 0 0 0 1px var(--ln)}
+.so-toque{display:none}@media(hover:none){.so-mouse{display:none}.so-toque{display:inline}}
+.tipo{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:14px}
+.tipo .pil{min-height:40px;padding:6px 14px;font-size:14px;background:var(--bg)}
+.tipo .pil[aria-pressed=true]{background:var(--tx);color:var(--bg);box-shadow:none}
+.tipo .pil[data-t=a]{font-family:'Bricolage Grotesque',sans-serif;font-weight:800}
+.tipo .pil[data-t=b]{font-family:'Anybody',sans-serif;font-weight:800;font-stretch:112%}
+.tipo .pil[data-t=c]{font-family:'Schibsted Grotesk',sans-serif;font-weight:800}
+/* cartões sobem por cima da borda do herói */
+.sobe{margin-top:calc(-1*clamp(96px,11vw,140px));position:relative;z-index:2;padding-bottom:clamp(20px,3vw,36px)}
+.sobe .cartao:nth-child(2){transform:translateY(18px)}
+.sobe .cartao:nth-child(3){transform:translateY(36px)}
+@media(max-width:700px){.sobe .cartao:nth-child(n){transform:none}}
+.contagem{display:flex;gap:8px;flex-wrap:wrap;margin-top:clamp(36px,5vw,56px)}
+/* tabela que se monta */
+.monta-tab th,.monta-tab td{animation:cel 420ms cubic-bezier(.22,1,.36,1) both;animation-delay:calc(var(--c)*90ms + var(--r)*30ms)}
+@keyframes cel{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+/* planilha em miniatura */
+.mini{display:grid;grid-template-columns:22px repeat(5,minmax(0,1fr));gap:3px;max-width:320px;padding:8px;background:var(--bg);border:2px solid var(--nv);border-radius:14px;box-shadow:0 6px 0 var(--nv);font:400 11px/1 var(--fm);color:var(--t2)}
+.mini span{height:18px;display:grid;place-items:center;border-radius:4px;background:var(--sf)}
+.mini span.cab{background:transparent}
+.mini span.on{background:var(--hl);transition:background-color 250ms cubic-bezier(.22,1,.36,1);transition-delay:calc(var(--k)*28ms)}
+.mini span.on.a1{background:var(--acc)}
+.entrega-topo{display:grid;gap:16px}
+@media(min-width:760px){.entrega-topo{grid-template-columns:minmax(0,1fr) 300px;align-items:start}}
 .abre .env{display:grid;gap:22px}
 .abre-linha{display:flex;gap:18px;align-items:end;justify-content:space-between;flex-wrap:wrap}
 .abre h1{font-size:clamp(36px,6.4vw,64px);max-width:16ch}
@@ -99,7 +146,7 @@ code{font:500 14px/1.4 ui-monospace,Consolas,monospace;background:var(--bg);padd
 .cartoes{display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr))}
 .cartao{display:grid;gap:14px;align-content:start;padding:18px 18px 20px;background:var(--bg);border:2px solid var(--nv);border-radius:24px;box-shadow:var(--sombra)}
 .cartao--falta{border-style:dashed;box-shadow:none;background:var(--sf)}
-.cartao h2{font:800 23px/1.15 var(--fd);font-stretch:92%;letter-spacing:-.03em;overflow-wrap:anywhere}
+.cartao h2{font:800 23px/1.15 var(--fd);font-stretch:var(--wd);letter-spacing:-.03em;overflow-wrap:anywhere}
 .fichas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .ficha{background:var(--sf);border-radius:14px;padding:8px 10px}
 .cartao--falta .ficha{background:var(--bg)}
@@ -118,7 +165,7 @@ code{font:500 14px/1.4 ui-monospace,Consolas,monospace;background:var(--bg);padd
 .passo{display:grid;gap:14px;padding:20px;border:1px solid var(--lf);border-radius:24px;background:var(--bg)}
 .passo+.passo{margin-top:16px}
 .passo-cab{display:flex;align-items:center;gap:12px}
-.passo-cab h3{font:800 21px/1.15 var(--fd);font-stretch:92%;letter-spacing:-.02em}
+.passo-cab h3{font:800 21px/1.15 var(--fd);font-stretch:var(--wd);letter-spacing:-.02em}
 .bola{flex:none;display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--acc);color:var(--tx);font:700 16px/1 var(--ft);font-variant-numeric:tabular-nums}
 .bola--ok{background:var(--tx);color:var(--bg)}
 .linha3{display:grid;gap:12px}
@@ -157,7 +204,7 @@ code{font:500 14px/1.4 ui-monospace,Consolas,monospace;background:var(--bg);padd
 
 /* resumo lateral */
 .resumo{background:var(--nv);color:var(--sf);border-radius:24px;padding:22px 20px;display:grid;gap:16px}
-.resumo h3{font:800 24px/1.1 var(--fd);font-stretch:92%;letter-spacing:-.03em}
+.resumo h3{font:800 24px/1.1 var(--fd);font-stretch:var(--wd);letter-spacing:-.03em}
 .resumo dl{display:grid;gap:0}
 .resumo dl div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--nv-ln)}
 .resumo dt{color:var(--nv-t2);font-size:14px}
@@ -172,7 +219,7 @@ code{font:500 14px/1.4 ui-monospace,Consolas,monospace;background:var(--bg);padd
 .resultado{margin-top:28px;display:grid;gap:16px}
 .resultado[hidden]{display:none}
 .res-cab{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:baseline;justify-content:space-between}
-.res-cab h3{font:800 clamp(24px,3.4vw,32px)/1.1 var(--fd);font-stretch:92%;letter-spacing:-.03em}
+.res-cab h3{font:800 clamp(24px,3.4vw,32px)/1.1 var(--fd);font-stretch:var(--wd);letter-spacing:-.03em}
 .fatos{display:flex;gap:8px;flex-wrap:wrap}
 .tab-wrap{overflow-x:auto;border:2px solid var(--nv);border-radius:20px;box-shadow:var(--sombra);background:var(--bg)}
 table{border-collapse:collapse;width:100%;font-size:15px}
@@ -187,7 +234,7 @@ tbody tr:hover td{background:#FFFCF6}
 
 /* entrega */
 .entrega{display:grid;gap:16px;padding:22px 20px;border-radius:24px;background:var(--sf);border:1px solid var(--ln)}
-.entrega h3{font:800 24px/1.1 var(--fd);font-stretch:92%;letter-spacing:-.03em}
+.entrega h3{font:800 24px/1.1 var(--fd);font-stretch:var(--wd);letter-spacing:-.03em}
 .planilha{display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:12px 14px;border-radius:18px;background:var(--bg);border:1.5px solid var(--lf)}
 .planilha-ic{flex:none;width:40px;height:48px;border-radius:8px;background:#E8F2EA;border:1.5px solid #2E7D32;display:grid;place-items:center}
 .planilha b{display:block;overflow-wrap:anywhere}
@@ -226,7 +273,7 @@ tbody tr:hover td{background:#FFFCF6}
 .conexoes{display:grid;gap:18px}
 @media(min-width:760px){.conexoes{grid-template-columns:1fr 1fr}}
 .conexao{display:grid;gap:14px;align-content:start;padding:22px 20px;border-radius:24px;background:var(--nv-h);border:1px solid var(--nv-ln)}
-.conexao h3{font:800 24px/1.1 var(--fd);font-stretch:92%;letter-spacing:-.03em}
+.conexao h3{font:800 24px/1.1 var(--fd);font-stretch:var(--wd);letter-spacing:-.03em}
 .conexao p{color:var(--nv-t2)}
 .conexao .st{background:var(--nv);color:var(--sf)}
 .conexao .st--ok::before{background:#7BD389}
@@ -236,7 +283,7 @@ tbody tr:hover td{background:#FFFCF6}
 
 .aparece{animation:aparece 220ms cubic-bezier(.2,.7,.2,1)}
 @keyframes aparece{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.heroi h1.monta .w{opacity:1;transform:none;filter:none}.viva{transform:none!important}}
 @media(max-width:600px){
   .chip-bts .ic{width:40px}
   .chip{gap:6px}
@@ -268,21 +315,36 @@ tbody tr:hover td{background:#FFFCF6}
 <main>
 <!-- LISTA -->
 <div class="lista-vista" id="vista-lista">
-  <section class="abre faixa" aria-labelledby="lista-titulo">
+  <section class="heroi faixa" aria-labelledby="lista-titulo">
     <div class="env">
-      <div class="abre-linha">
-        <div>
-          <p class="rot">Suas extrações</p>
-          <h1 class="disp" id="lista-titulo" tabindex="-1">Dados de marketing, <span class="grifo">sob controle.</span></h1>
+      <div class="heroi-topo">
+        <p class="rot">Suas extrações · Data Hub</p>
+        <div class="tipo" role="group" aria-label="Opções de tipografia dos títulos">
+          <span class="miudo">Letra dos títulos:</span>
+          <button type="button" class="pil" data-t="a" aria-pressed="true">Bricolage</button>
+          <button type="button" class="pil" data-t="b" aria-pressed="false">Anybody</button>
+          <button type="button" class="pil" data-t="c" aria-pressed="false">Schibsted</button>
         </div>
+      </div>
+      <h1 class="disp monta" id="lista-titulo" tabindex="-1"><span class="w" style="--i:0">Dados</span> <span class="w" style="--i:1">de</span> <span class="w" style="--i:2">marketing,</span> <span class="w grifo" style="--i:3">sob</span> <span class="w grifo" style="--i:4">controle.</span></h1>
+      <div class="viva" id="viva">
+        <canvas id="tela" aria-hidden="true"></canvas>
+        <span class="viva-leg"><span class="so-mouse">passe o cursor: </span><span class="so-toque">toque e arraste: </span>cada célula é um dado chegando</span>
+      </div>
+      <div class="heroi-pe">
+        <p class="apoio">Escolha a conta, os campos e o período. O resultado cai na planilha certa, sempre na mesma aba.</p>
         <button type="button" class="bt bt--pri" id="criar">Criar extração</button>
       </div>
-      <div class="sinais" aria-label="Situação das conexões">
+    </div>
+  </section>
+  <section class="faixa sobe" aria-label="Extrações salvas">
+    <div class="env">
+      <ul class="cartoes" id="cartoes"></ul>
+      <div class="sinais contagem" aria-label="Situação das conexões">
         <span class="sinal" id="sinal-google"><i></i>Google conectado</span>
         <span class="sinal"><i></i>Catálogo com 655 campos</span>
         <span class="sinal"><i></i>3 extrações salvas</span>
       </div>
-      <ul class="cartoes" id="cartoes"></ul>
     </div>
   </section>
 
@@ -363,8 +425,13 @@ tbody tr:hover td{background:#FFFCF6}
         <div class="tab-wrap"><table id="tabela"></table></div>
 
         <div class="entrega" id="entrega">
-          <div class="passo-cab"><span class="bola">3</span><h3>Entregar na planilha</h3></div>
-          <p class="apoio">Uma planilha por cliente, uma aba por tipo de consulta. O destino fica guardado para esta conta e a consulta seguinte substitui a anterior na mesma aba. É isso que deixa o Looker Studio se atualizar sozinho.</p>
+          <div class="entrega-topo">
+            <div style="display:grid;gap:12px">
+              <div class="passo-cab"><span class="bola">3</span><h3>Entregar na planilha</h3></div>
+              <p class="apoio">Uma planilha por cliente, uma aba por tipo de consulta. O destino fica guardado para esta conta e a consulta seguinte substitui a anterior na mesma aba. É isso que deixa o Looker Studio se atualizar sozinho.</p>
+            </div>
+            <div class="mini" id="mini" aria-hidden="true"></div>
+          </div>
           <div class="planilha">
             <span class="planilha-ic" aria-hidden="true"><svg width="20" height="22" viewBox="0 0 20 22"><rect x="1" y="1" width="18" height="20" rx="2" fill="none" stroke="#2E7D32" stroke-width="2"/><path d="M1 8h18M1 14h18M8 8v13" stroke="#2E7D32" stroke-width="2"/></svg></span>
             <div style="flex:1"><b id="pl-nome">Clínica Aurora · Mídia paga</b><span class="miudo">Lembrada para esta conta</span></div>
@@ -663,8 +730,8 @@ function tabela(){
   for(let d=0;d<dias;d++)for(let a=0;a<ads;a++)linhas.push([d,a]);
   const corte=linhas.slice(0,7);
   $('#f-linhas').innerHTML=`<i></i>${linhas.length} linhas${linhas.length>corte.length?` · mostrando ${corte.length}`:''}`;
-  $('#tabela').innerHTML=`<thead><tr>${escolhidos.map((id,i)=>`<th scope="col" class="${porId[id].n?'n':''}"><span class="bola num">${i+1}</span>${esc(porId[id].nome)}</th>`).join('')}</tr></thead>
-   <tbody>${corte.map(([d,a])=>`<tr>${escolhidos.map(id=>{const v=valor(id,d,a);return v.aus?`<td class="${porId[id].n?'n':''}"><span class="ausente" title="Campo ausente na resposta">—</span></td>`:`<td class="${v.n?'n':''}">${esc(v.t)}</td>`}).join('')}</tr>`).join('')}</tbody>`;
+  $('#tabela').innerHTML=`<thead><tr>${escolhidos.map((id,i)=>`<th scope="col" style="--c:${i};--r:0" class="${porId[id].n?'n':''}"><span class="bola num">${i+1}</span>${esc(porId[id].nome)}</th>`).join('')}</tr></thead>
+   <tbody>${corte.map(([d,a],r)=>`<tr>${escolhidos.map((id,c)=>{const v=valor(id,d,a);const st=`style="--c:${c};--r:${r+1}"`;return v.aus?`<td ${st} class="${porId[id].n?'n':''}"><span class="ausente" title="Campo ausente na resposta">—</span></td>`:`<td ${st} class="${v.n?'n':''}">${esc(v.t)}</td>`}).join('')}</tr>`).join('')}</tbody>`;
 }
 
 function executar(){
@@ -673,7 +740,7 @@ function executar(){
   setTimeout(()=>{
     b.textContent='Executar consulta';resumo();
     $('#r-status').textContent='Consulta concluída.';
-    tabela();$('#entrega-st').className='st';$('#entrega-st').textContent='';
+    tabela();const tb=$('#tabela');tb.classList.remove('monta-tab');if(!reduz){void tb.offsetWidth;tb.classList.add('monta-tab')}miniPlanilha(false);$('#entrega-st').className='st';$('#entrega-st').textContent='';
     const r=$('#resultado');r.hidden=false;if(!reduz){r.classList.remove('aparece');void r.offsetWidth;r.classList.add('aparece')}
     r.scrollIntoView({behavior:reduz?'auto':'smooth',block:'start'});
   },reduz?50:900);
@@ -743,7 +810,7 @@ $('#entregar').addEventListener('click',()=>{
   const chave=$('#aba').value+'|'+$('#celula').value,b=$('#entregar');
   if(entregues.has(chave)){estado($('#entrega-st'),'ok','Esta mesma entrega já tinha sido feita. Nada foi escrito de novo.');return}
   b.disabled=true;b.textContent='Entregando…';estado($('#entrega-st'),'vai','Escrevendo na planilha…');
-  setTimeout(()=>{b.disabled=false;b.textContent='Entregar nesta aba';entregues.add(chave);estado($('#entrega-st'),'ok',`Entregue na aba ${$('#aba').value}, a partir de ${$('#celula').value}.`)},reduz?50:900);
+  setTimeout(()=>{b.disabled=false;b.textContent='Entregar nesta aba';entregues.add(chave);miniPlanilha(true);estado($('#entrega-st'),'ok',`Entregue na aba ${$('#aba').value}, a partir de ${$('#celula').value}.`)},reduz?50:900);
 });
 
 $('#cartoes').addEventListener('click',e=>{
@@ -773,6 +840,75 @@ $('#t-bt').addEventListener('click',()=>{
 });
 document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>e.preventDefault()));
 $('#sair').addEventListener('click',()=>{});
+
+// planilha em miniatura: enche ao entregar
+function miniPlanilha(cheia){
+  const L='ABCDE',linhas=6;let k=0,h='<span class="cab"></span>'+[...L].map(l=>`<span class="cab">${l}</span>`).join('');
+  for(let r=1;r<=linhas;r++){h+=`<span class="cab">${r}</span>`;for(let c=0;c<5;c++){const on=cheia&&c<Math.min(escolhidos.length,5);h+=`<span class="${on?'on'+(r===1&&c===0?' a1':''):''}" style="--k:${k++}"></span>`}}
+  $('#mini').innerHTML=h;
+}
+miniPlanilha(false);
+
+// tipografia
+document.querySelector('.tipo').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;document.querySelectorAll('.tipo .pil').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));document.documentElement.dataset.tipo=b.dataset.t;try{localStorage.setItem('previa-dh-tipo',b.dataset.t)}catch{}});
+try{const t=localStorage.getItem('previa-dh-tipo');if(t){document.querySelector(`.tipo [data-t="${t}"]`)?.click()}}catch{}
+
+// título que se monta
+const h1=$('#lista-titulo');
+if(reduz){h1.classList.remove('monta')}else{requestAnimationFrame(()=>requestAnimationFrame(()=>h1.classList.add('pronto')))}
+
+// ESPETÁCULO: planilha viva (grade-mosaico). Células acendem perto do cursor e apagam devagar.
+const cv=$('#tela'),cx=cv.getContext('2d'),viva=$('#viva');
+let W=0,H=0,dpr=1,cols=0,rows=0,en=null,alvo=null,ponteiro=null,ultimoMov=0,visivel=true,rodando=false,t0=performance.now();
+const CEL=34,TOPO=26,ESQ=34;
+const cor=getComputedStyle(document.documentElement);
+const C={acc:'#FF5A1F',hl:'#FFB020',sf:'#FFF8EE',ln:'#F1E4CF',lf:'#E2CFAF',t2:'#4F4B45',nv:'#13294B'};
+function mede(){
+  const r=cv.getBoundingClientRect();dpr=Math.min(2,devicePixelRatio||1);W=r.width;H=r.height;
+  cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);cx.setTransform(dpr,0,0,dpr,0,0);
+  cols=Math.max(1,Math.floor((W-ESQ)/CEL));rows=Math.max(1,Math.floor((H-TOPO)/CEL));
+  en=new Float32Array(cols*rows);
+  if(reduz){for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const d=Math.abs((c-r)-(cols-rows)/2);en[r*cols+c]=d<1.5?.9:d<3?.4:0}}
+  desenha();
+}
+function mistura(a,b,t){const p=x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16));const A=p(a),B=p(b);return`rgb(${A.map((v,i)=>Math.round(v+(B[i]-v)*t)).join(',')})`}
+function desenha(){
+  if(!en)return;
+  cx.clearRect(0,0,W,H);
+  cx.fillStyle=C.sf;cx.fillRect(0,0,W,TOPO);cx.fillRect(0,0,ESQ,H);
+  cx.font='400 11px "Martian Mono", monospace';cx.fillStyle=C.t2;cx.textAlign='center';cx.textBaseline='middle';
+  for(let c=0;c<cols;c++)cx.fillText(c<26?String.fromCharCode(65+c):String.fromCharCode(64+Math.floor(c/26))+String.fromCharCode(65+c%26),ESQ+c*CEL+CEL/2,TOPO/2);
+  for(let r=0;r<rows;r++)cx.fillText(r+1,ESQ/2,TOPO+r*CEL+CEL/2);
+  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
+    const e=en[r*cols+c],x=ESQ+c*CEL,y=TOPO+r*CEL;
+    cx.strokeStyle=C.ln;cx.lineWidth=1;cx.strokeRect(x+.5,y+.5,CEL,CEL);
+    if(e>.04){
+      const pad=3+ (1-e)*8;
+      cx.fillStyle=e>.6?mistura(C.hl,C.acc,(e-.6)/.4):mistura('#FFF1DA',C.hl,e/.6);
+      const s=CEL-pad*2;cx.beginPath();cx.roundRect?cx.roundRect(x+pad,y+pad,s,s,5):cx.rect(x+pad,y+pad,s,s);cx.fill();
+      if(e>.75){cx.fillStyle=C.nv;cx.font='500 10px "Martian Mono", monospace';cx.fillText(((r*7+c*13)%90+10),x+CEL/2,y+CEL/2)}
+    }
+  }
+}
+function quadro(t){
+  if(!rodando)return;
+  if(!en){requestAnimationFrame(quadro);return}
+  const agora=t,ocioso=!ponteiro||agora-ultimoMov>2200;
+  for(let i=0;i<en.length;i++)en[i]*=.93;
+  if(ponteiro){const pc=(ponteiro.x-ESQ)/CEL,pr=(ponteiro.y-TOPO)/CEL;for(let r=Math.max(0,Math.floor(pr-3));r<Math.min(rows,pr+3);r++)for(let c=Math.max(0,Math.floor(pc-3));c<Math.min(cols,pc+3);c++){const d=Math.hypot(c+.5-pc,r+.5-pr);if(d<2.6){const i=r*cols+c;en[i]=Math.min(1,en[i]+(1-d/2.6)*.32)}}}
+  if(ocioso){const f=(agora-t0)/1000;for(let r=0;r<rows;r++){const c=Math.floor(((f*3+r*.8)%(cols+8))-4);if(c>=0&&c<cols){const i=r*cols+c;en[i]=Math.min(1,en[i]+.22)}}}
+  desenha();requestAnimationFrame(quadro);
+}
+function liga(){if(reduz||rodando||!visivel||document.hidden)return;rodando=true;requestAnimationFrame(quadro)}
+function desliga(){rodando=false}
+const roViva=new ResizeObserver(mede);roViva.observe(cv);
+const ioViva=new IntersectionObserver(es=>{visivel=es[0].isIntersecting;visivel?liga():desliga()});ioViva.observe(viva);
+document.addEventListener('visibilitychange',()=>document.hidden?desliga():liga());
+viva.addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect();ponteiro={x:e.clientX-r.left,y:e.clientY-r.top};ultimoMov=performance.now()});
+viva.addEventListener('pointerleave',()=>{ponteiro=null});
+viva.addEventListener('pointerdown',e=>{const r=cv.getBoundingClientRect();ponteiro={x:e.clientX-r.left,y:e.clientY-r.top};ultimoMov=performance.now()});
+if(document.fonts)document.fonts.ready.then(()=>desenha());
+liga();
 }
 </script>
 </body>
