@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./pages/negocios-servicos.css";
+@import "./pages/proposta-landing-page.css";
 
 @theme {
   --color-dacora-primary: #014029;
