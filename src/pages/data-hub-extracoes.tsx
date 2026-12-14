@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { PlanilhaViva } from './data-hub-planilha-viva';
 import {
   RASCUNHO_INICIAL,
   CATALOGO_PADRAO,
@@ -74,12 +75,19 @@ export function ListaDeExtracoes({ extracoes, aoCriar, aoEditar = () => {}, goog
 
   return (
     <section className="dch-lista" aria-labelledby="lista-titulo">
-      <div className="dch-lista__topo">
-        <div>
-          <p className="dcp-eyebrow">Suas extrações</p>
-          <h1 id="lista-titulo" ref={tituloRef} tabIndex={-1}>Dados de marketing, sob controle.</h1>
+      <div className="dch-lista__topo dch-heroi">
+        <p className="dcp-eyebrow dch-heroi__rotulo">Suas extrações</p>
+        <h1 id="lista-titulo" ref={tituloRef} tabIndex={-1}>
+          {['Dados', 'de', 'marketing,', 'sob', 'controle.'].map((palavra, indice) => (
+            <Fragment key={palavra}>{indice > 0 ? ' ' : null}<span className={`dch-heroi__palavra${indice >= 3 ? ' dch-grifo' : ''}`}
+              style={{ '--i': indice } as CSSProperties}>{palavra}</span></Fragment>
+          ))}
+        </h1>
+        <PlanilhaViva />
+        <div className="dch-heroi__pe">
+          <p className="dch-heroi__apoio">Escolha a conta, os campos e o período. O resultado cai na planilha certa, sempre na mesma aba.</p>
+          <button type="button" className="dcp-botao dcp-botao--primario" onClick={aoCriar}>Criar extração</button>
         </div>
-        <button type="button" className="dcp-botao dcp-botao--primario" onClick={aoCriar}>Criar extração</button>
       </div>
 
       {/* O status precisa estar sempre montado: leitores de tela vigiam containers já

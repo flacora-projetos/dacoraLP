@@ -4,6 +4,10 @@
 
 **Atualizado em 2026-09-07.** Este documento trata somente da rota `/data-hub`, seus módulos e o BFF correspondente. O portal também serve outras aplicações; trabalho de Data Hub não autoriza alterações nelas.
 
+## Visual "Boca do Povo" (14/12/2026)
+
+Por GO do PO ("tem go pra ir até o final, schibsted"), a rota `/data-hub` passou a usar a identidade Boca do Povo no nível manifesto da skill maestro: títulos em Schibsted Grotesk, texto em Inter Tight, laranja/amarelo/marinho, planilha viva decorativa no topo (`data-hub-planilha-viva.tsx`), resultado que se monta coluna a coluna e planilha em miniatura na entrega. É só aparência: a camada fica em `src/pages/data-hub-boca.css`, presa em `.dc-data-hub`, e nenhuma lógica, chamada ou texto do fluxo mudou. Prévia de origem em `docs/previas-boca-do-povo/data-hub.html`.
+
 ## Papel do portal
 
 O Data Hub é uma funcionalidade do portal Dácora. A arquitetura vigente é:
