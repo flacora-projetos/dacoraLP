@@ -1,0 +1,1190 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-letra="a">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Estatísticas de uso · prévia Boca do Povo · Dácora</title>
+<meta name="claude:search" content="Prévia visual de uma página interna de estatísticas de uso de um portal de equipe, com dados de exemplo. Mostra visitas por área como pontos que se arrumam em faixas, cartões com números, gráfico de colunas por semana, tabelas de quem usou e se o cliente abriu o relatório do mês. Visual de cores chapadas em creme, laranja, amarelo e azul-marinho, com sombras duras e botões em pílula.">
+<meta name="robots" content="noindex, nofollow">
+<script>document.documentElement.classList.add('js');if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('calmo');</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=Familjen+Grotesk:wght@400..700&family=Inter+Tight:wght@400;500;600;700&family=Schibsted+Grotesk:wght@400..900&display=swap" rel="stylesheet">
+<style>
+/* Prévia "Boca do Povo" para /estatisticas — inspiração, marca Dácora. Dados de exemplo. */
+:root{
+  --bg:#FFFFFF;--sf:#FFF8EE;--tx:#1A1A1A;--t2:#4F4B45;--ln:#F1E4CF;--ln-forte:#E2CFAF;
+  --acc:#FF5A1F;--acc-h:#FF7440;--hl:#FFB020;--hl-claro:#FFE7B8;--mar:#13294B;--mar-h:#1C3966;--mar-ln:#2F4670;--mar-t2:#C9D3E3;
+  --base:#7A8599; /* marca de dado neutra (validada com o laranja: CVD ΔE 15,2) */
+  --sombra:0 10px 0 var(--mar);--sombra-c:0 6px 0 var(--mar);--sombra-p:0 6px 0 rgba(19,41,75,.18);
+  --raio:999px;--raio-c:24px;--raio-b:20px;
+  --f-d:'Bricolage Grotesque',system-ui,sans-serif;--f-t:'Inter Tight',system-ui,sans-serif;
+  --d-larg:92%;--d-esp:-.035em;
+  --curva:cubic-bezier(.2,.7,.2,1);
+}
+html[data-letra="b"]{--f-d:'Familjen Grotesk',system-ui,sans-serif;--d-larg:100%;--d-esp:-.04em}
+html[data-letra="c"]{--f-d:'Schibsted Grotesk',system-ui,sans-serif;--d-larg:100%;--d-esp:-.045em}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;color-scheme:light;scroll-behavior:smooth;scroll-padding-top:130px}
+.calmo{scroll-behavior:auto}
+body{margin:0;background:var(--bg);color:var(--tx);font:400 16px/1.55 var(--f-t);overflow-x:clip}
+h1,h2,h3,p,ul,ol,figure,dl,dd{margin:0}
+ul,ol{padding:0;list-style:none}
+a{color:inherit}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--mar);outline-offset:3px}
+.envolve{max-width:1160px;margin:0 auto;padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px))}
+.disp{font-family:var(--f-d);font-weight:800;font-stretch:var(--d-larg);letter-spacing:var(--d-esp);line-height:1;text-wrap:balance}
+.rotulo{font:600 12px/1.4 var(--f-t);letter-spacing:.1em;text-transform:uppercase;color:var(--t2)}
+.grifo{background:var(--hl);color:var(--tx);border-radius:var(--raio);padding:0 .14em;margin:0 -.04em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.num,.valor,td{font-variant-numeric:tabular-nums lining-nums}
+
+/* barra */
+.barra{position:sticky;top:0;z-index:30;background:var(--bg);border-bottom:1px solid var(--ln)}
+.barra .envolve{display:flex;align-items:center;gap:12px;min-height:58px}
+.marca{font-family:var(--f-d);font-weight:800;font-stretch:92%;font-size:26px;letter-spacing:-.045em;line-height:1;text-decoration:none}
+.marca sup{font-size:.45em;font-weight:600;vertical-align:.9em;margin-left:1px}
+.barra .rotulo{margin-left:4px}
+.selo-previa{margin-left:auto;display:inline-flex;align-items:center;gap:6px;background:var(--mar);color:var(--sf);border-radius:var(--raio);padding:5px 13px;font:600 12px/1.3 var(--f-t)}
+.selo-previa::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--hl)}
+@media(max-width:600px){.barra .rotulo{display:none}}
+
+/* herói */
+.heroi{background:var(--sf);padding:clamp(28px,6vw,72px) 0 clamp(48px,7vw,96px);border-bottom:1px solid var(--ln);overflow:clip}
+.heroi h1{font-size:clamp(54px,12.4vw,176px);margin-top:14px;max-width:11ch}
+.heroi h1 .p{display:inline-block}
+.js:not(.calmo) .heroi h1 .p{animation:entra .8s var(--curva) both;animation-delay:calc(var(--i)*90ms)}
+@keyframes entra{from{opacity:.15;transform:translateY(.3em)}to{opacity:1;transform:none}}
+.abre{display:grid;gap:clamp(20px,4vw,56px);margin-top:clamp(22px,3vw,36px);align-items:end}
+@media(min-width:900px){.abre{grid-template-columns:1.15fr .85fr}}
+.lede{font-size:clamp(19px,2vw,24px);line-height:1.45;max-width:36ch}
+.total{display:grid;gap:4px;justify-items:start}
+.total .numero{font:700 clamp(72px,11vw,148px)/.9 var(--f-t);letter-spacing:-.045em;color:var(--acc)}
+.total .numero-legenda{font-size:17px;font-weight:500;max-width:30ch}
+.total .atualizado{font-size:14px;color:var(--t2);margin-top:4px}
+
+/* o espetáculo: cada ponto é uma visita */
+.palco{margin-top:clamp(32px,5vw,56px);background:var(--bg);border:2px solid var(--mar);border-radius:var(--raio-c);box-shadow:var(--sombra);padding:clamp(16px,2.6vw,28px)}
+.palco-cab{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px;margin-bottom:14px}
+.palco-cab h2{font-size:clamp(24px,3vw,34px)}
+.palco-cab p{color:var(--t2);font-size:15px;margin-top:4px}
+.alterna{display:inline-flex;gap:6px;padding:4px;border-radius:var(--raio);background:var(--sf);border:1px solid var(--ln-forte)}
+.alterna button{border:0;background:transparent;border-radius:var(--raio);min-height:40px;padding:6px 16px;font-weight:600;font-size:14px;cursor:pointer;transition:background-color .16s var(--curva),color .16s var(--curva)}
+.alterna button[aria-pressed="true"]{background:var(--tx);color:var(--bg)}
+.campo{position:relative;touch-action:pan-y}
+.campo canvas{display:block;width:100%}
+.etiquetas{position:absolute;inset:0;pointer-events:none}
+.etiqueta{position:absolute;left:0;right:0;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;pointer-events:auto;background:none;border:0;padding:0;text-align:left;cursor:pointer;transition:opacity .4s var(--curva)}
+.etiqueta b{font:700 15px/1.2 var(--f-t)}
+.etiqueta span{font-size:14px;color:var(--t2);font-variant-numeric:tabular-nums}
+.etiqueta:hover b,.etiqueta.ativa b{text-decoration:underline;text-decoration-color:var(--acc);text-decoration-thickness:3px;text-underline-offset:4px}
+.misturado .etiqueta{opacity:.12}
+.sem-js{display:grid;gap:8px}
+.sem-js li{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--ln);padding:6px 0}
+.js .sem-js{display:none}
+html:not(.js) .campo,html:not(.js) .alterna{display:none}
+.palco-rodape{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:14px;font-size:14px;color:var(--t2)}
+.palco-rodape i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--base);margin-right:6px;vertical-align:0}
+.palco-rodape i.l{background:var(--acc)}
+
+/* faixa marinho: como contamos */
+.faixa{padding-block:clamp(64px,9vw,120px)}
+.escura{background:var(--mar);color:var(--sf)}
+.escura .rotulo{color:var(--mar-t2)}
+.regras{display:grid;gap:clamp(28px,4vw,48px);margin-top:28px}
+@media(min-width:860px){.regras{grid-template-columns:1fr 1fr}}
+.regras li{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:start}
+.regras .marcador{width:44px;height:44px;font-size:19px}
+.regras p{font-family:var(--f-d);font-weight:800;font-stretch:var(--d-larg);letter-spacing:-.02em;font-size:clamp(22px,2.5vw,32px);line-height:1.18}
+.regras p em{font-style:normal;color:var(--hl)}
+.escura h2{font-size:clamp(34px,5vw,64px)}
+.marcador{display:inline-grid;place-items:center;flex:none;width:36px;height:36px;border-radius:50%;background:var(--acc);color:var(--tx);font:700 16px/1 var(--f-t)}
+
+/* navegação das áreas */
+.abas{position:sticky;top:58px;z-index:20;background:rgba(255,255,255,.96);border-bottom:1px solid var(--ln);backdrop-filter:saturate(1.2)}
+.abas .envolve{display:flex;gap:8px;overflow-x:auto;padding-top:10px;padding-bottom:10px;scrollbar-width:none}
+.abas .envolve::-webkit-scrollbar{display:none}
+.pilula{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:6px 16px 6px 8px;border-radius:var(--raio);box-shadow:inset 0 0 0 1.5px var(--ln-forte);font-weight:600;font-size:14px;text-decoration:none;white-space:nowrap;transition:background-color .16s var(--curva),color .16s var(--curva),box-shadow .16s var(--curva)}
+.pilula:hover{box-shadow:inset 0 0 0 1.5px var(--tx)}
+.pilula .pn{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--sf);font-size:13px}
+.pilula[aria-current="true"]{background:var(--tx);color:var(--bg);box-shadow:none}
+.pilula[aria-current="true"] .pn{background:var(--acc);color:var(--tx)}
+.pilula.cliente{padding-left:16px;background:var(--hl-claro);box-shadow:none}
+.pilula.cliente[aria-current="true"]{background:var(--tx);color:var(--bg)}
+
+/* áreas */
+.corpo{grid-template-columns:minmax(0,1fr);padding-top:clamp(32px,5vw,56px);padding-bottom:clamp(56px,8vw,96px);display:grid;gap:clamp(32px,5vw,56px)}
+.area{background:var(--bg);border:2px solid var(--mar);border-radius:var(--raio-c);box-shadow:var(--sombra-c);padding:clamp(18px,3vw,32px)}
+.area:nth-child(even){background:var(--sf)}
+.area-cab{display:flex;align-items:center;gap:14px}
+.area-cab h2{font-size:clamp(28px,4.2vw,50px)}
+.area,.area-miolo>*,.quem-usa,.cartao-tabela{min-width:0}
+.area-miolo{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(20px,3vw,36px);margin-top:clamp(18px,2.4vw,28px)}
+@media(min-width:960px){.area-miolo{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);align-items:stretch}}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tile{display:flex;flex-direction:column;gap:6px;background:var(--bg);border:1px solid var(--ln-forte);border-radius:var(--raio-b);padding:14px 16px;box-shadow:var(--sombra-p);min-width:0}
+.area:nth-child(even) .tile{background:var(--bg)}
+.tile dt{font-size:14px;font-weight:600;color:var(--t2);line-height:1.3}
+.tile .valor{font:700 clamp(34px,4.4vw,48px)/1 var(--f-t);letter-spacing:-.03em}
+.tile .valor{order:2}
+.tile dt{order:1}
+.tile-volta .valor{font-size:clamp(28px,3.6vw,40px)}
+.tile .mini{order:3;font-size:13px;color:var(--t2)}
+.pontos-volta{order:3;display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.pontos-volta i{width:14px;height:14px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--mar)}
+.pontos-volta i.cheio{background:var(--acc);box-shadow:inset 0 0 0 2px var(--acc)}
+.js:not(.calmo) .area:not(.ve) .pontos-volta i.cheio{background:transparent;box-shadow:inset 0 0 0 2px var(--mar)}
+.js:not(.calmo) .pontos-volta i.cheio{transition:background-color .3s var(--curva),box-shadow .3s var(--curva);transition-delay:calc(300ms + var(--i)*140ms)}
+
+/* gráfico de semanas */
+.semanas-fig{display:flex;flex-direction:column;background:var(--bg);border:1px solid var(--ln-forte);border-radius:var(--raio-b);padding:16px 16px 12px}
+.semanas-fig figcaption{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 14px;align-items:baseline}
+.chave{font-size:13px;color:var(--t2);display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
+.chave i{display:inline-block;width:10px;height:10px;border-radius:3px}
+.ch-base{background:var(--base)}.ch-atual{background:var(--acc);margin-left:8px}
+.semanas{position:relative;flex:1;min-height:170px;margin-top:14px;padding-left:24px}
+.grade-eixo{position:absolute;left:0;right:0;top:0;bottom:26px}
+.eixo-linha{position:absolute;left:24px;right:0;border-top:1px solid var(--ln)}
+.eixo-linha i{position:absolute;left:-24px;top:-9px;width:18px;text-align:right;font:500 12px/1 var(--f-t);font-style:normal;color:var(--t2);font-variant-numeric:tabular-nums}
+.colunas{position:absolute;inset:0 0 0 24px;display:grid;grid-template-columns:repeat(8,minmax(0,1fr))}
+.col{display:grid;grid-template-rows:1fr 26px;justify-items:center;cursor:default;border-radius:8px;outline-offset:-2px}
+.trilho-col{position:relative;width:100%;display:flex;align-items:flex-end;justify-content:center}
+.barra-s{position:relative;display:block;width:min(24px,62%);background:var(--base);border-radius:4px 4px 0 0;transform-origin:bottom;transition:background-color .16s var(--curva)}
+.col.atual .barra-s{background:var(--acc)}
+.col:hover .barra-s,.col:focus-visible .barra-s{filter:brightness(1.12)}
+.col:hover,.col:focus-visible{background:rgba(19,41,75,.05)}
+.js:not(.calmo) .area:not(.ve) .barra-s{transform:scaleY(.08)}
+.js:not(.calmo) .barra-s{transition:transform .7s var(--curva),background-color .16s;transition-delay:calc(var(--i)*55ms),0s}
+.valor-topo{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);margin-bottom:4px;font:700 14px/1 var(--f-t)}
+.zero{font-size:12px;color:var(--t2);margin-bottom:2px}
+.col small{align-self:center;font-size:12px;color:var(--t2);font-variant-numeric:tabular-nums}
+@media(max-width:520px){.col small{font-size:10.5px}.semanas{min-height:150px}}
+
+/* tabela de pessoas */
+.quem-usa{margin-top:22px;border-top:1px solid var(--ln-forte)}
+.quem-usa summary{display:flex;align-items:center;gap:10px;min-height:52px;cursor:pointer;list-style:none;font-weight:700;font-size:17px}
+.quem-usa summary::-webkit-details-marker{display:none}
+.conta{display:inline-grid;place-items:center;min-width:30px;height:30px;padding:0 8px;border-radius:var(--raio);background:var(--hl);font:700 15px/1 var(--f-t)}
+.seta{margin-left:auto;width:36px;height:36px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--ln-forte);position:relative;transition:transform .2s var(--curva)}
+.seta::before{content:"";position:absolute;left:50%;top:44%;width:9px;height:9px;border-right:2px solid var(--tx);border-bottom:2px solid var(--tx);transform:translate(-50%,-50%) rotate(45deg)}
+.quem-usa[open] .seta{transform:rotate(180deg)}
+.tabela-rolagem{overflow-x:auto;margin-top:4px;border-radius:16px;border:1px solid var(--ln-forte);background:var(--bg)}
+.tabela{width:100%;border-collapse:collapse;font-size:15px}
+.tabela th{text-align:left;font:600 12px/1.3 var(--f-t);letter-spacing:.08em;text-transform:uppercase;color:var(--t2);padding:12px 14px;border-bottom:1px solid var(--ln-forte);white-space:nowrap;background:var(--sf)}
+.tabela td{padding:11px 14px;border-bottom:1px solid var(--ln);white-space:nowrap}
+.tabela tr:last-child td{border-bottom:0}
+.tabela tbody tr{transition:background-color .16s}
+.tabela tbody tr:hover{background:#FFFBF4}
+.tabela .num{text-align:right}
+.tabela td.quem{font-weight:600}
+.selo-equipe{margin-left:8px;padding:2px 9px;border-radius:var(--raio);background:var(--sf);box-shadow:inset 0 0 0 1px var(--ln-forte);font:500 12px/1.4 var(--f-t);font-style:normal;color:var(--t2)}
+.uso4{display:inline-flex;gap:3px;margin-right:8px;vertical-align:-1px}
+.uso4 i{width:9px;height:9px;border-radius:2px;background:var(--ln)}
+.uso4 i.on{background:var(--mar)}
+
+/* faixa amarela: relatório do cliente */
+.cor{background:var(--hl);color:var(--tx)}
+.cor .rotulo{color:var(--tx)}
+.cliente-topo{display:grid;gap:clamp(20px,4vw,48px);align-items:end}
+@media(min-width:900px){.cliente-topo{grid-template-columns:1.2fr .8fr}}
+.cliente-topo h2{font-size:clamp(38px,6.2vw,84px);margin-top:12px}
+.placar{display:grid;gap:6px}
+.placar .numero{font:700 clamp(64px,9vw,120px)/.9 var(--f-t);letter-spacing:-.045em}
+.placar p{font-size:18px;font-weight:500;max-width:28ch}
+.cor .legenda{margin-top:18px;max-width:62ch;font-size:16px}
+.cartao-tabela{margin-top:clamp(28px,4vw,44px);background:var(--bg);border:2px solid var(--mar);border-radius:var(--raio-c);box-shadow:var(--sombra);padding:clamp(10px,1.6vw,16px)}
+.cartao-tabela .tabela-rolagem{border:0;margin:0}
+.carimbo{display:inline-flex;align-items:center;gap:6px;border-radius:var(--raio);padding:4px 13px;font:700 14px/1.3 var(--f-t);transform:rotate(-2deg)}
+.carimbo.sim{background:var(--acc);color:var(--tx)}
+.carimbo.nao{border:1.5px dashed var(--mar);color:var(--tx);font-weight:600}
+.js:not(.calmo) .cartao-tabela:not(.ve) .carimbo{opacity:.25;transform:scale(1.5) rotate(-10deg)}
+.js:not(.calmo) .carimbo{transition:opacity .35s var(--curva),transform .45s cubic-bezier(.3,1.6,.5,1);transition-delay:calc(200ms + var(--i)*90ms)}
+
+/* rodapé */
+.rodape{background:var(--mar);color:var(--mar-t2);padding:40px 0 calc(110px + env(safe-area-inset-bottom,0px))}
+.rodape .envolve{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:baseline;justify-content:space-between}
+.rodape .marca{color:var(--sf)}
+.rodape p{max-width:60ch;font-size:15px}
+
+/* dica (tooltip) */
+.dica{position:fixed;z-index:50;pointer-events:none;background:var(--tx);color:var(--bg);border-radius:12px;padding:8px 12px;font:500 14px/1.35 var(--f-t);max-width:260px;opacity:0;transform:translateY(4px);transition:opacity .14s var(--curva),transform .14s var(--curva)}
+.dica.on{opacity:1;transform:none}
+.dica b{display:block;font-weight:700;font-size:16px;font-variant-numeric:tabular-nums}
+
+/* seletor de letra (só na prévia) */
+.letra{position:fixed;z-index:40;right:max(14px,env(safe-area-inset-right,0px));bottom:max(14px,env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end;background:var(--bg);border:2px solid var(--mar);border-radius:var(--raio-b);box-shadow:var(--sombra-c);padding:8px 10px;max-width:calc(100vw - 28px)}
+.letra span{font:600 12px/1.2 var(--f-t);letter-spacing:.08em;text-transform:uppercase;color:var(--t2);margin:0 4px}
+.letra button{border:0;border-radius:var(--raio);min-height:36px;padding:4px 12px;background:var(--sf);cursor:pointer;font-weight:800;font-size:15px}
+.letra button[data-l="a"]{font-family:'Bricolage Grotesque';font-stretch:92%}
+.letra button[data-l="b"]{font-family:'Familjen Grotesk';font-weight:700}
+.letra button[data-l="c"]{font-family:'Schibsted Grotesk'}
+.letra button[aria-pressed="true"]{background:var(--tx);color:var(--bg)}
+@media(max-width:520px){.letra span{display:none}.letra button{padding:4px 10px;font-size:14px}}
+
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(forced-colors:active){.barra-s,.palco-rodape i,.uso4 i.on,.pontos-volta i.cheio{forced-color-adjust:none}}
+</style>
+</head>
+<body>
+<header class="barra">
+  <div class="envolve">
+    <a class="marca" href="#topo" aria-label="Dácora">dácora<sup aria-hidden="true">®</sup></a>
+    <span class="rotulo">Área da equipe</span>
+    <span class="selo-previa">Prévia · dados de exemplo</span>
+  </div>
+</header>
+
+<main id="topo">
+  <section class="heroi">
+    <div class="envolve">
+      <p class="rotulo">Equipe Dácora</p>
+      <h1 class="disp"><span class="p" style="--i:0">Estatísticas</span> <span class="p" style="--i:1">de</span> <span class="p" style="--i:2"><span class="grifo">uso</span>.</span></h1>
+      <div class="abre">
+        <p class="lede">Quem usa cada página, quanto e se volta. Inclui se o cliente abriu o relatório do mês.</p>
+        <div class="total">
+          <span class="numero">602</span>
+          <span class="numero-legenda">visitas nos últimos 30 dias, somando as seis áreas da equipe.</span>
+          <span class="atualizado">Atualizado em 11/12/2026, 18:40.</span>
+        </div>
+      </div>
+
+      <section class="palco" aria-labelledby="t-pontos">
+        <div class="palco-cab">
+          <div>
+            <h2 class="disp" id="t-pontos">Cada ponto é uma visita.</h2>
+            <p>Os últimos 30 dias, área por área. Passe o mouse ou toque numa linha para destacar; clique no nome para ir até a área.</p>
+          </div>
+          <div class="alterna" role="group" aria-label="Arrumação dos pontos">
+            <button type="button" data-modo="area" aria-pressed="true">Por área</button>
+            <button type="button" data-modo="mistura" aria-pressed="false">Tudo junto</button>
+          </div>
+        </div>
+        <div class="campo" id="campo">
+          <canvas id="pontos" aria-hidden="true"></canvas>
+          <div class="etiquetas" id="etiquetas"></div>
+        </div>
+        <ol class="sem-js" aria-label="Visitas em 30 dias por área"><li><b>Painel de relatórios</b><span>186 visitas</span></li><li><b>Reuniões</b><span>74 visitas</span></li><li><b>Propostas</b><span>52 visitas</span></li><li><b>Dácora Fluxo</b><span>231 visitas</span></li><li><b>Painel da Black (Sant’Alberti)</b><span>38 visitas</span></li><li><b>Esta página</b><span>21 visitas</span></li></ol>
+        <p class="palco-rodape"><span><i></i>1 ponto = 1 visita</span><span><i class="l"></i>área em destaque</span></p>
+      </section>
+    </div>
+  </section>
+
+  <section class="faixa escura" aria-labelledby="t-regras">
+    <div class="envolve">
+      <p class="rotulo">Como a gente conta</p>
+      <h2 class="disp" id="t-regras">Duas regras, e só.</h2>
+      <ol class="regras">
+        <li><span class="marcador" aria-hidden="true">1</span><p>Uma visita junta as aberturas da mesma pessoa com <em>menos de 30 minutos</em> entre elas.</p></li>
+        <li><span class="marcador" aria-hidden="true">2</span><p>“Voltaram esta semana” conta quem veio <em>na semana passada</em> e voltou nesta.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <nav class="abas" aria-label="Áreas">
+    <div class="envolve"><a class="pilula" href="#area-painel-relatorios" data-alvo="area-painel-relatorios"><span class="pn">1</span>Painel de relatórios</a><a class="pilula" href="#area-reunioes" data-alvo="area-reunioes"><span class="pn">2</span>Reuniões</a><a class="pilula" href="#area-propostas" data-alvo="area-propostas"><span class="pn">3</span>Propostas</a><a class="pilula" href="#area-fluxo" data-alvo="area-fluxo"><span class="pn">4</span>Dácora Fluxo</a><a class="pilula" href="#area-painel-black" data-alvo="area-painel-black"><span class="pn">5</span>Painel da Black</a><a class="pilula" href="#area-estatisticas" data-alvo="area-estatisticas"><span class="pn">6</span>Esta página</a><a class="pilula cliente" href="#relatorio-cliente" data-alvo="relatorio-cliente">Relatório do cliente</a></div>
+  </nav>
+
+  <div class="envolve corpo" id="areas">
+    
+    <article class="area" id="area-painel-relatorios" data-area="0">
+      <header class="area-cab">
+        <span class="marcador" aria-hidden="true">1</span>
+        <h2 class="disp">Painel de relatórios</h2>
+      </header>
+      <div class="area-miolo">
+        <dl class="tiles">
+          <div class="tile"><dt>visitas em 7 dias</dt><dd class="valor">41</dd></div>
+          <div class="tile"><dt>visitas em 30 dias</dt><dd class="valor">186</dd></div>
+          <div class="tile"><dt>pessoas em 30 dias</dt><dd class="valor">5</dd></div>
+          <div class="tile tile-volta">
+          <dt>voltaram esta semana</dt>
+          <dd class="valor"><span class="grifo">4 de 5</span></dd>
+          <dd class="pontos-volta" aria-hidden="true"><i class="cheio" style="--i:0"></i><i class="cheio" style="--i:1"></i><i class="cheio" style="--i:2"></i><i class="cheio" style="--i:3"></i><i class="vazio" style="--i:4"></i></dd>
+        </div>
+        </dl>
+        <figure class="semanas-fig">
+      <figcaption><span class="rotulo">Pessoas por semana · últimas 8 semanas</span><span class="chave"><i class="ch-base"></i>semanas anteriores <i class="ch-atual"></i>esta semana</span></figcaption>
+      <div class="semanas" aria-label="Pessoas por semana, últimas 8 semanas">
+        <div class="grade-eixo" aria-hidden="true"><span class="eixo-linha" style="bottom:0%"><i>0</i></span><span class="eixo-linha" style="bottom:33.33333333333333%"><i>2</i></span><span class="eixo-linha" style="bottom:66.66666666666666%"><i>4</i></span><span class="eixo-linha" style="bottom:100%"><i>6</i></span></div>
+        <div class="colunas"><div class="col" tabindex="0" role="img" aria-label="Semana de 19/10: 4 pessoas, 38 visitas" data-dica="Semana de 19/10: 4 pessoas, 38 visitas">
+          <div class="trilho-col"><span class="barra-s" style="--i:0;height:66.66666666666666%"></span></div>
+          <small>19/10</small>
+        </div><div class="col" tabindex="0" role="img" aria-label="Semana de 26/10: 5 pessoas, 44 visitas" data-dica="Semana de 26/10: 5 pessoas, 44 visitas">
+          <div class="trilho-col"><span class="barra-s" style="--i:1;height:83.33333333333334%"></span></div>
+          <small>26/10</small>
+        </div><div class="col" tabindex="0" role="img" aria-label="Semana de 02/11: 4 pessoas, 35 visitas" data-dica="Semana de 02/11: 4 pessoas, 35 visitas">
+          <div class="trilho-col"><span class="barra-s" style="--i:2;height:66.66666666666666%"></span></div>
+          <small>02/11</small>
+        </div><div class="col" tabindex="0" role="img" aria-label="Semana de 09/11: 5 pessoas, 47 visitas" data-dica="Semana de 09/11: 5 pessoas, 47 visitas">
+          <div class="trilho-col"><span class="barra-s" style="--i:3;height:83.33333333333334%"></span></div>
+          <small>09/11</small>
+        </div><div class="col" tabindex="0" role="img" aria-label="Semana de 16/11: 5 pessoas, 42 visitas" data-dica="Semana de 16/11: 5 pessoas, 42 visitas">
+          <div class="trilho-col"><span class="barra-s" style="--i:4;height:83.33333333333334%"></span></div>
+          <small>16/11</small>
+        </div><div class="col" tabindex="0" role="img" aria-label="Semana de 23/11: 4 pessoas, 40 visitas" data-dica="Semana de 23/11: 4 pessoas, 40 visitas">
+          <div class="trilho-col"><span class="barra-s" style="--i:5;height:66.66666666666666%"></span></div>
+          <small>23/11</small>
+        </div><div class="col" tabindex="0" role="img" aria-label="Semana de 30/11: 5 pessoas, 46 visitas" data-dica="Semana de 30/11: 5 pessoas, 46 visitas">
+          <div class="trilho-col"><span class="barra-s" style="--i:6;height:83.33333333333334%"></span></div>
+          <small>30/11</small>
+        </div><div class="col atual" tabindex="0" role="img" aria-label="Semana de 07/12: 4 pessoas, 41 visitas" data-dica="Semana de 07/12: 4 pessoas, 41 visitas">
+          <div class="trilho-col"><span class="barra-s" style="--i:7;height:66.66666666666666%"><b class="valor-topo">4</b></span></div>
+          <small>07/12</small>
+        </div></div>
+      </div>
+    </figure>
+      </div>
+      <details class="quem-usa" open>
+        <summary><span>Quem usou</span> <b class="conta">5</b><i class="seta" aria-hidden="true"></i></summary>
+        <div class="tabela-rolagem">
+          <table class="tabela">
+            <thead><tr><th>Pessoa</th><th class="num">Visitas (30 dias)</th><th class="num">Dias de uso (30)</th><th class="num">Semanas de uso (últimas 4)</th><th class="num">Última visita</th></tr></thead>
+            <tbody><tr>
+              <td class="quem">ana@dacora.com.br<em class="selo-equipe">equipe</em></td>
+              <td class="num">64</td>
+              <td class="num">18</td>
+              <td class="num"><span class="uso4" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span>4 de 4</td>
+              <td class="num">11/12/2026, 17:52</td>
+            </tr><tr>
+              <td class="quem">bruno@dacora.com.br<em class="selo-equipe">equipe</em></td>
+              <td class="num">51</td>
+              <td class="num">15</td>
+              <td class="num"><span class="uso4" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span>4 de 4</td>
+              <td class="num">11/12/2026, 16:10</td>
+            </tr><tr>
+              <td class="quem">carla@dacora.com.br<em class="selo-equipe">equipe</em></td>
+              <td class="num">38</td>
+              <td class="num">12</td>
+              <td class="num"><span class="uso4" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span>4 de 4</td>
+              <td class="num">10/12/2026, 11:03</td>
+            </tr><tr>
+              <td class="quem">diego@dacora.com.br<em class="selo-equipe">equipe</em></td>
+              <td class="num">22</td>
+              <td class="num">8</td>
+              <td class="num"><span class="uso4" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i></span>3 de 4</td>
+              <td class="num">09/12/2026, 15:27</td>
+            </tr><tr>
+              <td class="quem">elisa@dacora.com.br<em class="selo-equipe">equipe</em></td>
+              <td class="num">11</td>
+              <td class="num">5</td>
+              <td class="num"><span class="uso4" aria-hidden="true"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i></span>2 de 4</td>
+              <td class="num">03/12/2026, 10:48</td>
+            </tr></tbody>
+          </table>
+        </div>
+      </details>
+    </article>
+    <article class="area" id="area-reunioes" data-area="1">
+      <header class="area-cab">
+        <span class="marcador" aria-hidden="true">2</span>
+        <h2 class="disp">Reuniões</h2>
+      </header>
+      <div class="area-miolo">
+        <dl class="tiles">
+          <div class="tile"><dt>visitas em 7 dias</dt><dd class="valor">19</dd></div>
+          <div class="tile"><dt>visitas em 30 dias</dt><dd class="valor">74</dd></div>
+          <div class="tile"><dt>pessoas em 30 dias</dt><dd class="valor">11</dd></div>
+          <div class="tile tile-volta">
+          <dt>voltaram esta semana</dt>
+          <dd class="valor"><span class="grifo">4 de 7</span></dd>
+          <dd class="pontos-volta" aria-hidden="true"><i class="cheio" style="--i:0"></i><i class="cheio" style="--i:1"></i><i class="cheio" style="--i:2"></i><i class="cheio" style="--i:3"></i><i class="vazio" style="--i:4"></i><i class="vazio" style="--i:5"></i><i class="vazio" style="--i:6"></i></dd>
+        </div>
+        </dl>
+        <figure class="semanas-fig">
+      <figcaption><span class="rotulo">Pessoas por semana · últimas 8 semanas</span><span class="chave"><i class="ch-base"></i>semanas anteriores <i class="ch-atual"></i>esta semana</span></figcaption>
+      <div class="semanas" aria-label="Pessoas por semana, últimas 8 semanas">
+        <div class="grade-eixo" aria-hidden="true"><span class="eixo-linha" style="bottom:0%"><i>0</i></span><span class="eixo-linha" style="bottom:25%"><i>2</i></span><span class="eixo-linha" style="bottom:50%"><i>4</i></span><span class="eixo-linha" style="bottom:75%"><i>6</i></span><span class="eixo-linha" style="bottom:100%"><i>8</i></span></div>
+        <div class="colunas"><div class="col" tabindex="0" role="img" aria-label="Semana de 19/10: 3 pessoas, 9 visitas" data-dica="Semana de 19/10: 3 pessoas, 9 visitas">
+          <div class="trilho-col"><span class="barra-s" style="--i:0;height:37.5%"></span></div>
+          <small>19/10</small>
+        </div><div class="col" tabindex="0" role="img" aria-label="Semana de 26/10: 6 pessoas, 17 visitas" data-dica="Semana de 26/10: 6 pessoas, 17 visitas">
+          <div class="trilho-col"><span class="barra-s" style="--i:1;height:75%"></span></div>
+          <small>26/10</small>
+        </div><div class="col" tabindex="0" role="img" aria-label="Semana de 02/11: 4 pessoas, 11 visitas" data-dica="Semana de 02/11: 4 pessoas, 11 visitas">
+          <div class="trilho-col"><span class="barra-s" style="--i:2;height:50%"></span></div>
+          <small>02/11</small>
+        </div><div class="col" tabindex="0" role="img" aria-label="Semana de 09/11: 7 pessoas, 20 visitas" data-dica="Semana de 09/11: 7 pessoas, 20 visitas">
+          <div class="trilho-col"><span class="barra-s" style="--i:3;height:87.5%"></span></div>
+          <small>09/11</small>
+        </div><div class="col" tabindex="0" role="img" aria-label="Semana de 16/11: 5 pessoas, 14 visitas" data-dica="Semana de 16/11: 5 pessoas, 14 visitas">
+          <div class="trilho-col"><span class="barra-s" style="--i:4;height:62.5%"></span></div>
+          <small>16/11</small>
+        </div><div class="col" tabindex="0" role="img" aria-label="Semana de 23/11: 8 pessoas, 22 visitas" data-dica="Semana de 23/11: 8 pessoas, 22 visitas">
+          <div class="trilho-col"><span class="barra-s" style="--i:5;height:100%"></span></div>
+          <small>23/11</small>
+        </div><div class="col" tabindex="0" role="img" aria-label="Semana de 30/11: 7 pessoas, 19 visitas" data-dica="Semana de 30/11: 7 pessoas, 19 visitas">
+          <div class="trilho-col"><span class="barra-s" style="--i:6;height:87.5%"></span></div>
+          <small>30/11</small>
+        </div><div class="col atual" tabindex="0" role="img" aria-label="Semana de 07/12: 6 pessoas, 19 visitas" data-dica="Semana de 07/12: 6 pessoas, 19 visitas">
+          <div class="trilho-col"><span class="barra-s" style="--i:7;height:75%"><b class="valor-topo">6</b></span></div>
+          <small>07/12</small>
+        </div></div>
+      </div>
+    </figure>
+      </div>
+      <details class="quem-usa" >
+        <summary><span>Quem usou</span> <b class="conta">11</b><i class="seta" aria-hidden="true"></i></summary>
+        <div class="tabela-rolagem">
+          <table class="tabela">
+            <thead><tr><th>Pessoa</th><th class="num">Visitas (30 dias)</th><th class="num">Dias de uso (30)</th><th class="num">Semanas de uso (últimas 4)</th><th class="num">Última visita</th></tr></thead>
+            <tbody><tr>
+              <td class="quem">ana@dacora.com.br<em class="selo-equipe">equipe</em></td>
+              <td class="num">12</td>
+              <td class="num">9</td>
+              <td class="num"><span class="uso4" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span>4 de 4</td>
+              <td class="num">11/12/2026, 14:02</td>
+            </tr><tr>
+              <td class="quem">bruno@dacora.com.br<em class="selo-equipe">equipe</em></td>
+              <td class="num">9</td>
+              <td class="num">7</td>
+              <td class="num"><span class="uso4" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span>4 de 4</td>
+              <td class="num">10/12/2026, 09:31</td>
+            </tr><tr>
+              <td class="quem">contato@padariatrigobom.com.br</td>
+              <td class="num">8</td>
+              <td class="num">4</td>
+              <td class="num"><span class="uso4" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i></span>3 de 4</td>
+              <td class="num">11/12/2026, 10:15</td>
+            </tr><tr>
+              <td class="quem">financeiro@oticahorizonte.com.br</td>
+              <td class="num">7</td>
+              <td class="num">4</td>
+              <td class="num"><span class="uso4" aria-hidden="true"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i></span>2 de 4</td>
+              <td class="num">09/12/2026, 16:44</td>
+            </tr><tr>
+              <td class="quem">diretoria@escolapequenopasso.com.br</td>
+              <td class="num">7</td>
+              <td class="num">3</td>
+              <td class="num"><span class="uso4" aria-hidden="true"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i></span>2 de 4</td>
+              <td class="num">08/12/2026, 08:20</td>
+            </tr><tr>
+              <td class="quem">carla@dacora.com.br<em class="selo-equipe">equipe</em></td>
+              <td class="num">6</td>
+              <td class="num">5</td>
+              <td class="num"><span class="uso4" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i></span>3 de 4</td>
+              <td class="num">11/12/2026, 11:37</td>
+            </tr><tr>
+              <td class="quem">marcos@construtorabasealta.com.br</td>
+              <td class="num">6</td>
+              <td class="num">3</td>
+              <td class="num"><span class="uso4" aria-hidden="true"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i></span>2 de 4</td>
+              <td class="num">10/12/2026, 18:02</td>
+            </tr><tr>
+              <td class="quem">comercial@clinicavilasol.com.br</td>
+              <td class="num">6</td>
+              <td class="num">2</td>
+              <td class="num"><span class="uso4" aria-hidden="true"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i></span>2 de 4</td>
+              <td class="num">04/12/2026, 13:10</td>
+            </tr><tr>
+              <td class="quem">julia@petmundo.com.br</td>
+              <td class="num">5</td>
+              <td class="num">3</td>
+              <td class="num"><span class="uso4" aria-hidden="true"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i></span>2 de 4</td>
+              <td class="num">07/12/2026, 19:55</td>
+            </tr><tr>
+              <td class="quem">rh@portofirme.com.br</td>
+              <td class="num">4</td>
+              <td class="num">2</td>
+              <td class="num"><span class="uso4" aria-hidden="true"><i class="on"></i><i class=""></i><i class=""></i><i class=""></i></span>1 de 4</td>
+              <td class="num">02/12/2026, 09:05</td>
+            </tr><tr>
+              <td class="quem">diego@dacora.com.br<em class="selo-equipe">equipe</em></td>
+              <td class="num">4</td>
+              <td class="num">3</td>
+              <td class="num"><span class="uso4" aria-hidden="true"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i></span>2 de 4</td>
+              <td class="num">05/12/2026, 15:12</td>
+            </tr></tbody>
+          </table>
+        </div>
+      </details>
+    </article>
+    <article class="area" id="area-propostas" data-area="2">
+      <header class="area-cab">
+        <span class="marcador" aria-hidden="true">3</span>
+        <h2 class="disp">Propostas</h2>
+      </header>
+      <div class="area-miolo">
+        <dl class="tiles">
+          <div class="tile"><dt>visitas em 7 dias</dt><dd class="valor">9</dd></div>
+          <div class="tile"><dt>visitas em 30 dias</dt><dd class="valor">52</dd></div>
+          <div class="tile"><dt>pessoas em 30 dias</dt><dd class="valor">3</dd></div>
+          <div class="tile tile-volta">
+          <dt>voltaram esta semana</dt>
+          <dd class="valor"><span class="grifo">2 de 3</span></dd>
+          <dd class="pontos-volta" aria-hidden="true"><i class="cheio" style="--i:0"></i><i class="cheio" style="--i:1"></i><i class="vazio" style="--i:2"></i></dd>
+        </div>
+        </dl>
+        <figure class="semanas-fig">
+      <figcaption><span class="rotulo">Pessoas por semana · últimas 8 semanas</span><span class="chave"><i class="ch-base"></i>semanas anteriores <i class="ch-atual"></i>esta semana</span></figcaption>
+      <div class="semanas" aria-label="Pessoas por semana, últimas 8 semanas">
+        <div class="grade-eixo" aria-hidden="true"><span class="eixo-linha" style="bottom:0%"><i>0</i></span><span class="eixo-linha" style="bottom:33.33333333333333%"><i>1</i></span><span class="eixo-linha" style="bottom:66.66666666666666%"><i>2</i></span><span class="eixo-linha" style="bottom:100%"><i>3</i></span></div>
+        <div class="colunas"><div class="col" tabindex="0" role="img" aria-label="Semana de 19/10: 2 pessoas, 8 visitas" data-dica="Semana de 19/10: 2 pessoas, 8 visitas">
+          <div class="trilho-col"><span class="barra-s" style="--i:0;height:66.66666666666666%"></span></div>
+          <small>19/10</small>
+        </div><div class="col" tabindex="0" role="img" aria-label="Semana de 26/10: 3 pessoas, 13 visitas" data-dica="Semana de 26/10: 3 pessoas, 13 visitas">
+          <div class="trilho-col"><span class="barra-s" style="--i:1;height:100%"></span></div>
+          <small>26/10</small>
+        </div><div class="col" tabindex="0" role="img" aria-label="Semana de 02/11: 2 pessoas, 9 visitas" data-dica="Semana de 02/11: 2 pessoas, 9 visitas">
+          <div class="trilho-col"><span class="barra-s" style="--i:2;height:66.66666666666666%"></span></div>
+          <small>02/11</small>
+        </div><div class="col" tabindex="0" role="img" aria-label="Semana de 09/11: 3 pessoas, 14 visitas" data-dica="Semana de 09/11: 3 pessoas, 14 visitas">
+          <div class="trilho-col"><span class="barra-s" style="--i:3;height:100%"></span></div>
+          <small>09/11</small>
+        </div><div class="col" tabindex="0" role="img" aria-label="Semana de 16/11: 3 pessoas, 12 visitas" data-dica="Semana de 16/11: 3 pessoas, 12 visitas">
+          <div class="trilho-col"><span class="barra-s" style="--i:4;height:100%"></span></div>
+          <small>16/11</small>
+        </div><div class="col" tabindex="0" role="img" aria-label="Semana de 23/11: 2 pessoas, 10 visitas" data-dica="Semana de 23/11: 2 pessoas, 10 visitas">
+          <div class="trilho-col"><span class="barra-s" style="--i:5;height:66.66666666666666%"></span></div>
+          <small>23/11</small>
+        </div><div class="col" tabindex="0" role="img" aria-label="Semana de 30/11: 3 pessoas, 15 visitas" data-dica="Semana de 30/11: 3 pessoas, 15 visitas">
+          <div class="trilho-col"><span class="barra-s" style="--i:6;height:100%"></span></div>
+          <small>30/11</small>
+        </div><div class="col atual" tabindex="0" role="img" aria-label="Semana de 07/12: 2 pessoas, 9 visitas" data-dica="Semana de 07/12: 2 pessoas, 9 visitas">
+          <div class="trilho-col"><span class="barra-s" style="--i:7;height:66.66666666666666%"><b class="valor-topo">2</b></span></div>
+          <small>07/12</small>
+        </div></div>
+      </div>
+    </figure>
+      </div>
+      <details class="quem-usa" >
+        <summary><span>Quem usou</span> <b class="conta">3</b><i class="seta" aria-hidden="true"></i></summary>
+        <div class="tabela-rolagem">
+          <table class="tabela">
+            <thead><tr><th>Pessoa</th><th class="num">Visitas (30 dias)</th><th class="num">Dias de uso (30)</th><th class="num">Semanas de uso (últimas 4)</th><th class="num">Última visita</th></tr></thead>
+            <tbody><tr>
+              <td class="quem">ana@dacora.com.br<em class="selo-equipe">equipe</em></td>
+              <td class="num">24</td>
+              <td class="num">11</td>
+              <td class="num"><span class="uso4" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span>4 de 4</td>
+              <td class="num">11/12/2026, 12:40</td>
+            </tr><tr>
+              <td class="quem">bruno@dacora.com.br<em class="selo-equipe">equipe</em></td>
+              <td class="num">19</td>
+              <td class="num">9</td>
+              <td class="num"><span class="uso4" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span>4 de 4</td>
+              <td class="num">10/12/2026, 17:18</td>
+            </tr><tr>
+              <td class="quem">carla@dacora.com.br<em class="selo-equipe">equipe</em></td>
+              <td class="num">9</td>
+              <td class="num">4</td>
+              <td class="num"><span class="uso4" aria-hidden="true"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i></span>2 de 4</td>
+              <td class="num">04/12/2026, 10:02</td>
+            </tr></tbody>
+          </table>
+        </div>
+      </details>
+    </article>
+    <article class="area" id="area-fluxo" data-area="3">
+      <header class="area-cab">
+        <span class="marcador" aria-hidden="true">4</span>
+        <h2 class="disp">Dácora Fluxo</h2>
+      </header>
+      <div class="area-miolo">
+        <dl class="tiles">
+          <div class="tile"><dt>visitas em 7 dias</dt><dd class="valor">58</dd></div>
+          <div class="tile"><dt>visitas em 30 dias</dt><dd class="valor">231</dd></div>
+          <div class="tile"><dt>pessoas em 30 dias</dt><dd class="valor">9</dd></div>
+          <div class="tile tile-volta">
+          <dt>voltaram esta semana</dt>
+          <dd class="valor"><span class="grifo">7 de 8</span></dd>
+          <dd class="pontos-volta" aria-hidden="true"><i class="cheio" style="--i:0"></i><i class="cheio" style="--i:1"></i><i class="cheio" style="--i:2"></i><i class="cheio" style="--i:3"></i><i class="cheio" style="--i:4"></i><i class="cheio" style="--i:5"></i><i class="cheio" style="--i:6"></i><i class="vazio" style="--i:7"></i></dd>
+        </div>
+        </dl>
+        <figure class="semanas-fig">
+      <figcaption><span class="rotulo">Pessoas por semana · últimas 8 semanas</span><span class="chave"><i class="ch-base"></i>semanas anteriores <i class="ch-atual"></i>esta semana</span></figcaption>
+      <div class="semanas" aria-label="Pessoas por semana, últimas 8 semanas">
+        <div class="grade-eixo" aria-hidden="true"><span class="eixo-linha" style="bottom:0%"><i>0</i></span><span class="eixo-linha" style="bottom:50%"><i>5</i></span><span class="eixo-linha" style="bottom:100%"><i>10</i></span></div>
+        <div class="colunas"><div class="col" tabindex="0" role="img" aria-label="Semana de 19/10: 6 pessoas, 44 visitas" data-dica="Semana de 19/10: 6 pessoas, 44 visitas">
+          <div class="trilho-col"><span class="barra-s" style="--i:0;height:60%"></span></div>
+          <small>19/10</small>
+        </div><div class="col" tabindex="0" role="img" aria-label="Semana de 26/10: 7 pessoas, 51 visitas" data-dica="Semana de 26/10: 7 pessoas, 51 visitas">
+          <div class="trilho-col"><span class="barra-s" style="--i:1;height:70%"></span></div>
+          <small>26/10</small>
+        </div><div class="col" tabindex="0" role="img" aria-label="Semana de 02/11: 7 pessoas, 49 visitas" data-dica="Semana de 02/11: 7 pessoas, 49 visitas">
+          <div class="trilho-col"><span class="barra-s" style="--i:2;height:70%"></span></div>
+          <small>02/11</small>
+        </div><div class="col" tabindex="0" role="img" aria-label="Semana de 09/11: 8 pessoas, 56 visitas" data-dica="Semana de 09/11: 8 pessoas, 56 visitas">
+          <div class="trilho-col"><span class="barra-s" style="--i:3;height:80%"></span></div>
+          <small>09/11</small>
+        </div><div class="col" tabindex="0" role="img" aria-label="Semana de 16/11: 7 pessoas, 52 visitas" data-dica="Semana de 16/11: 7 pessoas, 52 visitas">
+          <div class="trilho-col"><span class="barra-s" style="--i:4;height:70%"></span></div>
+          <small>16/11</small>
+        </div><div class="col" tabindex="0" role="img" aria-label="Semana de 23/11: 9 pessoas, 61 visitas" data-dica="Semana de 23/11: 9 pessoas, 61 visitas">
+          <div class="trilho-col"><span class="barra-s" style="--i:5;height:90%"></span></div>
+          <small>23/11</small>
+        </div><div class="col" tabindex="0" role="img" aria-label="Semana de 30/11: 8 pessoas, 57 visitas" data-dica="Semana de 30/11: 8 pessoas, 57 visitas">
+          <div class="trilho-col"><span class="barra-s" style="--i:6;height:80%"></span></div>
+          <small>30/11</small>
+        </div><div class="col atual" tabindex="0" role="img" aria-label="Semana de 07/12: 7 pessoas, 58 visitas" data-dica="Semana de 07/12: 7 pessoas, 58 visitas">
+          <div class="trilho-col"><span class="barra-s" style="--i:7;height:70%"><b class="valor-topo">7</b></span></div>
+          <small>07/12</small>
+        </div></div>
+      </div>
+    </figure>
+      </div>
+      <details class="quem-usa" >
+        <summary><span>Quem usou</span> <b class="conta">9</b><i class="seta" aria-hidden="true"></i></summary>
+        <div class="tabela-rolagem">
+          <table class="tabela">
+            <thead><tr><th>Pessoa</th><th class="num">Visitas (30 dias)</th><th class="num">Dias de uso (30)</th><th class="num">Semanas de uso (últimas 4)</th><th class="num">Última visita</th></tr></thead>
+            <tbody><tr>
+              <td class="quem">ana@dacora.com.br<em class="selo-equipe">equipe</em></td>
+              <td class="num">48</td>
+              <td class="num">20</td>
+              <td class="num"><span class="uso4" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span>4 de 4</td>
+              <td class="num">11/12/2026, 18:31</td>
+            </tr><tr>
+              <td class="quem">bruno@dacora.com.br<em class="selo-equipe">equipe</em></td>
+              <td class="num">41</td>
+              <td class="num">19</td>
+              <td class="num"><span class="uso4" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span>4 de 4</td>
+              <td class="num">11/12/2026, 17:05</td>
+            </tr><tr>
+              <td class="quem">carla@dacora.com.br<em class="selo-equipe">equipe</em></td>
+              <td class="num">37</td>
+              <td class="num">17</td>
+              <td class="num"><span class="uso4" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span>4 de 4</td>
+              <td class="num">11/12/2026, 16:48</td>
+            </tr><tr>
+              <td class="quem">diego@dacora.com.br<em class="selo-equipe">equipe</em></td>
+              <td class="num">29</td>
+              <td class="num">14</td>
+              <td class="num"><span class="uso4" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span>4 de 4</td>
+              <td class="num">11/12/2026, 09:22</td>
+            </tr><tr>
+              <td class="quem">elisa@dacora.com.br<em class="selo-equipe">equipe</em></td>
+              <td class="num">22</td>
+              <td class="num">11</td>
+              <td class="num"><span class="uso4" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i></span>3 de 4</td>
+              <td class="num">10/12/2026, 14:15</td>
+            </tr><tr>
+              <td class="quem">atendimento@padariatrigobom.com.br</td>
+              <td class="num">19</td>
+              <td class="num">12</td>
+              <td class="num"><span class="uso4" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span>4 de 4</td>
+              <td class="num">11/12/2026, 18:12</td>
+            </tr><tr>
+              <td class="quem">loja@petmundo.com.br</td>
+              <td class="num">15</td>
+              <td class="num">9</td>
+              <td class="num"><span class="uso4" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i></span>3 de 4</td>
+              <td class="num">11/12/2026, 11:50</td>
+            </tr><tr>
+              <td class="quem">recepcao@clinicavilasol.com.br</td>
+              <td class="num">12</td>
+              <td class="num">8</td>
+              <td class="num"><span class="uso4" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i></span>3 de 4</td>
+              <td class="num">09/12/2026, 08:57</td>
+            </tr><tr>
+              <td class="quem">vendas@oticahorizonte.com.br</td>
+              <td class="num">8</td>
+              <td class="num">5</td>
+              <td class="num"><span class="uso4" aria-hidden="true"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i></span>2 de 4</td>
+              <td class="num">06/12/2026, 10:33</td>
+            </tr></tbody>
+          </table>
+        </div>
+      </details>
+    </article>
+    <article class="area" id="area-painel-black" data-area="4">
+      <header class="area-cab">
+        <span class="marcador" aria-hidden="true">5</span>
+        <h2 class="disp">Painel da Black (Sant’Alberti)</h2>
+      </header>
+      <div class="area-miolo">
+        <dl class="tiles">
+          <div class="tile"><dt>visitas em 7 dias</dt><dd class="valor">6</dd></div>
+          <div class="tile"><dt>visitas em 30 dias</dt><dd class="valor">38</dd></div>
+          <div class="tile"><dt>pessoas em 30 dias</dt><dd class="valor">6</dd></div>
+          <div class="tile tile-volta">
+          <dt>voltaram esta semana</dt>
+          <dd class="valor"><span class="grifo">1 de 4</span></dd>
+          <dd class="pontos-volta" aria-hidden="true"><i class="cheio" style="--i:0"></i><i class="vazio" style="--i:1"></i><i class="vazio" style="--i:2"></i><i class="vazio" style="--i:3"></i></dd>
+        </div>
+        </dl>
+        <figure class="semanas-fig">
+      <figcaption><span class="rotulo">Pessoas por semana · últimas 8 semanas</span><span class="chave"><i class="ch-base"></i>semanas anteriores <i class="ch-atual"></i>esta semana</span></figcaption>
+      <div class="semanas" aria-label="Pessoas por semana, últimas 8 semanas">
+        <div class="grade-eixo" aria-hidden="true"><span class="eixo-linha" style="bottom:0%"><i>0</i></span><span class="eixo-linha" style="bottom:25%"><i>1</i></span><span class="eixo-linha" style="bottom:50%"><i>2</i></span><span class="eixo-linha" style="bottom:75%"><i>3</i></span><span class="eixo-linha" style="bottom:100%"><i>4</i></span></div>
+        <div class="colunas"><div class="col" tabindex="0" role="img" aria-label="Semana de 19/10: 0 pessoas, 0 visitas" data-dica="Semana de 19/10: 0 pessoas, 0 visitas">
+          <div class="trilho-col"><span class="zero">0</span></div>
+          <small>19/10</small>
+        </div><div class="col" tabindex="0" role="img" aria-label="Semana de 26/10: 0 pessoas, 0 visitas" data-dica="Semana de 26/10: 0 pessoas, 0 visitas">
+          <div class="trilho-col"><span class="zero">0</span></div>
+          <small>26/10</small>
+        </div><div class="col" tabindex="0" role="img" aria-label="Semana de 02/11: 1 pessoa, 2 visitas" data-dica="Semana de 02/11: 1 pessoa, 2 visitas">
+          <div class="trilho-col"><span class="barra-s" style="--i:2;height:25%"></span></div>
+          <small>02/11</small>
+        </div><div class="col" tabindex="0" role="img" aria-label="Semana de 09/11: 2 pessoas, 5 visitas" data-dica="Semana de 09/11: 2 pessoas, 5 visitas">
+          <div class="trilho-col"><span class="barra-s" style="--i:3;height:50%"></span></div>
+          <small>09/11</small>
+        </div><div class="col" tabindex="0" role="img" aria-label="Semana de 16/11: 3 pessoas, 9 visitas" data-dica="Semana de 16/11: 3 pessoas, 9 visitas">
+          <div class="trilho-col"><span class="barra-s" style="--i:4;height:75%"></span></div>
+          <small>16/11</small>
+        </div><div class="col" tabindex="0" role="img" aria-label="Semana de 23/11: 4 pessoas, 10 visitas" data-dica="Semana de 23/11: 4 pessoas, 10 visitas">
+          <div class="trilho-col"><span class="barra-s" style="--i:5;height:100%"></span></div>
+          <small>23/11</small>
+        </div><div class="col" tabindex="0" role="img" aria-label="Semana de 30/11: 4 pessoas, 10 visitas" data-dica="Semana de 30/11: 4 pessoas, 10 visitas">
+          <div class="trilho-col"><span class="barra-s" style="--i:6;height:100%"></span></div>
+          <small>30/11</small>
+        </div><div class="col atual" tabindex="0" role="img" aria-label="Semana de 07/12: 3 pessoas, 6 visitas" data-dica="Semana de 07/12: 3 pessoas, 6 visitas">
+          <div class="trilho-col"><span class="barra-s" style="--i:7;height:75%"><b class="valor-topo">3</b></span></div>
+          <small>07/12</small>
+        </div></div>
+      </div>
+    </figure>
+      </div>
+      <details class="quem-usa" >
+        <summary><span>Quem usou</span> <b class="conta">6</b><i class="seta" aria-hidden="true"></i></summary>
+        <div class="tabela-rolagem">
+          <table class="tabela">
+            <thead><tr><th>Pessoa</th><th class="num">Visitas (30 dias)</th><th class="num">Dias de uso (30)</th><th class="num">Semanas de uso (últimas 4)</th><th class="num">Última visita</th></tr></thead>
+            <tbody><tr>
+              <td class="quem">Navegador sem login (a3f9)</td>
+              <td class="num">14</td>
+              <td class="num">9</td>
+              <td class="num"><span class="uso4" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i></span>3 de 4</td>
+              <td class="num">11/12/2026, 08:14</td>
+            </tr><tr>
+              <td class="quem">Navegador sem login (7c21)</td>
+              <td class="num">9</td>
+              <td class="num">6</td>
+              <td class="num"><span class="uso4" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i></span>3 de 4</td>
+              <td class="num">10/12/2026, 21:40</td>
+            </tr><tr>
+              <td class="quem">Navegador sem login (e04b)</td>
+              <td class="num">6</td>
+              <td class="num">4</td>
+              <td class="num"><span class="uso4" aria-hidden="true"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i></span>2 de 4</td>
+              <td class="num">08/12/2026, 07:55</td>
+            </tr><tr>
+              <td class="quem">Navegador sem login (19d2)</td>
+              <td class="num">4</td>
+              <td class="num">3</td>
+              <td class="num"><span class="uso4" aria-hidden="true"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i></span>2 de 4</td>
+              <td class="num">01/12/2026, 19:02</td>
+            </tr><tr>
+              <td class="quem">Navegador sem login (b6a0)</td>
+              <td class="num">3</td>
+              <td class="num">2</td>
+              <td class="num"><span class="uso4" aria-hidden="true"><i class="on"></i><i class=""></i><i class=""></i><i class=""></i></span>1 de 4</td>
+              <td class="num">28/11/2026, 12:30</td>
+            </tr><tr>
+              <td class="quem">Navegador sem login (52ff)</td>
+              <td class="num">2</td>
+              <td class="num">1</td>
+              <td class="num"><span class="uso4" aria-hidden="true"><i class="on"></i><i class=""></i><i class=""></i><i class=""></i></span>1 de 4</td>
+              <td class="num">27/11/2026, 23:11</td>
+            </tr></tbody>
+          </table>
+        </div>
+      </details>
+    </article>
+    <article class="area" id="area-estatisticas" data-area="5">
+      <header class="area-cab">
+        <span class="marcador" aria-hidden="true">6</span>
+        <h2 class="disp">Esta página</h2>
+      </header>
+      <div class="area-miolo">
+        <dl class="tiles">
+          <div class="tile"><dt>visitas em 7 dias</dt><dd class="valor">5</dd></div>
+          <div class="tile"><dt>visitas em 30 dias</dt><dd class="valor">21</dd></div>
+          <div class="tile"><dt>pessoas em 30 dias</dt><dd class="valor">3</dd></div>
+          <div class="tile tile-volta">
+          <dt>voltaram esta semana</dt>
+          <dd class="valor"><span class="grifo">2 de 3</span></dd>
+          <dd class="pontos-volta" aria-hidden="true"><i class="cheio" style="--i:0"></i><i class="cheio" style="--i:1"></i><i class="vazio" style="--i:2"></i></dd>
+        </div>
+        </dl>
+        <figure class="semanas-fig">
+      <figcaption><span class="rotulo">Pessoas por semana · últimas 8 semanas</span><span class="chave"><i class="ch-base"></i>semanas anteriores <i class="ch-atual"></i>esta semana</span></figcaption>
+      <div class="semanas" aria-label="Pessoas por semana, últimas 8 semanas">
+        <div class="grade-eixo" aria-hidden="true"><span class="eixo-linha" style="bottom:0%"><i>0</i></span><span class="eixo-linha" style="bottom:33.33333333333333%"><i>1</i></span><span class="eixo-linha" style="bottom:66.66666666666666%"><i>2</i></span><span class="eixo-linha" style="bottom:100%"><i>3</i></span></div>
+        <div class="colunas"><div class="col" tabindex="0" role="img" aria-label="Semana de 19/10: 0 pessoas, 0 visitas" data-dica="Semana de 19/10: 0 pessoas, 0 visitas">
+          <div class="trilho-col"><span class="zero">0</span></div>
+          <small>19/10</small>
+        </div><div class="col" tabindex="0" role="img" aria-label="Semana de 26/10: 0 pessoas, 0 visitas" data-dica="Semana de 26/10: 0 pessoas, 0 visitas">
+          <div class="trilho-col"><span class="zero">0</span></div>
+          <small>26/10</small>
+        </div><div class="col" tabindex="0" role="img" aria-label="Semana de 02/11: 0 pessoas, 0 visitas" data-dica="Semana de 02/11: 0 pessoas, 0 visitas">
+          <div class="trilho-col"><span class="zero">0</span></div>
+          <small>02/11</small>
+        </div><div class="col" tabindex="0" role="img" aria-label="Semana de 09/11: 0 pessoas, 0 visitas" data-dica="Semana de 09/11: 0 pessoas, 0 visitas">
+          <div class="trilho-col"><span class="zero">0</span></div>
+          <small>09/11</small>
+        </div><div class="col" tabindex="0" role="img" aria-label="Semana de 16/11: 1 pessoa, 2 visitas" data-dica="Semana de 16/11: 1 pessoa, 2 visitas">
+          <div class="trilho-col"><span class="barra-s" style="--i:4;height:33.33333333333333%"></span></div>
+          <small>16/11</small>
+        </div><div class="col" tabindex="0" role="img" aria-label="Semana de 23/11: 2 pessoas, 4 visitas" data-dica="Semana de 23/11: 2 pessoas, 4 visitas">
+          <div class="trilho-col"><span class="barra-s" style="--i:5;height:66.66666666666666%"></span></div>
+          <small>23/11</small>
+        </div><div class="col" tabindex="0" role="img" aria-label="Semana de 30/11: 3 pessoas, 9 visitas" data-dica="Semana de 30/11: 3 pessoas, 9 visitas">
+          <div class="trilho-col"><span class="barra-s" style="--i:6;height:100%"></span></div>
+          <small>30/11</small>
+        </div><div class="col atual" tabindex="0" role="img" aria-label="Semana de 07/12: 2 pessoas, 5 visitas" data-dica="Semana de 07/12: 2 pessoas, 5 visitas">
+          <div class="trilho-col"><span class="barra-s" style="--i:7;height:66.66666666666666%"><b class="valor-topo">2</b></span></div>
+          <small>07/12</small>
+        </div></div>
+      </div>
+    </figure>
+      </div>
+      <details class="quem-usa" >
+        <summary><span>Quem usou</span> <b class="conta">3</b><i class="seta" aria-hidden="true"></i></summary>
+        <div class="tabela-rolagem">
+          <table class="tabela">
+            <thead><tr><th>Pessoa</th><th class="num">Visitas (30 dias)</th><th class="num">Dias de uso (30)</th><th class="num">Semanas de uso (últimas 4)</th><th class="num">Última visita</th></tr></thead>
+            <tbody><tr>
+              <td class="quem">ana@dacora.com.br<em class="selo-equipe">equipe</em></td>
+              <td class="num">11</td>
+              <td class="num">7</td>
+              <td class="num"><span class="uso4" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i></span>3 de 4</td>
+              <td class="num">11/12/2026, 18:40</td>
+            </tr><tr>
+              <td class="quem">bruno@dacora.com.br<em class="selo-equipe">equipe</em></td>
+              <td class="num">6</td>
+              <td class="num">4</td>
+              <td class="num"><span class="uso4" aria-hidden="true"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i></span>2 de 4</td>
+              <td class="num">10/12/2026, 08:12</td>
+            </tr><tr>
+              <td class="quem">carla@dacora.com.br<em class="selo-equipe">equipe</em></td>
+              <td class="num">4</td>
+              <td class="num">3</td>
+              <td class="num"><span class="uso4" aria-hidden="true"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i></span>2 de 4</td>
+              <td class="num">07/12/2026, 17:26</td>
+            </tr></tbody>
+          </table>
+        </div>
+      </details>
+    </article>
+  </div>
+
+  <section class="faixa cor" id="relatorio-cliente" aria-labelledby="t-cliente">
+    <div class="envolve">
+      <div class="cliente-topo">
+        <div>
+          <p class="rotulo">Relatório do cliente (link do mensal)</p>
+          <h2 class="disp" id="t-cliente">O cliente abriu o relatório do mês?</h2>
+        </div>
+        <div class="placar">
+          <span class="numero">7 de 9</span>
+          <p>clientes já abriram o relatório de novembro.</p>
+        </div>
+      </div>
+      <p class="legenda">Aberturas da equipe (prévia) ficam à parte e não contam como “o cliente abriu”. Cada navegador diferente do cliente conta como um.</p>
+      <div class="cartao-tabela">
+        <div class="tabela-rolagem">
+          <table class="tabela">
+            <thead><tr><th>Cliente</th><th class="num">Mês</th><th>O cliente abriu?</th><th class="num">Aberturas do cliente</th><th class="num">Navegadores</th><th class="num">Primeira</th><th class="num">Última</th><th class="num">Prévias da equipe</th></tr></thead>
+            <tbody><tr>
+            <td class="quem">Construtora Base Alta</td>
+            <td class="num">11/2026</td>
+            <td><strong class="carimbo sim" style="--i:0"><span aria-hidden="true">✓</span> Sim</strong></td>
+            <td class="num">6</td>
+            <td class="num">3</td>
+            <td class="num">02/12/2026, 14:20</td>
+            <td class="num">10/12/2026, 08:55</td>
+            <td class="num">4</td>
+          </tr><tr>
+            <td class="quem">Mercado Bom Preço</td>
+            <td class="num">11/2026</td>
+            <td><strong class="carimbo sim" style="--i:1"><span aria-hidden="true">✓</span> Sim</strong></td>
+            <td class="num">5</td>
+            <td class="num">2</td>
+            <td class="num">02/12/2026, 18:03</td>
+            <td class="num">09/12/2026, 07:41</td>
+            <td class="num">2</td>
+          </tr><tr>
+            <td class="quem">Padaria Trigo Bom</td>
+            <td class="num">11/2026</td>
+            <td><strong class="carimbo sim" style="--i:2"><span aria-hidden="true">✓</span> Sim</strong></td>
+            <td class="num">4</td>
+            <td class="num">2</td>
+            <td class="num">03/12/2026, 09:14</td>
+            <td class="num">08/12/2026, 19:40</td>
+            <td class="num">3</td>
+          </tr><tr>
+            <td class="quem">Clínica Vila Sol</td>
+            <td class="num">11/2026</td>
+            <td><strong class="carimbo sim" style="--i:3"><span aria-hidden="true">✓</span> Sim</strong></td>
+            <td class="num">3</td>
+            <td class="num">2</td>
+            <td class="num">03/12/2026, 08:40</td>
+            <td class="num">09/12/2026, 12:05</td>
+            <td class="num">2</td>
+          </tr><tr>
+            <td class="quem">Ótica Horizonte</td>
+            <td class="num">11/2026</td>
+            <td><strong class="carimbo sim" style="--i:4"><span aria-hidden="true">✓</span> Sim</strong></td>
+            <td class="num">2</td>
+            <td class="num">1</td>
+            <td class="num">04/12/2026, 10:02</td>
+            <td class="num">04/12/2026, 10:31</td>
+            <td class="num">2</td>
+          </tr><tr>
+            <td class="quem">Ateliê Norte</td>
+            <td class="num">11/2026</td>
+            <td><strong class="carimbo sim" style="--i:5"><span aria-hidden="true">✓</span> Sim</strong></td>
+            <td class="num">2</td>
+            <td class="num">2</td>
+            <td class="num">06/12/2026, 15:22</td>
+            <td class="num">07/12/2026, 09:10</td>
+            <td class="num">1</td>
+          </tr><tr>
+            <td class="quem">Pet Mundo</td>
+            <td class="num">11/2026</td>
+            <td><strong class="carimbo sim" style="--i:6"><span aria-hidden="true">✓</span> Sim</strong></td>
+            <td class="num">1</td>
+            <td class="num">1</td>
+            <td class="num">05/12/2026, 21:12</td>
+            <td class="num">05/12/2026, 21:12</td>
+            <td class="num">2</td>
+          </tr><tr>
+            <td class="quem">Escola Pequeno Passo</td>
+            <td class="num">11/2026</td>
+            <td><span class="carimbo nao" style="--i:7">Ainda não</span></td>
+            <td class="num">0</td>
+            <td class="num">0</td>
+            <td class="num">—</td>
+            <td class="num">—</td>
+            <td class="num">3</td>
+          </tr><tr>
+            <td class="quem">Imobiliária Porto Firme</td>
+            <td class="num">11/2026</td>
+            <td><span class="carimbo nao" style="--i:8">Ainda não</span></td>
+            <td class="num">0</td>
+            <td class="num">0</td>
+            <td class="num">—</td>
+            <td class="num">—</td>
+            <td class="num">1</td>
+          </tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="rodape">
+  <div class="envolve">
+    <span class="marca">dácora<sup aria-hidden="true">®</sup></span>
+    <p>Prévia visual da página Estatísticas de uso, inspirada na identidade Boca do Povo. Nomes, e-mails e números são de exemplo; o painel real não mudou.</p>
+  </div>
+</footer>
+
+<div class="letra" role="group" aria-label="Letra dos títulos (só nesta prévia)">
+  <span>Letra</span>
+  <button type="button" data-l="a" aria-pressed="true" title="Bricolage Grotesque">Bricolage</button>
+  <button type="button" data-l="b" aria-pressed="false" title="Familjen Grotesk">Familjen</button>
+  <button type="button" data-l="c" aria-pressed="false" title="Schibsted Grotesk">Schibsted</button>
+</div>
+<div class="dica" id="dica" role="tooltip"></div>
+
+<script>
+(function(){
+  'use strict';
+  var calmo = document.documentElement.classList.contains('calmo');
+  var AREAS = [{"k":"painel-relatorios","nome":"Painel de relatórios","v":186,"p":5},{"k":"reunioes","nome":"Reuniões","v":74,"p":11},{"k":"propostas","nome":"Propostas","v":52,"p":3},{"k":"fluxo","nome":"Dácora Fluxo","v":231,"p":9},{"k":"painel-black","nome":"Painel da Black (Sant’Alberti)","v":38,"p":6},{"k":"estatisticas","nome":"Esta página","v":21,"p":3}];
+
+  /* ---------- seletor de letra ---------- */
+  var botoesLetra = document.querySelectorAll('.letra button');
+  botoesLetra.forEach(function(b){
+    b.addEventListener('click', function(){
+      document.documentElement.setAttribute('data-letra', b.dataset.l);
+      botoesLetra.forEach(function(o){ o.setAttribute('aria-pressed', String(o === b)); });
+      requestAnimationFrame(posicionarEtiquetas);
+    });
+  });
+
+  /* ---------- dica (tooltip) nas semanas ---------- */
+  var dica = document.getElementById('dica');
+  function mostrarDica(alvo, texto){
+    var partes = texto.split(': ');
+    dica.textContent = '';
+    var forte = document.createElement('b'); forte.textContent = partes[1] || texto;
+    var leve = document.createElement('span'); leve.textContent = partes[1] ? partes[0] : '';
+    dica.appendChild(forte); dica.appendChild(leve);
+    var r = alvo.getBoundingClientRect();
+    dica.classList.add('on');
+    var w = dica.offsetWidth, h = dica.offsetHeight;
+    var x = Math.min(window.innerWidth - w - 8, Math.max(8, r.left + r.width / 2 - w / 2));
+    var y = r.top - h - 8; if (y < 70) y = r.bottom + 8;
+    dica.style.left = x + 'px'; dica.style.top = y + 'px';
+  }
+  function esconderDica(){ dica.classList.remove('on'); }
+  document.querySelectorAll('.col[data-dica]').forEach(function(c){
+    c.addEventListener('pointerenter', function(){ mostrarDica(c, c.dataset.dica); });
+    c.addEventListener('pointerleave', esconderDica);
+    c.addEventListener('focus', function(){ mostrarDica(c, c.dataset.dica); });
+    c.addEventListener('blur', esconderDica);
+  });
+  window.addEventListener('scroll', esconderDica, { passive: true });
+
+  /* ---------- entrada das áreas e da tabela do cliente ---------- */
+  var vigia = 'IntersectionObserver' in window ? new IntersectionObserver(function(es){
+    es.forEach(function(e){ if (e.isIntersecting) { e.target.classList.add('ve'); vigia.unobserve(e.target); } });
+  }, { rootMargin: '0px 0px -12% 0px', threshold: 0.15 }) : null;
+  document.querySelectorAll('.area, .cartao-tabela').forEach(function(el){ if (vigia && !calmo) vigia.observe(el); else el.classList.add('ve'); });
+
+  /* ---------- área atual na navegação ---------- */
+  var pilulas = Array.prototype.slice.call(document.querySelectorAll('.abas .pilula'));
+  if ('IntersectionObserver' in window) {
+    var atual = new IntersectionObserver(function(es){
+      es.forEach(function(e){
+        if (!e.isIntersecting) return;
+        pilulas.forEach(function(p){
+          var sim = p.dataset.alvo === e.target.id;
+          if (sim) { p.setAttribute('aria-current', 'true'); p.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: calmo ? 'auto' : 'smooth' }); }
+          else p.removeAttribute('aria-current');
+        });
+      });
+    }, { rootMargin: '-45% 0px -50% 0px' });
+    pilulas.forEach(function(p){ var alvo = document.getElementById(p.dataset.alvo); if (alvo) atual.observe(alvo); });
+  }
+
+  /* ---------- o espetáculo: cada ponto é uma visita ---------- */
+  var campo = document.getElementById('campo');
+  var tela = document.getElementById('pontos');
+  var caixaEtiquetas = document.getElementById('etiquetas');
+  var palco = campo.closest('.palco');
+  var ctx = tela.getContext('2d');
+  var N = AREAS.reduce(function(s, a){ return s + a.v; }, 0);
+  var x = new Float32Array(N), y = new Float32Array(N), vx = new Float32Array(N), vy = new Float32Array(N);
+  var ax = new Float32Array(N), ay = new Float32Array(N), sx = new Float32Array(N), sy = new Float32Array(N), fase = new Float32Array(N);
+  var dono = new Uint8Array(N);
+  var linhas = []; // {topo, base}
+  var W = 0, H = 0, R = 2.6, PASSO = 8, DPR = 1;
+  var modo = 'area', destaque = -1, mx = -9999, my = -9999, rodando = false, visivel = true, t0 = 0, iniciou = false;
+  var semente = 7;
+  function aleatorio(){ semente = (semente * 16807) % 2147483647; return (semente - 1) / 2147483646; }
+  (function(){ var i = 0; AREAS.forEach(function(a, k){ for (var j = 0; j < a.v; j++) { dono[i] = k; fase[i] = aleatorio() * 6.283; i++; } }); })();
+
+  var etiquetas = AREAS.map(function(a, k){
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'etiqueta';
+    var n = document.createElement('b'); n.textContent = a.nome;
+    var s = document.createElement('span'); s.textContent = a.v + ' visitas · ' + a.p + (a.p === 1 ? ' pessoa' : ' pessoas');
+    b.appendChild(n); b.appendChild(s);
+    b.setAttribute('aria-label', a.nome + ': ' + a.v + ' visitas e ' + a.p + ' pessoas em 30 dias. Ir para a área.');
+    b.addEventListener('pointerenter', function(){ realcar(k); });
+    b.addEventListener('focus', function(){ realcar(k); });
+    b.addEventListener('blur', function(){ realcar(-1); });
+    b.addEventListener('click', function(){ var alvo = document.getElementById('area-' + a.k); if (alvo) alvo.scrollIntoView({ behavior: calmo ? 'auto' : 'smooth' }); });
+    caixaEtiquetas.appendChild(b);
+    return b;
+  });
+
+  function medir(){
+    var largura = campo.clientWidth;
+    DPR = Math.min(2, window.devicePixelRatio || 1);
+    PASSO = largura >= 700 ? 10 : 7; R = largura >= 700 ? 3.4 : 2.5;
+    var porLinha = Math.max(10, Math.floor(largura / PASSO));
+    var maior = Math.max.apply(null, AREAS.map(function(a){ return a.v; }));
+    var fileiras = Math.max(largura >= 700 ? 3 : 2, Math.ceil(maior / porLinha));
+    var folga = largura >= 700 ? 20 : 16;
+    var yy = 0, i = 0;
+    linhas = [];
+    AREAS.forEach(function(a, k){
+      var topo = yy;
+      etiquetas[k].style.top = topo + 'px';
+      var y0 = topo + etiquetas[k].offsetHeight + (largura >= 700 ? 10 : 8);
+      for (var j = 0; j < a.v; j++, i++) {
+        var col = Math.floor(j / fileiras), lin = j % fileiras;
+        ax[i] = R + col * PASSO; ay[i] = y0 + R + lin * PASSO;
+      }
+      yy = y0 + fileiras * PASSO + folga;
+      linhas.push({ topo: topo, base: yy });
+    });
+    W = largura; H = Math.round(yy - folga + 4);
+    for (var q = 0; q < N; q++) { sx[q] = R + aleatorio() * (W - 2 * R); sy[q] = R + aleatorio() * (H - 2 * R); }
+    tela.width = Math.round(W * DPR); tela.height = Math.round(H * DPR);
+    tela.style.height = H + 'px';
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  }
+  function posicionarEtiquetas(){ medir(); if (calmo) { colocarNoAlvo(); desenhar(); } else if (iniciou) acordar(); else { for (var q = 0; q < N; q++) { x[q] = sx[q]; y[q] = sy[q]; } desenhar(); } }
+  function colocarNoAlvo(){ for (var i = 0; i < N; i++) { var p = alvo(i, 0); x[i] = p[0]; y[i] = p[1]; vx[i] = vy[i] = 0; } }
+  var tmp = [0, 0];
+  function alvo(i, t){
+    if (modo === 'area') { tmp[0] = ax[i]; tmp[1] = ay[i]; }
+    else { tmp[0] = sx[i] + Math.sin(t * 0.0006 + fase[i]) * 10; tmp[1] = sy[i] + Math.cos(t * 0.0005 + fase[i]) * 8; }
+    return tmp;
+  }
+  function desenhar(){
+    ctx.clearRect(0, 0, W, H);
+    for (var passe = 0; passe < 2; passe++) {
+      ctx.beginPath();
+      for (var i = 0; i < N; i++) {
+        var eDestaque = dono[i] === destaque;
+        if ((passe === 0) === eDestaque) continue;
+        ctx.moveTo(x[i] + R, y[i]); ctx.arc(x[i], y[i], R, 0, 6.2832);
+      }
+      ctx.fillStyle = passe === 0 ? (destaque >= 0 ? 'rgba(122,133,153,.55)' : '#7A8599') : '#FF5A1F';
+      ctx.fill();
+    }
+  }
+  function passo(t){
+    if (!t0) t0 = t;
+    var energia = 0, raio = W >= 700 ? 70 : 54, raio2 = raio * raio;
+    for (var i = 0; i < N; i++) {
+      var p = alvo(i, t), fx = (p[0] - x[i]) * 0.045, fy = (p[1] - y[i]) * 0.045;
+      var dx = x[i] - mx, dy = y[i] - my, d2 = dx * dx + dy * dy;
+      if (d2 < raio2 && d2 > 0.01) { var d = Math.sqrt(d2), f = (1 - d / raio) * 3.2; fx += dx / d * f; fy += dy / d * f; }
+      vx[i] = (vx[i] + fx) * 0.82; vy[i] = (vy[i] + fy) * 0.82;
+      x[i] += vx[i]; y[i] += vy[i];
+      energia += Math.abs(vx[i]) + Math.abs(vy[i]);
+    }
+    desenhar();
+    if (visivel && (modo === 'mistura' || energia > 0.6 || mx > -9000)) requestAnimationFrame(passo);
+    else rodando = false;
+  }
+  function acordar(){ if (calmo) { colocarNoAlvo(); desenhar(); return; } if (!rodando && visivel) { rodando = true; requestAnimationFrame(passo); } }
+  function realcar(k){ if (destaque === k) return; destaque = k; etiquetas.forEach(function(e, j){ e.classList.toggle('ativa', j === k); }); if (calmo || !rodando) desenhar(); }
+  function linhaEm(py){ for (var k = 0; k < linhas.length; k++) if (py >= linhas[k].topo && py < linhas[k].base) return k; return -1; }
+
+  campo.addEventListener('pointermove', function(e){
+    var r = tela.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top;
+    if (modo === 'area') realcar(linhaEm(my));
+    acordar();
+  });
+  campo.addEventListener('pointerleave', function(){ mx = my = -9999; realcar(-1); acordar(); });
+  campo.addEventListener('pointerdown', function(e){
+    var r = tela.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top;
+    if (modo === 'area') realcar(linhaEm(my));
+    acordar();
+    if (e.pointerType !== 'mouse') setTimeout(function(){ mx = my = -9999; acordar(); }, 450);
+  });
+
+  var botoesModo = document.querySelectorAll('.alterna button');
+  function mudarModo(m){
+    modo = m;
+    palco.classList.toggle('misturado', m === 'mistura');
+    botoesModo.forEach(function(b){ b.setAttribute('aria-pressed', String(b.dataset.modo === m)); });
+    if (m === 'mistura') realcar(-1);
+    if (calmo) { colocarNoAlvo(); desenhar(); } else acordar();
+  }
+  botoesModo.forEach(function(b){ b.addEventListener('click', function(){ mudarModo(b.dataset.modo); }); });
+
+  medir();
+  if (calmo) { colocarNoAlvo(); desenhar(); iniciou = true; }
+  else {
+    // começa espalhado e se arruma por área quando o quadro aparece
+    modo = 'mistura'; palco.classList.add('misturado');
+    for (var i = 0; i < N; i++) { x[i] = sx[i]; y[i] = sy[i]; }
+    desenhar();
+    var primeiraVez = true;
+    var vigiaPalco = new IntersectionObserver(function(es){
+      visivel = es[0].isIntersecting;
+      if (visivel) {
+        if (primeiraVez) { primeiraVez = false; iniciou = true; setTimeout(function(){ mudarModo('area'); }, 650); }
+        acordar();
+      }
+    }, { threshold: 0.2 });
+    vigiaPalco.observe(campo);
+    document.addEventListener('visibilitychange', function(){ visivel = !document.hidden; if (visivel) acordar(); });
+  }
+  var espera;
+  window.addEventListener('resize', function(){ clearTimeout(espera); espera = setTimeout(posicionarEtiquetas, 120); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ posicionarEtiquetas(); });
+})();
+</script>
+</body>
+</html>
