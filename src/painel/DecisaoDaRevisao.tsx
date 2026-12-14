@@ -23,6 +23,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { formatarCompetencia } from '../reports/format';
 import PortalDoDialogo from './PortalDoDialogo';
+import { Carimbo } from './bocaDoPovo';
 import DialogoRecusaCausas from './DialogoRecusaCausas';
 import type { EstadoEditorialRA4, ResumoEditorialRA4 } from './estadoEditorial';
 import {
@@ -276,6 +277,8 @@ export default function DecisaoDaRevisao({
   const [confirmando, setConfirmando] = useState<Decisao | null>(null);
   const [registrando, setRegistrando] = useState(false);
   const [resultado, setResultado] = useState<ResultadoDaDecisao | null>(null);
+  /** A decisão tomada nesta tela agora: só ela anima o carimbo. */
+  const [decididoAgora, setDecididoAgora] = useState<Decisao | null>(null);
   const [secaoDaObservacao, setSecaoDaObservacao] = useState('relatorio_inteiro');
   const [textoDaObservacao, setTextoDaObservacao] = useState('');
   const botaoAprovar = useRef<HTMLButtonElement | null>(null);
@@ -306,7 +309,10 @@ export default function DecisaoDaRevisao({
           : { decisao },
       );
       setResultado(saida);
-      if (saida.ok) setConfirmando(null);
+      if (saida.ok) {
+        setConfirmando(null);
+        setDecididoAgora(decisao);
+      }
     } finally {
       setRegistrando(false);
     }
@@ -329,8 +335,20 @@ export default function DecisaoDaRevisao({
   /* Já decidido, substituído ou revogado: nada a fazer aqui, e a tela diz o
      quê e por quê em vez de mostrar botão que vai falhar. */
   if (!relatorio.podeDecidir) {
+    const aprovado = relatorio.estado === 'liberado' || relatorio.estado === 'enviado';
+    const recusado = relatorio.estado === 'recusado';
+    const quando = diaEMes(aprovado ? relatorio.aprovadoEm : recusado ? relatorio.recusadoEm ?? null : null);
+    const porQuem = (aprovado ? relatorio.aprovadoPor : recusado ? relatorio.recusadoPor : null) ?? '';
+    const linha = [porQuem.split('@')[0], quando].filter(Boolean).join(' · ');
     return (
       <div className="dcp-decisao">
+        {(aprovado || recusado) && (
+          <Carimbo
+            tipo={aprovado ? 'aprovado' : 'recusado'}
+            linha={linha || undefined}
+            animar={decididoAgora === (aprovado ? 'aprovar' : 'recusar')}
+          />
+        )}
         <div className="dcp-revisao__decisoes">
           <button type="button" className="dcp-botao dcp-botao--primario" disabled>
             Aprovar relatório
@@ -353,6 +371,9 @@ export default function DecisaoDaRevisao({
         parágrafo fica atrás da máscara do modal, então repeti-lo nos dois
         lugares só produz um aviso invisível e outro duplicado.
       */}
+      {decididoAgora && resultado?.ok && (
+        <Carimbo tipo={decididoAgora === 'aprovar' ? 'aprovado' : 'recusado'} animar />
+      )}
       {resultado && confirmando !== 'recusar' && (
         <p
           className={`dcp-decisao__resultado${resultado.ok ? '' : ' dcp-decisao__resultado--falha'}`}

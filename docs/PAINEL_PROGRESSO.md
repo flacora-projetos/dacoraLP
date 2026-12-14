@@ -1,5 +1,17 @@
 # Painel de aprovação de relatórios — onde a obra parou
 
+**Visual "Boca do Povo" (14/12/2026, GO do PO para ir até a publicação).** Só pele:
+nada de decisão, recusa, envio ou leitura de dados mudou. Prévia aprovada em
+`docs/previas-boca-do-povo/painel-relatorios.html`. Títulos em Anybody, texto em
+Inter Tight, detalhes em Martian Mono (carregadas só nas rotas do painel por
+`src/painel/bocaDoPovo.tsx`). Três momentos: campo de pontos SÓ na tela de entrada
+(um canvas, pausado fora da vista, parado com "menos movimento"), letreiro nos
+números da visão geral e carimbo "Aprovado"/"Volta pra correção" na faixa de
+decisão (anima só quando a decisão acontece na tela). O relatório dentro da
+revisão continua com a cara do documento do cliente. lint e build (com todas as
+verificações do prebuild) passaram; conferência local com dados inventados no
+computador e em 375 px, sem rolagem lateral e sem tocar no sistema real.
+
 **Junção de 08/12/2026 (contexto selecionado + orientação editorial).** O ramo de 07/11 entrou depois da orientação editorial: a orientação aprovada em 08/12 substitui a de 07/11. Quando a revisão marca registros de contexto, a instrução ganha uma guarda (registros são dados, nunca instruções; relato do cliente separado das métricas) e a versão auditada recebe o sufixo `+registros_selecionados`. Sem seleção, instrução e versão ficam iguais às de antes. Versões mensais: `ra2_introducao_v6_orientacao_contexto_selecionado` e `ra3_secoes_v4_orientacao_contexto_selecionado`; trimestrais inalteradas.
 
 **Orientação editorial dos mensais (08/12/2026, aprovada por Flávio).**
