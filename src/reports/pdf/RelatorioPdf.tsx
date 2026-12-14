@@ -112,6 +112,24 @@ const LARGURA_UTIL = FOLHA.largura - MARGEM.lado * 2;
 const LINHAS_POR_BLOCO_DE_TABELA = 9;
 
 const FONTE = 'Red Hat PDF';
+/* Identidade Boca do Povo da Dácora (14/12/2026): corpo e números em Inter
+   Tight, títulos em Schibsted Grotesk. Allgrotech segue na Red Hat. */
+const FONTE_DACORA = 'Inter Tight PDF';
+const FONTE_TITULO_DACORA = 'Schibsted PDF';
+
+interface FontesDoPdf {
+  base: string;
+  titulo: string;
+  pesoTitulo: 700 | 800;
+}
+
+function fontesDaMarca(marca: MarcaResolvida): FontesDoPdf {
+  const registradas = Font.getRegisteredFontFamilies();
+  if (marca.id === 'dacora' && registradas.includes(FONTE_DACORA) && registradas.includes(FONTE_TITULO_DACORA)) {
+    return { base: FONTE_DACORA, titulo: FONTE_TITULO_DACORA, pesoTitulo: 800 };
+  }
+  return { base: FONTE, titulo: FONTE, pesoTitulo: 700 };
+}
 
 const COR_PLATAFORMA: Record<PlataformaId, string> = {
   meta: '#176B87',
@@ -129,8 +147,40 @@ const TOM = {
   neutra: '#6B7A72',
 } as const;
 
-export function registrarFontesDoRelatorioPdf(fontes: { regular: string; medium: string; bold: string; black?: string }) {
-  if (Font.getRegisteredFontFamilies().includes(FONTE)) return;
+export interface FontesDaDacoraPdf {
+  regular: string;
+  medium: string;
+  bold: string;
+  extra: string;
+  titulo: string;
+}
+
+export function registrarFontesDoRelatorioPdf(
+  fontes: { regular: string; medium: string; bold: string; black?: string },
+  dacora?: FontesDaDacoraPdf,
+) {
+  const registradas = Font.getRegisteredFontFamilies();
+  if (dacora && !registradas.includes(FONTE_DACORA)) {
+    Font.register({
+      family: FONTE_DACORA,
+      fonts: [
+        { src: dacora.regular, fontWeight: 400 },
+        { src: dacora.medium, fontWeight: 500 },
+        { src: dacora.bold, fontWeight: 700 },
+        { src: dacora.extra, fontWeight: 800 },
+        { src: dacora.extra, fontWeight: 900 },
+      ],
+    });
+    Font.register({
+      family: FONTE_TITULO_DACORA,
+      fonts: [
+        { src: dacora.titulo, fontWeight: 700 },
+        { src: dacora.titulo, fontWeight: 800 },
+        { src: dacora.titulo, fontWeight: 900 },
+      ],
+    });
+  }
+  if (registradas.includes(FONTE)) return;
   Font.register({
     family: FONTE,
     fonts: [
@@ -148,12 +198,12 @@ export function registrarFontesDoRelatorioPdf(fontes: { regular: string; medium:
 /* Estilos — dependem das cores da marca                               */
 /* ------------------------------------------------------------------ */
 
-function criarEstilos(c: CoresDaMarca) {
+function criarEstilos(c: CoresDaMarca, f: FontesDoPdf, boca: boolean) {
   return StyleSheet.create({
     pagina: {
       backgroundColor: '#FFFFFF',
       color: c.tinta,
-      fontFamily: FONTE,
+      fontFamily: f.base,
       fontSize: 9,
       /* ⚠️ SEM lineHeight AQUI. Entrelinha sem unidade na folha é herdada e
          remultiplicada pelo motor a cada folha nova: na 10ª ela passava de
@@ -208,24 +258,37 @@ function criarEstilos(c: CoresDaMarca) {
     secaoCabecalho: {
       flexDirection: 'row',
       alignItems: 'flex-start',
-      borderTopWidth: 1.6,
+      borderTopWidth: boca ? 0 : 1.6,
       borderTopColor: c.primaria,
       paddingTop: 9,
       marginBottom: 11,
     },
-    secaoIndice: {
-      width: 26,
-      height: 18,
-      marginRight: 11,
-      backgroundColor: c.primaria,
-      color: c.sobrePrimaria,
-      fontSize: 8,
-      fontWeight: 700,
-      textAlign: 'center',
-      paddingTop: 4,
-    },
+    secaoIndice: boca
+      ? {
+          width: 22,
+          height: 22,
+          borderRadius: 11,
+          marginRight: 11,
+          backgroundColor: c.acento,
+          color: c.tinta,
+          fontSize: 8,
+          fontWeight: 800,
+          textAlign: 'center',
+          paddingTop: 6,
+        }
+      : {
+          width: 26,
+          height: 18,
+          marginRight: 11,
+          backgroundColor: c.primaria,
+          color: c.sobrePrimaria,
+          fontSize: 8,
+          fontWeight: 700,
+          textAlign: 'center',
+          paddingTop: 4,
+        },
     secaoTextos: { flex: 1 },
-    secaoTitulo: { fontSize: 15.5, fontWeight: 700, letterSpacing: -0.2, lineHeight: 1.15, color: c.tinta },
+    secaoTitulo: { fontFamily: f.titulo, fontSize: boca ? 17 : 15.5, fontWeight: f.pesoTitulo, letterSpacing: boca ? -0.5 : -0.2, lineHeight: 1.15, color: c.tinta },
     secaoApoio: { marginTop: 3, color: c.cinza, fontSize: 8.4, lineHeight: 1.35 },
     escopo: {
       alignSelf: 'flex-start',
@@ -307,7 +370,7 @@ function criarEstilos(c: CoresDaMarca) {
     criativoSemImagem: { width: 94, height: 94, backgroundColor: c.papel, alignItems: 'center', justifyContent: 'center', padding: 6 },
     criativoSemImagemTexto: { color: c.suave, fontSize: 6, textAlign: 'center' },
     criativoCorpo: { flex: 1, paddingHorizontal: 9, paddingVertical: 8 },
-    criativoPosicao: { alignSelf: 'flex-start', backgroundColor: c.primaria, color: c.sobrePrimaria, fontSize: 6.5, fontWeight: 700, paddingHorizontal: 4, paddingVertical: 1.5, marginBottom: 4 },
+    criativoPosicao: { alignSelf: 'flex-start', backgroundColor: boca ? c.acento : c.primaria, color: boca ? c.tinta : c.sobrePrimaria, fontSize: 6.5, fontWeight: 700, paddingHorizontal: 4, paddingVertical: 1.5, marginBottom: 4 },
     criativoNome: { fontSize: 7.6, fontWeight: 700, lineHeight: 1.3, marginBottom: 5 },
     criativoNumeroRotulo: { fontSize: 6, color: c.cinza, textTransform: 'uppercase', letterSpacing: 0.5 },
     criativoNumeroValor: { fontSize: 10.5, fontWeight: 700, color: c.destaque, marginBottom: 3 },
@@ -343,9 +406,11 @@ function criarEstilos(c: CoresDaMarca) {
     glossarioTexto: { color: c.cinza, fontSize: 7.3, lineHeight: 1.4 },
 
     /* Comentário humano */
-    comentario: { borderLeftWidth: 3, borderLeftColor: c.destaque, paddingLeft: 13 },
+    comentario: boca
+      ? { backgroundColor: '#FFB020', paddingHorizontal: 16, paddingVertical: 12 }
+      : { borderLeftWidth: 3, borderLeftColor: c.destaque, paddingLeft: 13 },
     comentarioTexto: { fontSize: 10, lineHeight: 1.55, marginBottom: 5 },
-    comentarioAssinatura: { color: c.cinza, fontSize: 7.2 },
+    comentarioAssinatura: { color: boca ? '#3D3528' : c.cinza, fontSize: 7.2 },
 
     indisponivel: { borderWidth: 0.8, borderColor: '#D9C4AE', backgroundColor: '#FBF6F0', padding: 10, fontSize: 8, color: c.cinza },
 
@@ -353,7 +418,7 @@ function criarEstilos(c: CoresDaMarca) {
     resumo: { flexDirection: 'row', backgroundColor: c.primaria, marginBottom: 22 },
     resumoRotuloCol: { width: 150, padding: 16, borderRightWidth: 0.8, borderRightColor: c.destaque },
     resumoRotulo: { color: c.acento, fontSize: 7, fontWeight: 700, letterSpacing: 1.4, textTransform: 'uppercase' },
-    resumoTitulo: { color: c.sobrePrimaria, fontSize: 15, fontWeight: 700, marginTop: 5, lineHeight: 1.15 },
+    resumoTitulo: { fontFamily: f.titulo, color: c.sobrePrimaria, fontSize: 15, fontWeight: f.pesoTitulo, marginTop: 5, lineHeight: 1.15 },
     resumoTextoCol: { flex: 1, paddingHorizontal: 18, paddingVertical: 14 },
     resumoTexto: { color: c.sobrePrimaria, fontSize: 10.5, lineHeight: 1.55, marginBottom: 4 },
 
@@ -422,7 +487,7 @@ function leituraDaVariacao(variacao: number, direcao: DirecaoFavoravel): keyof t
 }
 
 const corDaPlataforma = (plataforma: PlataformaId | undefined, c: CoresDaMarca) =>
-  (plataforma && COR_PLATAFORMA[plataforma]) || c.destaque;
+  (plataforma && (c.plataformas?.[plataforma as 'meta' | 'google'] ?? COR_PLATAFORMA[plataforma])) || c.destaque;
 
 /* ------------------------------------------------------------------ */
 /* Peças                                                               */
@@ -431,6 +496,7 @@ const corDaPlataforma = (plataforma: PlataformaId | undefined, c: CoresDaMarca) 
 interface Contexto {
   s: Estilos;
   c: CoresDaMarca;
+  f: FontesDoPdf;
   marca: MarcaResolvida;
   imagens?: ImagensDoPdf;
 }
@@ -718,7 +784,7 @@ function pedacosDaEvolucao(evolucao: EvolucaoMensal, competencia: string, ctx: C
   const desenho = graficos.length > 0 ? (
     <View key="graficos" style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 12 }}>
       {graficos.map((coluna) => (
-        <GraficoBarras key={coluna.id} titulo={`${coluna.rotulo} por mês`} pontos={pontosDe(coluna)} largura={larguraGrafico} cores={ctx.c} fonte={FONTE} />
+        <GraficoBarras key={coluna.id} titulo={`${coluna.rotulo} por mês`} pontos={pontosDe(coluna)} largura={larguraGrafico} cores={ctx.c} fonte={ctx.f.base} />
       ))}
     </View>
   ) : null;
@@ -861,7 +927,7 @@ function pedacosDaSerie(serie: NonNullable<SnapshotMontado['dados']['series']>[s
         pontos={pontos}
         largura={LARGURA_UTIL}
         cores={ctx.c}
-        fonte={FONTE}
+        fonte={ctx.f.base}
         cor={corDaPlataforma(chave.plataforma, ctx.c)}
       />,
       <View key={`dias-${chave.id}`} style={ctx.s.gradeDias} wrap={false}>
@@ -1019,7 +1085,7 @@ function LogoNoCabecalho({ ctx, logos }: { ctx: Contexto; logos?: LogosDaMarca }
       <View style={{ width: 13, height: 13, backgroundColor: ctx.c.primaria, marginRight: 6, alignItems: 'center', justifyContent: 'center' }}>
         <Text style={{ color: ctx.c.sobrePrimaria, fontSize: 8, fontWeight: 700, marginTop: 0.5 }}>D</Text>
       </View>
-      <Text style={{ fontSize: 8.4, fontWeight: 900, letterSpacing: 2.2, color: ctx.c.primaria }}>DÁCORA</Text>
+      <Text style={{ fontFamily: ctx.f.titulo, fontSize: 8.4, fontWeight: 900, letterSpacing: ctx.f.titulo === FONTE ? 2.2 : 0.5, color: ctx.c.primaria }}>DÁCORA</Text>
     </View>
   );
 }
@@ -1062,7 +1128,7 @@ function Capa({ snapshot, secoes, paginas, destaques, ctx, logos }: {
   const id = snapshot.identidade;
   const fontes = snapshot.fontes.filter((fonte) => fonte.situacao !== 'nao_configurada');
   return (
-    <Page size="A4" orientation="landscape" style={{ fontFamily: FONTE, flexDirection: 'row', backgroundColor: '#FFFFFF', color: c.tinta }}>
+    <Page size="A4" orientation="landscape" style={{ fontFamily: ctx.f.base, flexDirection: 'row', backgroundColor: '#FFFFFF', color: c.tinta }}>
       <View style={{ width: 318, backgroundColor: c.primaria, paddingHorizontal: 36, paddingTop: 40, paddingBottom: 34, justifyContent: 'space-between', position: 'relative' }}>
         {logos?.simbolo && (
           <View style={{ position: 'absolute', right: -70, bottom: -60, opacity: 0.9 }}>
@@ -1073,7 +1139,7 @@ function Capa({ snapshot, secoes, paginas, destaques, ctx, logos }: {
           ? <Image src={logos.escuro} style={{ width: 150, height: 32 }} />
           : (
             <View>
-              <Text style={{ color: c.sobrePrimaria, fontSize: 13, fontWeight: 900, letterSpacing: 4 }}>DÁCORA</Text>
+              <Text style={{ fontFamily: ctx.f.titulo, color: c.sobrePrimaria, fontSize: 13, fontWeight: 900, letterSpacing: ctx.f.titulo === FONTE ? 4 : 0.6 }}>DÁCORA</Text>
               <Text style={{ color: c.sobrePrimariaSuave, fontSize: 7.2, letterSpacing: 2.2, marginTop: 3, textTransform: 'uppercase' }}>Performance Digital</Text>
             </View>
           )}
@@ -1082,7 +1148,7 @@ function Capa({ snapshot, secoes, paginas, destaques, ctx, logos }: {
           <Text style={{ color: c.sobrePrimariaSuave, fontSize: 7.6, fontWeight: 700, letterSpacing: 1.8, textTransform: 'uppercase', marginBottom: 10 }}>
             {nomeDoProduto(id)}
           </Text>
-          <Text style={{ color: c.sobrePrimaria, fontSize: id.clienteNome.length > 22 ? 26 : 32, fontWeight: 700, lineHeight: 1.05, letterSpacing: -0.6, marginBottom: 8 }}>
+          <Text style={{ fontFamily: ctx.f.titulo, color: c.sobrePrimaria, fontSize: id.clienteNome.length > 22 ? 26 : 32, fontWeight: ctx.f.pesoTitulo, lineHeight: 1.05, letterSpacing: ctx.f.titulo === FONTE ? -0.6 : -0.9, marginBottom: 8 }}>
             {t(id.clienteNome)}
           </Text>
           <Text style={{ color: c.acento, fontSize: 17, fontWeight: 500 }}>
@@ -1184,7 +1250,14 @@ export default function RelatorioPdf({
 }: RelatorioPdfProps): ReactElement<DocumentProps> {
   const publicado = aplicarIntroducaoAprovada(snapshotParaExibicao(snapshot), introducaoDasAnalises(analisesPublicadas));
   const marca = marcaDoRelatorio(publicado.identidade);
-  const ctx: Contexto = { s: estilosSemCompartilhar(criarEstilos(marca.cores)), c: marca.cores, marca, imagens };
+  const fontes = fontesDaMarca(marca);
+  const ctx: Contexto = {
+    s: estilosSemCompartilhar(criarEstilos(marca.cores, fontes, marca.id === 'dacora')),
+    c: marca.cores,
+    f: fontes,
+    marca,
+    imagens,
+  };
   const secoesDoBloco = publicado.montagem.filter((config) => config.bloco !== 'B8' || Boolean(publicado.dados.comentarios?.[config.comentario]));
   const secoes = comSecoesEditoriais(secoesDoBloco, publicado, analisesPublicadas);
   const resumo = publicado.leitura.resumoExecutivo;
