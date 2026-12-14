@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Prévia painel de relatórios</title>
-<meta name="claude:search" content="Prévia visual, em nível manifesto, do painel interno de relatórios mensais da Dácora: fundo creme, laranja, amarelo de grifo e azul-marinho, títulos gigantes, campo de pontos que reage ao mouse, números em letreiro de aeroporto e carimbo de aprovado. Telas em abas: entrada, visão geral, fila, revisão de um mensal e detalhe interno, com seletor de tipografia. Clientes e números são de exemplo.">
+<meta name="claude:search" content="Prévia visual, em nível manifesto, do painel interno de relatórios mensais da Dácora: fundo creme, laranja, amarelo de grifo e azul-marinho, títulos gigantes, campo de pontos que reage ao mouse na entrada, números em letreiro de aeroporto e carimbo de aprovado. Telas em abas: entrada, visão geral, fila, revisão de um mensal e detalhe interno. Clientes e números são de exemplo.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,800;50..150,900&family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,800&family=Familjen+Grotesk:wght@700&family=Inter+Tight:wght@400;500;600;700&family=Martian+Mono:wdth,wght@75..112,500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,800;50..150,900&family=Inter+Tight:wght@400;500;600;700&family=Martian+Mono:wdth,wght@75..112,500&display=swap" rel="stylesheet">
 <style>
 :root{
   color-scheme:light dark;
@@ -25,9 +25,9 @@
   --erro:light-dark(#C2362B,#FF8A7A);
   --sombra:0 6px 0 light-dark(#13294B,#050C18);
   --sombra-g:0 10px 0 light-dark(#13294B,#050C18);
-  --fd:'Bricolage Grotesque',system-ui,sans-serif;
-  --fd-larg:92%;
-  --fd-esp:-.035em;
+  --fd:'Anybody',system-ui,sans-serif;
+  --fd-larg:72%;
+  --fd-esp:-.02em;
   --ft:'Inter Tight',system-ui,sans-serif;
   --fm:'Martian Mono',ui-monospace,monospace;
   --e-out:cubic-bezier(.23,1,.32,1);
@@ -35,8 +35,6 @@
 }
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
-:root[data-letra=anybody]{--fd:'Anybody',system-ui,sans-serif;--fd-larg:72%;--fd-esp:-.02em}
-:root[data-letra=familjen]{--fd:'Familjen Grotesk',system-ui,sans-serif;--fd-larg:100%;--fd-esp:-.045em}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:120px}
 body{margin:0;background:var(--bg);color:var(--tx);font:400 16px/1.55 var(--ft);overflow-x:clip;-webkit-text-size-adjust:100%}
@@ -56,10 +54,6 @@ td,dd,.n{font-variant-numeric:tabular-nums lining-nums}
 /* ===== barra da prévia ===== */
 .aviso-previa{background:var(--tx);color:var(--bg);font-size:14px;padding:8px 0}
 .aviso-previa .wrap{display:flex;gap:8px 16px;flex-wrap:wrap;align-items:center;justify-content:space-between}
-.letras{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-.letras .mono{opacity:.75;margin-right:2px}
-.letra{min-height:32px;padding:3px 12px;border:0;border-radius:999px;background:transparent;box-shadow:inset 0 0 0 1.5px currentColor;color:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:background-color var(--t),color var(--t)}
-.letra[aria-pressed=true]{background:var(--acc);color:#1A1A1A;box-shadow:none}
 
 .telas{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:2px solid var(--tx)}
 .telas .trilho{display:flex;gap:8px;overflow-x:auto;padding-top:10px;padding-bottom:10px;scrollbar-width:none}
@@ -383,12 +377,7 @@ textarea{width:100%;min-height:96px;padding:12px 14px;border:1.5px solid var(--l
 </head>
 <body>
 
-<div class="aviso-previa"><div class="wrap"><span><b>Prévia · nível manifesto.</b> Clientes, números e pessoas são de exemplo; nenhum botão grava, aprova ou envia nada.</span>
-  <span class="letras" role="group" aria-label="Tipografia dos títulos"><span class="mono">letra dos títulos</span>
-    <button class="letra" type="button" data-letra="bricolage" aria-pressed="true">Bricolage</button>
-    <button class="letra" type="button" data-letra="anybody" aria-pressed="false">Anybody</button>
-    <button class="letra" type="button" data-letra="familjen" aria-pressed="false">Familjen</button>
-  </span></div></div>
+<div class="aviso-previa"><div class="wrap"><span><b>Prévia · nível manifesto.</b> Clientes, números e pessoas são de exemplo; nenhum botão grava, aprova ou envia nada.</span><span>Títulos em Anybody · texto em Inter Tight</span></div></div>
 
 <nav class="telas" aria-label="Telas da prévia">
   <div class="wrap trilho" role="tablist">
@@ -431,8 +420,7 @@ textarea{width:100%;min-height:96px;padding:12px 14px;border:1.5px solid var(--l
 <!-- ========== VISÃO GERAL ========== -->
 <section class="tela" id="tela-visao" role="tabpanel" aria-labelledby="aba-visao" hidden>
   <div data-topo></div>
-  <div class="heroi vg-heroi" data-campo>
-    <canvas aria-hidden="true"></canvas>
+  <div class="heroi vg-heroi">
     <div class="wrap">
       <div>
         <p class="mono">visão geral · operação do mês</p>
@@ -667,9 +655,6 @@ const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelect
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const calmo=matchMedia('(prefers-reduced-motion: reduce)');
 
-/* tipografia escolhida */
-function letra(v){document.documentElement.dataset.letra=v;for(const b of $$('.letra'))b.setAttribute('aria-pressed',b.dataset.letra===v);try{localStorage.setItem('previa-letra',v)}catch(e){}}
-try{const v=localStorage.getItem('previa-letra'); if(v)letra(v)}catch(e){}
 
 /* cabeçalho do portal */
 for(const t of $$('[data-topo]')){
@@ -848,7 +833,6 @@ function rota(){const h=location.hash.slice(1); if(telas.includes(h))mostra(h); 
 window.addEventListener('hashchange',rota);
 
 document.addEventListener('click',ev=>{
-  const lt=ev.target.closest('[data-letra]'); if(lt){letra(lt.dataset.letra);return}
   const a=ev.target.closest('[data-tela],[data-ir]');
   if(a){ev.preventDefault();const id=a.dataset.tela||a.dataset.ir; if(location.hash!=='#'+id)location.hash=id; else mostra(id); return}
   const f=ev.target.closest('.fatia[data-d]');
