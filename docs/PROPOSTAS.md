@@ -67,6 +67,10 @@ com a marca Dácora e títulos em Schibsted Grotesk. A lógica não mudou.
 - Modelo para as próximas: `docs/propostas/modelo-proposta-boca-do-povo.html`, com
   conteúdo inventado. Copie para fora do repositório antes de preencher.
 - Conferido localmente em 14/12/2026 com servidor de teste e dados falsos (senha errada,
-  senha certa até a proposta, painel e detalhes), no computador e no celular. Não publicado.
+  senha certa até a proposta, painel e detalhes), no computador e no celular.
+- **Publicado em 14/12/2026** (GO do PO; PR #112, merge `d74dbfc`, Vercel `success`). No ar,
+  conferidos sem login real, no computador e no celular: a tela de senha nova com endereço
+  inexistente (senha errada mostra o aviso sem recarregar) e a entrada Google do painel. O
+  painel logado e a abertura de uma proposta real ficaram sem conferência no ar.
 
 Verificação: `npm run verifica:propostas`.
