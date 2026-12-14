@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Prévia proposta landing page</title>
-<meta name="claude:search" content="Prévia de remodelação da página de venda de landing pages da Dácora, em cores chapadas (laranja, amarelo, marinho), letra gigante e cartões com sombra dura. No topo, uma página desenhada em pontos se monta sozinha e se desmancha quando a pessoa passa o mouse ou toca. Tem processo em etapas com número gigante, frase que acende palavra por palavra e um simulador que compara a opção Essencial com a Completa. Também conhecida como landing page, página de vendas, proposta comercial.">
+<meta name="claude:search" content="Prévia de remodelação da página de venda de landing pages da Dácora, em cores chapadas (laranja, amarelo, marinho), letra gigante e cartões com sombra dura. No topo, um celular mostra a jornada do anúncio ao contato em quatro passos. Tem processo em etapas com número gigante, frase que acende palavra por palavra e um simulador que compara a opção Essencial com a Completa. Também conhecida como landing page, página de vendas, proposta comercial.">
 <script>document.documentElement.classList.add('js');if(matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('calmo')</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -362,11 +362,6 @@ h2.d{font-size:clamp(32px,6vw,84px)}
 <div class="previa" role="note">
   <div class="env">
     <span><b>Prévia</b> · inspirada na Boca do Povo · nível manifesto · não está no ar</span>
-    <div class="topo-modo" role="group" aria-label="Animação do topo">
-      <span>Animação do topo:</span>
-      <button type="button" id="topo-jornada" data-topo="jornada" aria-pressed="true">Jornada</button>
-      <button type="button" id="topo-pontos" data-topo="pontos" aria-pressed="false">Pontos</button>
-    </div>
   </div>
 </div>
 
@@ -437,8 +432,7 @@ h2.d{font-size:clamp(32px,6vw,84px)}
             <div class="j-nota" aria-live="polite"><span id="j-num">1</span><p id="j-txt">A pessoa vê o anúncio e se interessa.</p></div>
           </div>
         </div>
-        <canvas id="pontos" role="img" aria-label="Desenho de uma landing page feito de pontos: topo, título, texto, imagem e botão. Ele se desmancha ao passar o mouse ou tocar e volta para o lugar."></canvas>
-        <figcaption class="dica"><span class="d-jornada"><b>Do anúncio ao contato.</b> É esse caminho que a página precisa conduzir.</span><span class="d-pontos"><b>Passe o mouse ou toque.</b> A estrutura se desmancha e volta para o lugar.</span></figcaption>
+        <figcaption class="dica"><span><b>Do anúncio ao contato.</b> É esse caminho que a página precisa conduzir.</span></figcaption>
       </div>
     </figure>
   </div>
@@ -737,132 +731,6 @@ const faq = [
 ];
 document.getElementById('faq').innerHTML = faq.map(([q, r]) => `<details><summary>${q}</summary><p>${r}</p></details>`).join('');
 
-/* ===== espetáculo: a landing page feita de pontos ===== */
-const palco = document.getElementById('palco');
-const cv = document.getElementById('pontos');
-const cx = cv.getContext('2d');
-const COR = { az: '#13294B', tx: '#1A1A1A', am: '#FFB020', lar: '#FF5A1F', ln: '#CDBFA6' };
-let W = 0, H = 0, S = 8, P = [], rodando = false, visivel = true;
-const mouse = { x: -1e4, y: -1e4 };
-
-const alvos = () => {
-  S = W < 560 ? 9 : 8;
-  const pts = [];
-  const reserva = W < 560 ? 64 : 52;
-  const pw = Math.min(W * .8, 440), ph = Math.min(H - reserva - 40, pw * 1.18);
-  const x0 = Math.round((W - pw) / 2), y0 = Math.round((H - reserva - ph) / 2);
-  const cheio = (x, y, w, h, c) => { for (let yy = 0; yy <= h; yy += S) for (let xx = 0; xx <= w; xx += S) pts.push([x + xx, y + yy, c]); };
-  const linha = (x, y, w, c) => cheio(x, y, w, 0, c);
-  /* contorno da página */
-  for (let xx = 0; xx <= pw; xx += S) { pts.push([x0 + xx, y0, COR.az]); pts.push([x0 + xx, y0 + ph, COR.az]); }
-  for (let yy = S; yy < ph; yy += S) { pts.push([x0, y0 + yy, COR.az]); pts.push([x0 + pw, y0 + yy, COR.az]); }
-  const m = S * 3, iw = pw - m * 2;
-  let y = y0 + S * 3;
-  /* topo: marca e menu */
-  cheio(x0 + m, y, S * 5, S, COR.tx);
-  for (let k = 0; k < 3; k++) linha(x0 + pw - m - S * 4 - k * S * 6, y + S / 2, S * 3, COR.ln);
-  y += S * 5;
-  /* título em duas linhas grossas */
-  cheio(x0 + m, y, iw * .92, S * 2, COR.tx); y += S * 4;
-  cheio(x0 + m, y, iw * .62, S * 2, COR.tx); y += S * 5;
-  /* texto */
-  linha(x0 + m, y, iw, COR.ln); y += S * 2;
-  linha(x0 + m, y, iw * .86, COR.ln); y += S * 2;
-  linha(x0 + m, y, iw * .7, COR.ln); y += S * 4;
-  /* botão */
-  cheio(x0 + m, y, Math.max(iw * .48, S * 10), S * 2, COR.lar); y += S * 5;
-  /* imagem até o fim */
-  const hImg = y0 + ph - m - y;
-  if (hImg > S * 3) cheio(x0 + m, y, iw, hImg, COR.am);
-  return pts;
-};
-
-const monta = espalhar => {
-  const r = cv.getBoundingClientRect();
-  if (r.width < 10) return;
-  W = r.width; H = r.height;
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
-  cx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  const a = alvos();
-  const novo = [];
-  for (let k = 0; k < a.length; k++) {
-    const v = P[k] || { x: Math.random() * W, y: Math.random() * H, vx: 0, vy: 0, k: .03 + Math.random() * .035 };
-    if (espalhar) { v.x = Math.random() * W; v.y = Math.random() * H; }
-    v.tx = a[k][0]; v.ty = a[k][1]; v.c = a[k][2];
-    novo.push(v);
-  }
-  novo.sort((p, q) => p.c < q.c ? -1 : 1);
-  P = novo;
-  if (calmo) { P.forEach(p => { p.x = p.tx; p.y = p.ty; }); desenha(); } else liga();
-};
-
-const desenha = () => {
-  cx.clearRect(0, 0, W, H);
-  const t = S * .62, h = t / 2;
-  let cor = '';
-  for (const p of P) {
-    if (p.c !== cor) { cor = p.c; cx.fillStyle = cor; }
-    cx.fillRect(p.x - h, p.y - h, t, t);
-  }
-};
-
-const passo = () => {
-  const R = W < 560 ? 70 : 96, R2 = R * R;
-  let mexendo = 0;
-  for (const p of P) {
-    let ax = (p.tx - p.x) * p.k, ay = (p.ty - p.y) * p.k;
-    const dx = p.x - mouse.x, dy = p.y - mouse.y, d2 = dx * dx + dy * dy;
-    if (d2 < R2 && d2 > .01) {
-      const d = Math.sqrt(d2), f = (1 - d / R) * 3.2;
-      ax += dx / d * f; ay += dy / d * f;
-    }
-    p.vx = (p.vx + ax) * .84; p.vy = (p.vy + ay) * .84;
-    p.x += p.vx; p.y += p.vy;
-    mexendo += Math.abs(p.vx) + Math.abs(p.vy) + Math.abs(p.tx - p.x) * .05;
-  }
-  desenha();
-  return mexendo / (P.length || 1);
-};
-
-const ciclo = () => {
-  if (!visivel || document.hidden) { rodando = false; return; }
-  const mov = passo();
-  if (mov < .02 && mouse.x < -1e3) { rodando = false; return; }
-  requestAnimationFrame(ciclo);
-};
-const liga = () => { if (!rodando && !calmo) { rodando = true; requestAnimationFrame(ciclo); } };
-
-if (!calmo) {
-  palco.addEventListener('pointermove', e => {
-    const r = cv.getBoundingClientRect();
-    mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top; liga();
-  }, { passive: true });
-  const solta = () => { mouse.x = -1e4; mouse.y = -1e4; liga(); };
-  palco.addEventListener('pointerleave', solta);
-  palco.addEventListener('pointercancel', solta);
-  palco.addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') solta(); });
-  palco.addEventListener('pointerdown', e => {
-    const r = cv.getBoundingClientRect();
-    const x = e.clientX - r.left, y = e.clientY - r.top;
-    for (const p of P) {
-      const dx = p.x - x, dy = p.y - y, d = Math.hypot(dx, dy);
-      if (d < 150 && d > .1) { const f = (1 - d / 150) * 14; p.vx += dx / d * f; p.vy += dy / d * f; }
-    }
-    liga();
-  });
-  const vigiaPalco = new IntersectionObserver(es => { visivel = es[0].isIntersecting; if (visivel) liga(); });
-  vigiaPalco.observe(palco);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) liga(); });
-}
-let ultimaLarg = 0;
-const vigiaTamanho = new ResizeObserver(() => {
-  const w = cv.getBoundingClientRect().width;
-  if (Math.abs(w - ultimaLarg) < 2 && P.length) return;
-  const primeira = !P.length; ultimaLarg = w; monta(primeira);
-});
-vigiaTamanho.observe(cv);
-window.refazPontos = () => monta(false);
 
 /* ===== marcante: frase-tese acende palavra por palavra ===== */
 const tese = document.getElementById('tese');
