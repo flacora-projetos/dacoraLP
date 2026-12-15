@@ -4,7 +4,7 @@
  * A chave inteira vai para a rota do servidor, que decide versão (interna ou
  * do cliente) e remove o que é interno antes de responder. Esta página nunca
  * decide nada disso: só mostra o que chegou. `?semana=AAAA-MM-DD` abre uma
- * semana anterior.
+ * semana anterior; `?mes=AAAA-MM`, um mês fechado (15/12/2026).
  */
 import { useEffect, useState } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
@@ -16,6 +16,7 @@ export default function CriativosPublico() {
   const { chave = '' } = useParams();
   const [parametros, setParametros] = useSearchParams();
   const semana = parametros.get('semana');
+  const mes = parametros.get('mes');
   const [resposta, setResposta] = useState<RespostaPainelCriativos | null>(null);
   const [erro, setErro] = useState<string | null>(null);
   const [carregando, setCarregando] = useState(true);
@@ -30,7 +31,8 @@ export default function CriativosPublico() {
     setErro(null);
     setCarregando(true);
     const consulta = new URLSearchParams({ chave });
-    if (semana) consulta.set('semana', semana);
+    if (mes) consulta.set('mes', mes);
+    else if (semana) consulta.set('semana', semana);
 
     fetch(`/api/criativos-painel?${consulta.toString()}`, {
       signal: controle.signal,
@@ -55,7 +57,7 @@ export default function CriativosPublico() {
         if (!controle.signal.aborted) setCarregando(false);
       });
     return () => controle.abort();
-  }, [chave, semana, tentativa]);
+  }, [chave, semana, mes, tentativa]);
 
   if (erro) {
     return (
@@ -80,10 +82,12 @@ export default function CriativosPublico() {
     <PainelCriativos
       resposta={resposta}
       trocandoSemana={carregando}
-      aoTrocarSemana={inicio => {
+      aoTrocarSemana={escolha => {
         const proximo = new URLSearchParams(parametros);
-        if (inicio === resposta.semanas[0]?.semana_inicio) proximo.delete('semana');
-        else proximo.set('semana', inicio);
+        proximo.delete('semana');
+        proximo.delete('mes');
+        if (escolha.startsWith('mes:')) proximo.set('mes', escolha.slice(4));
+        else if (escolha !== resposta.semanas[0]?.semana_inicio) proximo.set('semana', escolha);
         setParametros(proximo);
       }}
     />
