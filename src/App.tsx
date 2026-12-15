@@ -5,10 +5,12 @@ import PrivacyPolicy from './pages/PrivacyPolicy';
 
 const NegociosServicos = lazy(() => import('./pages/NegociosServicos'));
 const PropostaLandingPage = lazy(() => import('./pages/PropostaLandingPage'));
+const PaginaDeFiltros = lazy(() => import('./pages/PaginaDeFiltros'));
 
 type PaginasInstitucionais = {
   negociosServicos: ComponentType;
   propostaLandingPage: ComponentType;
+  paginaDeFiltros?: ComponentType;
 };
 
 /**
@@ -61,6 +63,7 @@ const PainelRevisaoLocal = import.meta.env.DEV ? lazy(() => import('./pages/Pain
 export default function App({ paginas }: { paginas?: PaginasInstitucionais }) {
   const Negocios = paginas?.negociosServicos ?? NegociosServicos;
   const Proposta = paginas?.propostaLandingPage ?? PropostaLandingPage;
+  const Filtros = paginas?.paginaDeFiltros ?? PaginaDeFiltros;
   return (
     <Routes>
       <Route path="/" element={<Home />} />
@@ -71,6 +74,7 @@ export default function App({ paginas }: { paginas?: PaginasInstitucionais }) {
       <Route path="/negocios-servicos" element={<Suspense fallback={null}><Negocios /></Suspense>} />
       <Route path="/politica-de-privacidade" element={<PrivacyPolicy />} />
       <Route path="/proposta-landing-page" element={<Suspense fallback={null}><Proposta /></Suspense>} />
+      <Route path="/pagina-de-filtros" element={<Suspense fallback={null}><Filtros /></Suspense>} />
       <Route
         path="/relatorios/demo/a"
         element={

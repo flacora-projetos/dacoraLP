@@ -149,6 +149,8 @@
 .plp .nao{font-size:15px;color:var(--t2);margin-bottom:24px}
 .plp .plano .bt{width:100%}
 .plp .ref{max-width:760px;margin:clamp(72px,8vw,96px) 0 0;font-size:15px;color:var(--t2)}
+.plp .ref.pf-ponte{margin-top:14px}
+.plp .ref.pf-ponte a{font-weight:700;color:var(--tx);text-decoration-color:var(--lar);text-decoration-thickness:3px;text-underline-offset:4px}
 .plp .sim-cab{display:grid;gap:4px;max-width:1000px;margin-bottom:clamp(40px,5vw,64px)}
 .plp .sim-cab h2{margin-bottom:18px}
 .plp .sim{display:grid;gap:clamp(32px,4vw,56px);align-items:start}

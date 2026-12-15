@@ -51,6 +51,17 @@ const FAQ_LANDING_PAGES = [
   ],
 ];
 
+/** Perguntas visíveis em /pagina-de-filtros (manter igual ao FAQ de src/pages/PaginaDeFiltros.tsx). */
+const FAQ_PAGINA_DE_FILTROS = [
+  ['Preciso mexer no meu anúncio?', 'Não. Você só cola o link na mensagem de saudação do WhatsApp Business ou na bio do Instagram. O anúncio continua igual.'],
+  ['Eu pago alguma coisa durante os 15 dias?', 'Não. A amostra é grátis. No fim dos 15 dias ela sai do ar, e você decide se quer continuar.'],
+  ['O que acontece se eu não quiser continuar?', 'Nada. A página sai do ar no fim dos 15 dias e não há cobrança.'],
+  ['A amostra já vem com a minha marca?', 'Não. A amostra é simples, para você ver funcionando no seu dia a dia. As perguntas ajustadas ao seu atendimento e a sua marca entram na entrada de R$ 500.'],
+  ['O que a mensalidade de R$ 97 cobre?', 'Manter a página no ar e ajustar as perguntas quando o seu atendimento mudar.'],
+  ['Preciso ter WhatsApp Business?', 'Para usar a mensagem de saudação, sim: é um recurso do WhatsApp Business, que é gratuito. Sem ele, o link pode ir na bio do Instagram.'],
+  ['Isso garante mais vendas?', 'Não prometemos número. A página faz a conversa chegar com mais informação; quem fecha a venda continua sendo o seu atendimento.'],
+];
+
 const faqPage = (url, items) => ({
   '@type': 'FAQPage',
   '@id': `${url}#faq`,
@@ -156,6 +167,42 @@ export const ROUTES = [
       },
       faqPage(url, FAQ_LANDING_PAGES),
       breadcrumb(url, 'Criação de landing pages'),
+    ],
+  },
+
+  {
+    path: '/pagina-de-filtros',
+    out: 'pagina-de-filtros.html',
+    removeHeroPreload: true,
+    title: 'Página de Filtros para o WhatsApp: 15 dias grátis | Dácora',
+    description:
+      'Uma página com poucas perguntas antes do WhatsApp: a conversa chega dizendo o que o cliente procura e para quando. Teste grátis por 15 dias.',
+    ogImage: `${SITE}/og-image.jpg`,
+    robots: 'index, follow, max-image-preview:large, max-snippet:-1',
+    sitemap: { priority: '0.8', changefreq: 'monthly' },
+    jsonld: (url) => [
+      {
+        '@type': 'WebPage',
+        '@id': `${url}#webpage`,
+        url,
+        name: 'Página de Filtros para o WhatsApp | Dácora',
+        description:
+          'Página com perguntas antes do WhatsApp para negócio local que anuncia com mensagem. Amostra grátis por 15 dias.',
+        inLanguage: 'pt-BR',
+        isPartOf: { '@id': `${SITE}/#website` },
+      },
+      {
+        '@type': 'Service',
+        '@id': `${url}#servico-pagina-de-filtros`,
+        name: 'Página de filtros para o WhatsApp',
+        serviceType: 'Página de qualificação de contatos',
+        provider: ORG_REF,
+        areaServed: { '@type': 'Country', name: 'Brasil' },
+        description:
+          'Página com perguntas que o cliente responde antes de falar no WhatsApp. Entrada de R$ 500 e R$ 97 por mês, depois de 15 dias de amostra grátis.',
+      },
+      faqPage(url, FAQ_PAGINA_DE_FILTROS),
+      breadcrumb(url, 'Página de filtros'),
     ],
   },
 

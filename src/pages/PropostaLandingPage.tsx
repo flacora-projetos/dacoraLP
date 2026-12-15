@@ -623,6 +623,7 @@ export default function PropostaLandingPage() {
               </article>
             </div>
             <p className="ref">Os valores são referências iniciais. O investimento final pode variar conforme quantidade de conteúdo, integrações, funcionalidades e necessidades específicas do projeto.</p>
+            <p className="ref pf-ponte">Quer começar com algo pronto e mais simples? <Link to="/pagina-de-filtros">Conheça a página de filtros, com 15 dias grátis</Link>.</p>
           </div>
         </section>
 
