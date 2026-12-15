@@ -26,6 +26,14 @@ export function rotuloSemana(inicio: string, fim: string) {
   return `${diaMes(inicio)} a ${diaMes(fim)}`;
 }
 
+const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+
+/** "2026-11-01" → "novembro de 2026" (mês fechado, 15/12/2026). */
+export function rotuloMes(inicio: string) {
+  const [ano, mes] = inicio.split('-').map(Number);
+  return MESES[mes - 1] ? `${MESES[mes - 1]} de ${ano}` : inicio;
+}
+
 export function rotuloIdade(idade: { dias: number | null; faixa: string | null } | null | undefined) {
   if (idade && numero(idade.dias)) return idade.dias === 1 ? 'Peça de 1 dia' : `Peça de ${idade.dias} dias`;
   if (idade?.faixa) return `Peça de ${idade.faixa}`;

@@ -21,11 +21,19 @@ import {
   fmtPercentual,
   fmtRetorno,
   rotuloIdade,
+  rotuloMes,
   rotuloSemana,
 } from './formatos';
 
 const FONTES_ID = 'cp-fontes-boca-do-povo';
 const FONTES_URL = 'https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,600..800&family=Inter+Tight:wght@400;500;600;700&display=swap';
+
+/** Semana ou mês fechado (15/12/2026): as palavras da página seguem o período gravado. */
+function palavrasDoPeriodo(tipo: string | undefined) {
+  return tipo === 'mes'
+    ? { nesta: 'neste mês', na: 'no mês', da: 'do mês', desta: 'deste mês', a: 'o mês' }
+    : { nesta: 'nesta semana', na: 'na semana', da: 'da semana', desta: 'desta semana', a: 'a semana' };
+}
 
 function useFontesBocaDoPovo() {
   useEffect(() => {
@@ -87,8 +95,13 @@ export interface PainelCriativosProps {
 export default function PainelCriativos({ resposta, aoTrocarSemana, trocandoSemana = false, demonstracao = false }: PainelCriativosProps) {
   useFontesBocaDoPovo();
   const { versao, cliente, semanas, semana } = resposta;
+  const meses = resposta.meses ?? [];
   const { dados, analise } = semana;
   const interna = versao === 'interna';
+  const ehMes = (semana.tipo ?? dados.periodo?.tipo) === 'mes';
+  const p = palavrasDoPeriodo(ehMes ? 'mes' : 'semana');
+  /* Valor do seletor: a semana pela data de início; o mês como "mes:AAAA-MM". */
+  const escolhaAtual = ehMes ? `mes:${semana.semana_inicio.slice(0, 7)}` : semana.semana_inicio;
   /* Maior investimento primeiro: grupos com pouco gasto vão para o fim das abas. Com janela
      de julgamento (conta pequena), vale o investimento da janela: uma semana de R$ 40 por
      grupo não diz qual é o principal. */
@@ -164,21 +177,37 @@ export default function PainelCriativos({ resposta, aoTrocarSemana, trocandoSema
           <h1 className="cp-disp cp-titulo">{cliente.nome}</h1>
           <div className="cp-periodo">
             <p className="cp-periodo-texto">
-              Semana de <strong>{dados.periodo?.rotulo || rotuloSemana(semana.semana_inicio, semana.semana_fim)}</strong>
+              {ehMes
+                ? <>Mês de <strong>{dados.periodo?.rotulo || rotuloMes(semana.semana_inicio)}</strong></>
+                : <>Semana de <strong>{dados.periodo?.rotulo || rotuloSemana(semana.semana_inicio, semana.semana_fim)}</strong></>}
             </p>
-            {semanas.length > 1 && (
+            {/* Mês fechado ao lado das semanas (pedido da Avlon, 15/12/2026). */}
+            {semanas.length + meses.length > 1 && (
               <label className="cp-seletor">
-                <span className="cp-rotulo">Ver outra semana</span>
+                <span className="cp-rotulo">Ver outro período</span>
                 <select
-                  value={semana.semana_inicio}
+                  value={escolhaAtual}
                   disabled={trocandoSemana}
                   onChange={evento => aoTrocarSemana(evento.target.value)}
                 >
-                  {semanas.map((s, i) => (
-                    <option key={s.semana_inicio} value={s.semana_inicio}>
-                      {rotuloSemana(s.semana_inicio, s.semana_fim)}{i === 0 ? ' (mais recente)' : ''}
-                    </option>
-                  ))}
+                  {semanas.length > 0 && (
+                    <optgroup label="Semanas">
+                      {semanas.map((s, i) => (
+                        <option key={s.semana_inicio} value={s.semana_inicio}>
+                          {rotuloSemana(s.semana_inicio, s.semana_fim)}{i === 0 ? ' (mais recente)' : ''}
+                        </option>
+                      ))}
+                    </optgroup>
+                  )}
+                  {meses.length > 0 && (
+                    <optgroup label="Meses fechados">
+                      {meses.map(m => (
+                        <option key={`mes:${m.semana_inicio}`} value={`mes:${m.semana_inicio.slice(0, 7)}`}>
+                          {rotuloMes(m.semana_inicio)}
+                        </option>
+                      ))}
+                    </optgroup>
+                  )}
                 </select>
               </label>
             )}
@@ -189,15 +218,15 @@ export default function PainelCriativos({ resposta, aoTrocarSemana, trocandoSema
             <div className="cp-balao" aria-live="polite">
               {analise?.resumo_semana
                 ? <p>{analise.resumo_semana}</p>
-                : <p>A análise escrita não saiu nesta semana. Os números abaixo estão conferidos e valem normalmente.</p>}
+                : <p>A análise escrita não saiu {p.nesta}. Os números abaixo estão conferidos e valem normalmente.</p>}
             </div>
           )}
 
           {/* Os números do topo seguem a aba escolhida (Dr. Lucas, 11/12/2026: trocar de cidade
               não mudava os cartões, que ficavam presos ao grupo de maior gasto). */}
           {grupo && (
-            <section className="cp-numeros" aria-label={`A semana em números: ${grupo.rotulo}`} aria-live="polite">
-              <p className="cp-rotulo cp-numeros-rotulo">{grupo.rotulo} · a semana em números</p>
+            <section className="cp-numeros" aria-label={`${ehMes ? 'O mês' : 'A semana'} em números: ${grupo.rotulo}`} aria-live="polite">
+              <p className="cp-rotulo cp-numeros-rotulo">{grupo.rotulo} · {p.a} em números</p>
               <dl className="cp-numeros-grade">
                 <Numero rotulo="Investimento" valor={fmtMoeda(grupo.investimento)} />
                 <Numero rotulo={grupo.resultado?.rotulo || 'Resultados'} valor={fmtInteiro(grupo.resultados)} />
@@ -264,9 +293,9 @@ export default function PainelCriativos({ resposta, aoTrocarSemana, trocandoSema
             <section className="cp-secao" aria-labelledby="cp-t-destaques">
               <h2 id="cp-t-destaques" className="cp-disp cp-h2">O que mais funcionou</h2>
               {!analise ? (
-                <p className="cp-vazio">{interna ? 'Sem análise nesta semana, então não há destaques escritos. O ranking abaixo mostra os números de cada peça.' : 'O ranking abaixo mostra os números de cada peça.'}</p>
+                <p className="cp-vazio">{interna ? `Sem análise ${p.nesta}, então não há destaques escritos. O ranking abaixo mostra os números de cada peça.` : 'O ranking abaixo mostra os números de cada peça.'}</p>
               ) : destaques.length === 0 ? (
-                <p className="cp-vazio">Nenhum destaque neste grupo nesta semana.</p>
+                <p className="cp-vazio">Nenhum destaque neste grupo {p.nesta}.</p>
               ) : (
                 <ul className="cp-destaques">
                   {destaques.map(d => (
@@ -291,10 +320,10 @@ export default function PainelCriativos({ resposta, aoTrocarSemana, trocandoSema
               <h2 id="cp-t-ranking" className="cp-disp cp-h2">Ranking dos anúncios</h2>
               <p className="cp-sub">
                 Só os anúncios com dado suficiente, comparados dentro de {dados.criterios?.cidade ? grupo.rotulo : grupo.rotulo.toLowerCase()}.
-                {grupo.janela ? ` A ordem segue os últimos ${grupo.janela.dias} dias; cada linha mostra a semana e, embaixo, os ${grupo.janela.dias} dias.` : ''}
+                {grupo.janela ? ` A ordem segue os últimos ${grupo.janela.dias} dias; cada linha mostra ${p.a} e, embaixo, os ${grupo.janela.dias} dias.` : ''}
               </p>
               {comDado.length === 0 ? (
-                <p className="cp-vazio">Nenhum anúncio deste grupo teve dado suficiente nesta semana.</p>
+                <p className="cp-vazio">Nenhum anúncio deste grupo teve dado suficiente {p.nesta}.</p>
               ) : (
                 <>
                   <div className="cp-ordem" role="group" aria-label="Ordenar o ranking por">
@@ -352,7 +381,7 @@ export default function PainelCriativos({ resposta, aoTrocarSemana, trocandoSema
                 <h2 id="cp-t-sem-dado" className="cp-disp cp-h3">Ainda sem dado suficiente <span className="cp-conta">{semDado.length}</span></h2>
                 <p className="cp-sub">
                   {analise?.sem_dado
-                    || 'Estas peças gastaram pouco nesta semana para dar um veredito. Não quer dizer que sejam ruins: ainda não rodaram o bastante para comparar.'}
+                    || `Estas peças gastaram pouco ${p.nesta} para dar um veredito. Não quer dizer que sejam ruins: ainda não rodaram o bastante para comparar.`}
                 </p>
                 <ul className="cp-compacta">
                   {semDado.map(peca => (
@@ -381,7 +410,9 @@ export default function PainelCriativos({ resposta, aoTrocarSemana, trocandoSema
             )}
             {!dados.criterios?.provisorio && dados.criterios?.pausa && <p className="cp-sub">{dados.criterios.pausa}</p>}
             {pausas.length === 0 ? (
-              <p className="cp-vazio">Nenhuma sugestão de pausa nesta semana.</p>
+              <p className="cp-vazio">{ehMes
+                ? 'O painel do mês não sugere pausa: as sugestões saem no painel de cada semana.'
+                : 'Nenhuma sugestão de pausa nesta semana.'}</p>
             ) : (
               <ol className="cp-pausas">
                 {pausas.map(({ peca, numero }) => {
@@ -394,7 +425,7 @@ export default function PainelCriativos({ resposta, aoTrocarSemana, trocandoSema
                           <Miniatura peca={peca} mini />
                           <div>
                             <p className="cp-linha-nome">{peca.nome}</p>
-                            <p className="cp-meta">{grupoPorId.get(peca.grupo)?.rotulo ?? peca.grupo} · {fmtMoeda(peca.metricas?.investimento)} investidos{dados.janela ? ' na semana' : ''}</p>
+                            <p className="cp-meta">{grupoPorId.get(peca.grupo)?.rotulo ?? peca.grupo} · {fmtMoeda(peca.metricas?.investimento)} investidos{dados.janela ? ` ${p.na}` : ''}</p>
                           </div>
                         </div>
                         <p className="cp-pausa-motivo">{peca.sugestao?.motivo}</p>
@@ -432,7 +463,7 @@ export default function PainelCriativos({ resposta, aoTrocarSemana, trocandoSema
               <div><dt>Finalização de compra iniciada</dt><dd>{dados.criterios.finalizacao}</dd></div>
             )}
             {pecas.some(p => Array.isArray(p.sinais)) && (
-              <div><dt>Frequência</dt><dd>Quantas vezes, em média, cada pessoa viu o anúncio na semana. Muito alta indica que o público já cansou da peça.</dd></div>
+              <div><dt>Frequência</dt><dd>Quantas vezes, em média, cada pessoa viu o anúncio {p.na}. Muito alta indica que o público já cansou da peça.</dd></div>
             )}
             {dados.criterios?.cidade && (
               <div><dt>Cidades</dt><dd>{dados.criterios.cidade}</dd></div>
@@ -465,7 +496,7 @@ export default function PainelCriativos({ resposta, aoTrocarSemana, trocandoSema
           </dl>
           {Array.isArray(dados.avisos) && dados.avisos.length > 0 && (
             <div className="cp-avisos">
-              <p className="cp-rotulo">Avisos desta semana</p>
+              <p className="cp-rotulo">Avisos {p.desta}</p>
               <ul>{dados.avisos.map((a, i) => <li key={i}>{a}</li>)}</ul>
             </div>
           )}
@@ -697,7 +728,7 @@ function Linhas({ dados, porId }: { dados: DadosCriativos; porId: Map<string, Pe
   return (
     <section className="cp-secao" aria-labelledby="cp-t-linhas">
       <h2 id="cp-t-linhas" className="cp-disp cp-h2">Por linha de produto</h2>
-      <p className="cp-sub">Todas as campanhas da semana, por linha. Resultados de tipos diferentes aparecem separados.</p>
+      <p className="cp-sub">Todas as campanhas {palavrasDoPeriodo(dados.periodo?.tipo).da}, por linha. Resultados de tipos diferentes aparecem separados.</p>
       <ul className="cp-linhas">
         {linhas.map(linha => {
           const lider = linha.lider_anuncio_id ? porId.get(linha.lider_anuncio_id) : null;
@@ -728,10 +759,10 @@ function Organico({ dados, sugeridos }: { dados: DadosCriativos; sugeridos: Arra
     <section className="cp-secao" aria-labelledby="cp-t-organico">
       <h2 id="cp-t-organico" className="cp-disp cp-h2">No Instagram, sem anúncio</h2>
       <p className="cp-sub">
-        {fmtInteiro(organico.publicacoes)} {organico.publicacoes === 1 ? 'publicação' : 'publicações'} na semana. {organico.criterio}
+        {fmtInteiro(organico.publicacoes)} {organico.publicacoes === 1 ? 'publicação' : 'publicações'} {palavrasDoPeriodo(dados.periodo?.tipo).na}. {organico.criterio}
       </p>
       {organico.posts.length === 0 ? (
-        <p className="cp-vazio">Nenhuma publicação orgânica com métricas nesta semana.</p>
+        <p className="cp-vazio">Nenhuma publicação orgânica com métricas {palavrasDoPeriodo(dados.periodo?.tipo).nesta}.</p>
       ) : (
         <ul className="cp-organico">
           {organico.posts.map(post => <PostCartao key={post.id} post={post} porQue={porQue.get(post.id)} />)}

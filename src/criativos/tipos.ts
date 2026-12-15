@@ -153,7 +153,8 @@ export interface PostOrganico {
 export interface DadosCriativos {
   versao: 1;
   cliente: { slug: string; nome: string };
-  periodo: { inicio: string; fim: string; rotulo: string };
+  /** `tipo: 'mes'` no mês fechado (15/12/2026); ausente na semana. */
+  periodo: { inicio: string; fim: string; rotulo: string; tipo?: 'semana' | 'mes' };
   moeda: string;
   fonte: string;
   resumo: { investimento: number | null; anuncios: number; com_dado: number; sem_dado: number; estreantes?: number };
@@ -224,7 +225,11 @@ export interface RespostaPainelCriativos {
   versao: VersaoPainel;
   cliente: { slug: string; nome: string };
   semanas: SemanaListada[];
+  /** Meses fechados (15/12/2026), mais recente primeiro; ausente em respostas antigas. */
+  meses?: SemanaListada[];
   semana: {
+    /** 'mes' quando o período aberto é um mês fechado. */
+    tipo?: 'semana' | 'mes';
     semana_inicio: string;
     semana_fim: string;
     dados: DadosCriativos;

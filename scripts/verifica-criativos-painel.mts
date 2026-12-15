@@ -32,9 +32,16 @@ dadosRecente.organico!.posts[0].miniatura = { src: `storage://criativos-miniatur
 dadosRecente.organico!.posts[1].miniatura = { src: `storage://criativos-miniaturas/outro_cliente/2026-12-03/ig_demo2.jpg`, alt: 'q' };
 const analiseRecente = structuredClone(demo.semana.analise);
 const SEMANAS = [
-  { semana_inicio: '2026-12-03', semana_fim: '2026-12-09', dados: dadosRecente, analise: analiseRecente },
-  { semana_inicio: '2026-11-26', semana_fim: '2026-12-02', dados: structuredClone(respostaDemo('interna', '2026-11-26').semana.dados), analise: null },
+  { tipo: 'semana', semana_inicio: '2026-12-03', semana_fim: '2026-12-09', dados: dadosRecente, analise: analiseRecente },
+  { tipo: 'semana', semana_inicio: '2026-11-26', semana_fim: '2026-12-02', dados: structuredClone(respostaDemo('interna', '2026-11-26').semana.dados), analise: null },
 ];
+/* Mês fechado (15/12/2026): mesma tabela, `tipo = 'mes'`. Começa no mesmo dia de uma semana
+   gravada de propósito (dia 1 numa segunda acontece): só o tipo separa os dois. */
+const dadosMes = structuredClone(respostaDemo('interna', 'mes:2026-11').semana.dados);
+const MESES = [
+  { tipo: 'mes', semana_inicio: '2026-11-26', semana_fim: '2026-12-25', dados: dadosMes, analise: null },
+];
+const LINHAS = [...SEMANAS, ...MESES];
 
 process.env.SUPABASE_URL = 'https://projeto.supabase.co';
 process.env.SUPABASE_SERVICE_ROLE_KEY = 'service-role-de-teste';
@@ -49,11 +56,16 @@ globalThis.fetch = (async (entrada: any, init?: RequestInit) => {
     corpo = JSON.parse(String(init?.body)).paths.map((path: string) => ({ path, error: null, signedURL: `/object/sign/criativos-miniaturas/${path}?token=t` }));
   } else if (url.includes('/rest/v1/criativos_paineis?')) {
     corpo = (url.includes(TOKEN_INTERNO) || url.includes(TOKEN_CLIENTE)) ? [PAINEL] : [];
-  } else if (url.includes('/rest/v1/criativos_semanas?') && url.includes('select=semana_inicio,semana_fim&')) {
-    corpo = SEMANAS.map(({ semana_inicio, semana_fim }) => ({ semana_inicio, semana_fim }));
   } else if (url.includes('/rest/v1/criativos_semanas?')) {
-    const m = /semana_inicio=eq\.([\d-]+)/.exec(url);
-    corpo = SEMANAS.filter(s => s.semana_inicio === m?.[1]);
+    /* Sem filtro de tipo o banco devolve os dois: é o que prova que a rota filtra. */
+    const tipo = /[?&]tipo=eq\.(\w+)/.exec(url)?.[1];
+    const doTipo = LINHAS.filter(l => !tipo || l.tipo === tipo).sort((a, b) => b.semana_inicio.localeCompare(a.semana_inicio));
+    if (url.includes('select=semana_inicio,semana_fim&')) {
+      corpo = doTipo.map(({ semana_inicio, semana_fim }) => ({ semana_inicio, semana_fim }));
+    } else {
+      const m = /semana_inicio=eq\.([\d-]+)/.exec(url);
+      corpo = doTipo.filter(s => s.semana_inicio === m?.[1]);
+    }
   }
   return new Response(JSON.stringify(corpo), { status: 200, headers: { 'content-type': 'application/json' } });
 }) as typeof fetch;
@@ -169,6 +181,32 @@ try {
   assert.equal((await lerPainelCriativos(`${SLUG}-${TOKEN_CLIENTE}`, '2025-01-02', { assinar })).status, 404);
   assert.equal((await lerPainelCriativos(`${SLUG}-${TOKEN_CLIENTE}`, '2026-12-3', { assinar })).status, 404);
 
+  /* 5b. Mês fechado (15/12/2026): nunca entra na lista das semanas nem vira a mais recente; abre
+     por ?mes=AAAA-MM; a semana que começa no mesmo dia continua sendo a semana. */
+  const listas: any = (await lerPainelCriativos(`${SLUG}-${TOKEN_CLIENTE}`, null, { assinar })).corpo;
+  assert.deepEqual(listas.semanas.map((s: any) => s.semana_inicio), ['2026-12-03', '2026-11-26'], 'o mês não entra na lista das semanas');
+  assert.deepEqual(listas.meses.map((m: any) => m.semana_inicio), ['2026-11-26']);
+  assert.equal(listas.semana.tipo, 'semana');
+  assert.equal((anterior.corpo as any).semana.tipo, 'semana', 'semana com o mesmo início de um mês abre a semana');
+  assert.equal((anterior.corpo as any).semana.dados.periodo.tipo, undefined);
+  /* O mês da fixture começa em 26/11 só para colidir; o pedido é sempre o dia 1. */
+  MESES[0].semana_inicio = '2026-11-01';
+  const doMes: any = (await lerPainelCriativos(`${SLUG}-${TOKEN_CLIENTE}`, null, { assinar, mes: '2026-11' })).corpo;
+  assert.equal(doMes.semana.tipo, 'mes');
+  assert.equal(doMes.semana.semana_inicio, '2026-11-01');
+  assert.equal(doMes.semana.dados.periodo.tipo, 'mes');
+  for (const campo of CAMPOS_INTERNOS) assert.ok(!chavesDe(doMes).has(campo), `mês do cliente vazou "${campo}"`);
+  for (const errado of ['2026-13', '2026-1', '2026-11-01', '2026-12']) {
+    assert.equal((await lerPainelCriativos(`${SLUG}-${TOKEN_CLIENTE}`, null, { assinar, mes: errado })).status, 404, `mês ${errado}`);
+  }
+  assert.equal((await lerPainelCriativos(`${SLUG}-${TOKEN_CLIENTE}`, '2026-12-03', { assinar, mes: '2026-11' })).status, 404, 'semana e mês juntos não abrem');
+  const mesPelaRota = resposta();
+  await handler({ method: 'GET', url: `/api/relatorio-publico?formato=criativos&chave=${SLUG}-${TOKEN_CLIENTE}&mes=2026-11` } as any, mesPelaRota);
+  assert.equal(mesPelaRota.ler().body.semana.tipo, 'mes', 'o mês chega pela função publicada');
+  const ambos = resposta();
+  await handler({ method: 'GET', url: `/api/relatorio-publico?formato=criativos&chave=${SLUG}-${TOKEN_CLIENTE}&mes=2026-11&semana=2026-12-03` } as any, ambos);
+  assert.equal(ambos.ler().status, 404);
+
   /* 6. 404 genérico: slug errado, token inexistente, formato inválido. */
   const slugErrado = await lerPainelCriativos(`outro_cliente-${TOKEN_INTERNO}`, null, { assinar });
   const inexistente = await lerPainelCriativos(`${SLUG}-${'a'.repeat(64)}`, null, { assinar });
@@ -254,6 +292,14 @@ try {
   const semNumero = respostaDemo('interna', null) as any;
   const htmlAntigo = renderToStaticMarkup(createElement(PainelCriativos as any, { resposta: semNumero }));
   assert.ok(htmlAntigo.slice(htmlAntigo.indexOf('cp-t-pausas')).includes('aria-label="Sugestão 1"'));
+
+  /* 10. Mês na página: título do mês, seletor com semanas e meses, e o mês não lista pausa. */
+  const htmlMes = renderToStaticMarkup(createElement(PainelCriativos as any, { resposta: respostaDemo('interna', 'mes:2026-11') }));
+  assert.ok(htmlMes.includes('Mês de <strong>novembro de 2026</strong>'));
+  assert.ok(htmlMes.includes('label="Meses fechados"') && htmlMes.includes('label="Semanas"'));
+  assert.ok(htmlMes.includes('não sugere pausa'));
+  assert.ok(!htmlMes.includes('aria-label="Sugestão 1"'));
+  assert.ok(!htmlMes.includes('nesta semana'), 'o mês não fala "nesta semana"');
 
   console.log('verifica-criativos-painel: OK');
 } finally {

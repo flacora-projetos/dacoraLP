@@ -1,6 +1,7 @@
 /**
- * `GET /api/criativos-painel?chave=<cliente_slug>-<token>[&semana=AAAA-MM-DD]`
- * — painel semanal de criativos, leitura sem login.
+ * `GET /api/criativos-painel?chave=<cliente_slug>-<token>[&semana=AAAA-MM-DD | &mes=AAAA-MM]`
+ * — painel semanal de criativos, leitura sem login. Desde 15/12/2026 a mesma tabela guarda
+ * também o mês fechado (`tipo = 'mes'`); sem parâmetro abre a SEMANA mais recente.
  *
  * Contrato v1: `OpenClaw-Dacora/docs/FRENTE_PAINEL_CRIATIVOS_2026-12-10.md`.
  *
@@ -23,10 +24,12 @@ const TOKEN_VALIDO = /^[A-Za-z0-9_-]{32,128}$/;
 /* O slug pode ter "_" mas nunca "-": o último "-" da chave separa slug e token. */
 const SLUG_VALIDO = /^[a-z0-9]+(?:_[a-z0-9]+)*$/;
 const SEMANA_VALIDA = /^\d{4}-\d{2}-\d{2}$/;
+const MES_VALIDO = /^\d{4}-(?:0[1-9]|1[0-2])$/;
 const BUCKET = 'criativos-miniaturas';
 const PREFIXO = `storage://${BUCKET}/`;
 const VALIDADE_SEGUNDOS = 60 * 60;
 const MAX_SEMANAS = 52;
+const MAX_MESES = 24;
 
 type Assinar = (caminhos: string[]) => Promise<Array<{ path?: string | null; signedUrl?: string | null; error?: string | null }>>;
 
@@ -62,6 +65,7 @@ interface LinhaPainel {
 interface LinhaSemana {
   semana_inicio: string;
   semana_fim: string;
+  tipo?: 'semana' | 'mes';
   dados?: any;
   analise?: any;
 }
@@ -89,22 +93,25 @@ export async function atenderPainelCriativos(req: Request, res: Response) {
   const parametros = new URL(req.url, 'https://criativos.dacora.local').searchParams;
   const chaves = parametros.getAll('chave');
   const semanas = parametros.getAll('semana');
-  if (chaves.length !== 1 || semanas.length > 1) {
+  const meses = parametros.getAll('mes');
+  if (chaves.length !== 1 || semanas.length > 1 || meses.length > 1 || (semanas.length && meses.length)) {
     return res.status(INDISPONIVEL.status).json(INDISPONIVEL.corpo);
   }
-  const leitura = await lerPainelCriativos(chaves[0], semanas[0] ?? null);
+  const leitura = await lerPainelCriativos(chaves[0], semanas[0] ?? null, { mes: meses[0] ?? null });
   return res.status(leitura.status).json(leitura.corpo);
 }
 
 export async function lerPainelCriativos(
   chave: string,
   semanaPedida: string | null,
-  opcoes: { assinar?: Assinar } = {},
+  opcoes: { assinar?: Assinar; mes?: string | null } = {},
 ): Promise<LeituraCriativos> {
   const separada = separarChave(chave);
   if (!separada) return INDISPONIVEL;
   const { slug, token } = separada;
+  const mesPedido = opcoes.mes ?? null;
   if (semanaPedida !== null && !SEMANA_VALIDA.test(semanaPedida)) return INDISPONIVEL;
+  if (mesPedido !== null && (!MES_VALIDO.test(mesPedido) || semanaPedida !== null)) return INDISPONIVEL;
 
   const urlSupabase = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
   const chaveDeServico = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -137,21 +144,30 @@ export async function lerPainelCriativos(
     }
     if (!painel || !versao || typeof painel.id !== 'string') return INDISPONIVEL;
 
-    const respostaSemanas = await fetch(
-      `${urlSupabase}/rest/v1/criativos_semanas?painel_id=eq.${encodeURIComponent(painel.id)}` +
-        `&select=semana_inicio,semana_fim&order=semana_inicio.desc&limit=${MAX_SEMANAS}`,
-      { headers: cabecalhos },
-    );
-    if (!respostaSemanas.ok) throw new Error(`semanas HTTP ${respostaSemanas.status}`);
-    const listaSemanas = (await respostaSemanas.json()) as LinhaSemana[];
-    if (!Array.isArray(listaSemanas)) throw new Error('semanas_invalidas');
-    const escolhida = semanaPedida === null
-      ? listaSemanas[0]
-      : listaSemanas.find(s => s.semana_inicio === semanaPedida);
+    /* Uma lista por tipo: o mês nunca entra na lista das semanas nem vira "a mais recente". */
+    const listar = async (tipo: 'semana' | 'mes', limite: number) => {
+      const resposta = await fetch(
+        `${urlSupabase}/rest/v1/criativos_semanas?painel_id=eq.${encodeURIComponent(painel!.id)}&tipo=eq.${tipo}` +
+          `&select=semana_inicio,semana_fim&order=semana_inicio.desc&limit=${limite}`,
+        { headers: cabecalhos },
+      );
+      if (!resposta.ok) throw new Error(`${tipo} HTTP ${resposta.status}`);
+      const lista = (await resposta.json()) as LinhaSemana[];
+      if (!Array.isArray(lista)) throw new Error(`${tipo}_invalido`);
+      return lista;
+    };
+    const listaSemanas = await listar('semana', MAX_SEMANAS);
+    const listaMeses = await listar('mes', MAX_MESES);
+    const tipo: 'semana' | 'mes' = mesPedido !== null ? 'mes' : 'semana';
+    const escolhida = mesPedido !== null
+      ? listaMeses.find(m => m.semana_inicio === `${mesPedido}-01`)
+      : semanaPedida === null
+        ? listaSemanas[0]
+        : listaSemanas.find(s => s.semana_inicio === semanaPedida);
     if (!escolhida) return INDISPONIVEL;
 
     const respostaSemana = await fetch(
-      `${urlSupabase}/rest/v1/criativos_semanas?painel_id=eq.${encodeURIComponent(painel.id)}` +
+      `${urlSupabase}/rest/v1/criativos_semanas?painel_id=eq.${encodeURIComponent(painel.id)}&tipo=eq.${tipo}` +
         `&semana_inicio=eq.${encodeURIComponent(escolhida.semana_inicio)}` +
         '&select=semana_inicio,semana_fim,dados,analise&limit=1',
       { headers: cabecalhos },
@@ -179,7 +195,9 @@ export async function lerPainelCriativos(
         versao,
         cliente: { slug: painel.cliente_slug, nome: painel.cliente_nome },
         semanas: listaSemanas.map(s => ({ semana_inicio: s.semana_inicio, semana_fim: s.semana_fim })),
+        meses: listaMeses.map(m => ({ semana_inicio: m.semana_inicio, semana_fim: m.semana_fim })),
         semana: {
+          tipo,
           semana_inicio: semana.semana_inicio,
           semana_fim: semana.semana_fim,
           dados,

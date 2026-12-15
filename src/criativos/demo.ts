@@ -323,21 +323,47 @@ const dadosSemana0: DadosCriativos = {
   avisos: ['A análise desta semana não foi gerada; os números abaixo foram conferidos normalmente.'],
 };
 
+/* Mês fechado (15/12/2026): os números da semana 1 vistos como novembro, sem sugestão de pausa
+   (o mês não sugere; a pausa sai da semana). */
+const dadosMes: DadosCriativos = {
+  ...structuredClone(dadosSemana1),
+  periodo: { inicio: '2026-11-01', fim: '2026-11-30', rotulo: 'novembro de 2026', tipo: 'mes' },
+};
+dadosMes.pecas = dadosMes.pecas.map(peca => ({ ...peca, sugestao: null }));
+dadosMes.criterios = {
+  ...dadosMes.criterios,
+  pausa: 'O painel do mês não sugere pausa: as sugestões saem no painel de cada semana.',
+  estreantes: 'Peça no ar há menos de 7 dias. A Meta ainda está aprendendo a quem mostrar, então ela não é julgada neste mês.',
+};
+const analiseMes: AnaliseCriativos = {
+  ...structuredClone(analiseSemana1),
+  resumo_semana: 'Novembro foi um bom mês nas vendas: duas peças sustentaram as compras do mês inteiro, e o vídeo de bastidores seguiu trazendo gente ao Instagram.',
+  sem_dado: 'Dez peças gastaram pouco no mês para dar veredito: não quer dizer que sejam ruins, só que ainda não rodaram o bastante.',
+  pausar_substituir: [],
+};
+
 const SEMANAS = [
   { semana_inicio: '2026-12-03', semana_fim: '2026-12-09', dados: dadosSemana1, analise: analiseSemana1 },
   { semana_inicio: '2026-11-26', semana_fim: '2026-12-02', dados: dadosSemana0, analise: null },
 ];
+const MESES = [
+  { semana_inicio: '2026-11-01', semana_fim: '2026-11-30', dados: dadosMes, analise: analiseMes },
+];
 
 /** Monta a mesma resposta que a rota devolveria, já sem o interno na versão do cliente. */
+/** `semanaPedida` aceita também "mes:AAAA-MM", o valor que o seletor usa para o mês. */
 export function respostaDemo(versao: 'interna' | 'cliente', semanaPedida: string | null): RespostaPainelCriativos {
-  const escolhida = SEMANAS.find(s => s.semana_inicio === semanaPedida) ?? SEMANAS[0];
+  const mes = semanaPedida?.startsWith('mes:') ? MESES.find(m => m.semana_inicio === `${semanaPedida.slice(4)}-01`) : undefined;
+  const escolhida = mes ?? SEMANAS.find(s => s.semana_inicio === semanaPedida) ?? SEMANAS[0];
   const dados = structuredClone(escolhida.dados);
   const analise = escolhida.analise ? structuredClone(escolhida.analise) : null;
   return {
     versao,
     cliente: { slug: 'loja_exemplo', nome: 'Loja Exemplo' },
     semanas: SEMANAS.map(s => ({ semana_inicio: s.semana_inicio, semana_fim: s.semana_fim })),
+    meses: MESES.map(m => ({ semana_inicio: m.semana_inicio, semana_fim: m.semana_fim })),
     semana: {
+      tipo: mes ? 'mes' : 'semana',
       semana_inicio: escolhida.semana_inicio,
       semana_fim: escolhida.semana_fim,
       dados: versao === 'cliente' ? dadosDoCliente(dados) : dados,
