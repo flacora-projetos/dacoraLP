@@ -164,6 +164,12 @@ try {
       'utf8',
     ),
   );
+  await db.exec(
+    await fs.readFile(
+      new URL('../supabase/migrations/20261216200000_portal_reunioes_restritas.sql', import.meta.url),
+      'utf8',
+    ),
+  );
   await db.exec('set role service_role;');
   assert.equal((await chamar(null, 'listar')).status, 401);
   assert.equal((await chamar('invalido', 'listar')).status, 401);
@@ -386,7 +392,33 @@ try {
     'Convite vencido não libera sessão.',
   );
   assert.equal((await chamar('cliente', 'abrir', reuniao.slug)).status, 404);
+
+  // Reunião restrita: só quem está na lista vê, nem a equipe passa sem estar nela.
   await db.exec('reset role;');
+  await db.exec(
+    `update portal_reunioes set restrita_a = array['Fernanda@Example.com'] where slug = '${reuniao.slug}';
+     update portal_reunioes_convites set ativo = true, expira_em = '2026-11-28';`,
+  );
+  await db.exec('set role service_role;');
+  const listaEquipe = await chamar('equipe', 'listar');
+  assert.deepEqual(listaEquipe.dados.reunioes.map((r: any) => r.slug), ['outra-reuniao'], 'Equipe fora da lista não vê a restrita.');
+  for (const acao of ['abrir', 'transcricao', 'visao'])
+    assert.equal((await chamar('equipe', acao, reuniao.slug)).status, 404, `Equipe fora da lista não usa "${acao}".`);
+  assert.equal(
+    (await chamar('equipe', 'anotar', reuniao.slug, { ...nota, id: randomUUID(), visibilidade: 'interno' })).status,
+    404,
+  );
+  assert.equal((await chamar('cliente', 'abrir', reuniao.slug)).status, 404, 'Convite não vence a restrição.');
+  assert.deepEqual((await chamar('cliente', 'listar')).dados.reunioes, []);
+  const listaFernanda = await chamar('fernanda', 'listar');
+  assert.equal(listaFernanda.dados.reunioes.length, 2, 'Quem está na lista vê a restrita e as demais.');
+  assert.ok(!JSON.stringify(listaFernanda.dados).includes('restrita_a'), 'A lista de pessoas não vai para o navegador.');
+  const abertaFernanda = await chamar('fernanda', 'abrir', reuniao.slug);
+  assert.equal(abertaFernanda.status, 200);
+  assert.equal(abertaFernanda.dados.reuniao.interno.secoes[0].texto, 'SEGREDO_NEGOCIACAO');
+  assert.equal((await chamar('equipe', 'abrir', 'outra-reuniao')).status, 200, 'Reunião sem lista segue igual.');
+  await db.exec('reset role;');
+  await assert.rejects(db.exec("update portal_reunioes set restrita_a = '{}' where slug = 'outra-reuniao';"), 'Lista vazia é recusada.');
   for (const role of ['anon', 'authenticated']) {
     for (const tabela of tabelas) {
       const privilegios = await db.query<{ pode: boolean }>(

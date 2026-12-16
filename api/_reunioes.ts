@@ -14,6 +14,10 @@ const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const EMAIL =
   /^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+$/;
 const RESUMO = 'id,slug,titulo,cliente,data';
+// Reunião restrita: só os e-mails da lista a veem, nem a equipe passa sem estar nela.
+function podeVer(restritaA: unknown, email: string) {
+  return !Array.isArray(restritaA) || restritaA.some((e) => typeof e === 'string' && normalizarEmail(e) === email);
+}
 class FalhaReunioes extends Error {
   constructor(
     public status: number,
@@ -183,12 +187,15 @@ export async function atenderReunioes(
         if (!ids.length) return res.json({ reunioes: [] });
         filtro = { id: `in.(${ids.join(',')})` };
       }
-      const reunioes = await banco('portal_reunioes', {
+      const linhas = await banco<any[]>('portal_reunioes', {
         ...filtro,
-        select: RESUMO,
+        select: `${RESUMO},restrita_a`,
         order: 'data.desc,criado_em.desc',
         limit: '200',
       });
+      const reunioes = linhas
+        .filter((r) => podeVer(r.restrita_a, usuario.email))
+        .map(({ restrita_a: _restrita, ...r }) => r);
       return res.json({ reunioes });
     }
     if (req.method === 'POST' && acao === 'criar') {
@@ -223,11 +230,12 @@ export async function atenderReunioes(
     }
     const slug = typeof req.query?.slug === 'string' ? req.query.slug : '';
     exigir(SLUG.test(slug) && slug.length <= 120, 'Escolha uma reunião válida.');
-    const [resumo] = await banco<any[]>('portal_reunioes', {
+    const [linha] = await banco<any[]>('portal_reunioes', {
       slug: `eq.${slug}`,
-      select: RESUMO,
+      select: `${RESUMO},restrita_a`,
       limit: '1',
     });
+    const resumo = linha && podeVer(linha.restrita_a, usuario.email) ? linha : undefined;
     if (!resumo) throw new FalhaReunioes(404, 'Esta reunião não está disponível para sua conta.');
     if (!usuario.equipe) {
       const convites = await banco<any[]>('portal_reunioes_convites', {
