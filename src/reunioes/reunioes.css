@@ -1032,6 +1032,16 @@ a.dcr-proxima:hover {
 .dcr-texto section {
   margin: 24px 0;
 }
+.dcr-texto a.dcr-link {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1.5px;
+}
+.dcr-texto a.dcr-link:hover,
+.dcr-texto a.dcr-link:focus-visible {
+  text-decoration-thickness: 2.5px;
+}
 .dcr .dcr-texto h3 {
   font-family: var(--estrutura);
   font-stretch: normal;
