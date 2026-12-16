@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react';
+import { Fragment, useCallback, useEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import type {
   Anotacao,
@@ -743,6 +743,24 @@ function Semana({
   );
 }
 
+// Endereços http(s) no texto do roteiro viram links que abrem em outra aba.
+// Pontuação colada no fim (ponto, vírgula, parêntese) fica fora do link.
+function comLinks(texto: string) {
+  return texto.split(/(https?:\/\/[^\s<>"]+)/g).map((parte, i) => {
+    if (i % 2 === 0) return parte;
+    const fim = parte.match(/[.,;:!?)\]]+$/)?.[0] ?? '';
+    const url = fim ? parte.slice(0, -fim.length) : parte;
+    return (
+      <Fragment key={i}>
+        <a className="dcr-link" href={url} target="_blank" rel="noopener noreferrer">
+          {url}
+        </a>
+        {fim}
+      </Fragment>
+    );
+  });
+}
+
 function Texto({ valor }: { valor: string }) {
   return (
     <div className="dcr-texto">
@@ -751,10 +769,10 @@ function Texto({ valor }: { valor: string }) {
         return linhas.length && /^[A-ZÁÉÍÓÚÂÊÔÃÕÇ ]{3,70}$/.test(primeira) ? (
           <section key={i}>
             <h3>{primeira}</h3>
-            <p>{linhas.join('\n')}</p>
+            <p>{comLinks(linhas.join('\n'))}</p>
           </section>
         ) : (
-          <p key={i}>{p}</p>
+          <p key={i}>{comLinks(p)}</p>
         );
       })}
     </div>
