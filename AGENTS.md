@@ -51,7 +51,7 @@ intactos. Handoff canônico na fábrica:
 
 ## Escopo e segurança
 
-**Reuniões:** contrato em `docs/REUNIOES.md`; correção da abertura e prova em `docs/HANDOFF_REUNIOES_ABERTURA_2026-10-29.md`. A visão inicial acompanha a identidade, sem compartilhar roteiro interno com convidados.
+**Reuniões:** contrato em `docs/REUNIOES.md`; correção da abertura e prova em `docs/HANDOFF_REUNIOES_ABERTURA_2026-10-29.md`. A visão inicial acompanha a identidade, sem compartilhar roteiro interno com convidados. Reunião restrita a e-mails escolhidos (16/12/2026): definida só por SQL, e as rotinas da Dácora ainda não a respeitam; ver a seção própria em `docs/REUNIOES.md`.
 
 **Contexto do segundo cérebro (GO de 19/10/2026):** cartão interno na revisão
 mensal, fora do snapshot/página pública/PDF. Sugestão por cliente, competência,
