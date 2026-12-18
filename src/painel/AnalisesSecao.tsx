@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { rotuloDaAuditoria } from './modoAnalise';
 import { paragrafosDaAnaliseEditorial } from './analiseEditorial';
 import { VersaoDaAnalise, type HistoricoEditorialInterno, type RevisaoDoHistorico } from './HistoricoAnalises';
@@ -105,6 +105,11 @@ export function AnalisesSecaoProvider({
   const [ocupada, setOcupada] = useState(false);
   const [carregando, setCarregando] = useState(true);
   const [itensIds, setItensIds] = useState<string[]>([]);
+  /* Registros já mostrados nesta tela. Registro novo chega MARCADO (como era
+     até 08/12/2026, pedido da Fernanda via PO em 18/12/2026); o que ela
+     desmarcou continua desmarcado quando a revisão recarrega (ex.: troca de
+     modelo no seletor). */
+  const registrosVistos = useRef<Set<string>>(new Set());
   const geracaoBloqueada = carregando || ocupada || contexto !== contextoSalvo;
   const [mensagem, setMensagem] = useState('');
   const espacosMap = useMemo(() => new Map(espacos.map((espaco) => [espaco.secao, espaco])), [espacos]);
@@ -132,7 +137,10 @@ export function AnalisesSecaoProvider({
       setContexto(texto);
       setContextoSalvo(texto);
       setContextoSugerido(resultado.contextoSugerido ?? null);
-      setItensIds(ids => ids.filter(id => resultado.contextoSugerido?.itens.some(item => item.id === id)));
+      const itensSugeridos = resultado.contextoSugerido?.itens ?? [];
+      const novos = itensSugeridos.filter(item => !registrosVistos.current.has(item.id)).map(item => item.id);
+      for (const id of novos) registrosVistos.current.add(id);
+      setItensIds(ids => [...ids.filter(id => itensSugeridos.some(item => item.id === id)), ...novos.filter(id => !ids.includes(id))]);
       setAvisoContextoSugerido(resultado.avisoContextoSugerido ?? null);
       setEditandoContexto(!texto);
       setSugestoes(mapaDeSugestoes(resultado.sugestoes ?? []));

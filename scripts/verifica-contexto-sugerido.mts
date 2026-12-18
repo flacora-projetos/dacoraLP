@@ -234,8 +234,9 @@ for (const [endpoint, acao, secao, saida] of [
   await aguardarCondicao(() => Boolean(dom.window.document.querySelector('.dcp-contexto-automatico input[type=checkbox]')), `itens sugeridos carregados pelo provider (${(recebidas.map(r => r.acao)).join(', ')})`);
   assert.deepEqual(recebidas.map(r => r.acao), ['carregar']);
   const checks = [...dom.window.document.querySelectorAll('.dcp-contexto-automatico input[type=checkbox]')] as HTMLInputElement[];
-  assert.ok(checks.every(c => !c.checked), 'a geração começa sem registros selecionados');
-  for (const caixa of checks.slice(1)) flushSync(() => caixa.click());
+  // Registro sugerido chega marcado (padrão até 08/12/2026, restaurado em 18/12/2026 a pedido da Fernanda via PO).
+  assert.ok(checks.length > 1 && checks.every(c => c.checked), 'os registros sugeridos chegam todos marcados');
+  flushSync(() => checks[0].click());
   const botoes = [...dom.window.document.querySelectorAll('button')];
   const gerar = botoes.find(b => b.textContent?.includes('Gerar análises do relatório'))!;
   const introducao = botoes.find(b => b.textContent?.includes('Melhorar análise'))!;
