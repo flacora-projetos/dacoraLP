@@ -1,6 +1,19 @@
 # Instruções para agentes — SITE DÁCORA LP
 
-Leia este arquivo por inteiro antes de atuar no repositório. Para qualquer
+## Skills de design para avaliar — PENDENTE (incluído em 07/11/2026)
+
+Ao abrir a sessão, se a tarefa mexer em página ou tela, avaliar se vale usar estas skills (instaladas para Claude e Codex na pasta comum de skills):
+
+- `landing-page-design` — montar ou mexer em landing page pensando em conversão (estrutura, copy, tipografia, espaçamento).
+- `redesign-existing-projects` — auditar uma página que já existe e corrigir o que está genérico ou mal-acabado.
+- `web-design-engineer` — direção visual com referências (Apple, Linear, Aesop etc.) e crítica de design.
+- `build-awwwards-quality-sites` — só quando o pedido for um site de alto impacto, com movimento e efeitos.
+- `emil-design-eng` e `apple-design` (já instaladas) — acabamento: hover, clique, animação.
+
+Regras do projeto e do cliente valem acima das skills. Depois do primeiro uso, trocar `PENDENTE` neste título por `JÁ REALIZADA em DD/MM/AAAA` e registrar em uma linha quais foram usadas e se ajudaram.
+
+
+Este arquivo é a entrada única de Claude e Codex (o `CLAUDE.md` o importa). Leia-o antes de atuar no repositório. Para qualquer
 trabalho no painel de relatórios, leia também `docs/PAINEL_PROGRESSO.md` e o
 plano/handoff canônico indicado nele no repositório `OpenClaw-Dacora`.
 
@@ -9,6 +22,8 @@ plano/handoff canônico indicado nele no repositório `OpenClaw-Dacora`.
 **Para qualquer trabalho em `/data-hub`, BFF Data Hub, seletor/catálogo de campos ou documentação dessa frente, leia obrigatoriamente `docs/DATA_HUB_DIRETRIZ_QUERY_FIRST.md` e `docs/DATA_HUB_ESTADO_ATUAL.md`.** Desde 07/09/2026, o motor schema-first/wide é legado para expansão; não reintroduza cobertura por coluna/migration/view nem trate 51/4/621 como backlog de UI.
 
 ## Prioridade ativa — frente RA
+
+> Foto do estado registrada aqui; a fonte que prevalece é o documento da frente citado abaixo. Confira lá antes de afirmar fase ou gate.
 
 A frente **RA — Revisão Analítica Assistida dos Relatórios Mensais** é a
 prioridade de desenvolvimento do painel. Sua fonte organizacional é
@@ -68,46 +83,9 @@ IA opcional organiza IDs, sem criar texto factual. Fonte canônica:
 - Não deduza estado de relatório, destinatário, entrega ou dado ausente. Use as
   fontes e read-backs documentados no handoff vigente.
 
-## Ferramentas homologadas em piloto
+## Ferramentas de agentes
 
-Estas referências não autorizam instalação, configuração nem execução por si
-só. Antes de usá-las, confirme que a integração está disponível no ambiente e
-aplique a regra de autorização da tarefa.
-
-### Context7 — documentação atual
-
-Use para consultar documentação oficial e versionada de dependências, APIs e
-frameworks antes de implementar ou revisar mudanças. Registre a versão efetiva
-presente em `package.json`/lockfile quando ela for relevante; Context7 não
-substitui os contratos e convenções já definidos neste repositório.
-
-### Serena — navegação semântica, piloto somente leitura
-
-Serena está autorizado globalmente apenas para localizar símbolos, dependências
-e referências. Não use capacidades de edição, renomeação, refactor ou escrita
-automática até uma autorização posterior do PO. Confirme o escopo de acesso
-antes de abrir arquivos sensíveis.
-
-### Playwright MCP — smoke e regressão visual
-
-Quando uma tarefa exigir prova reproduzível, use Playwright MCP para smoke
-autenticado e regressão visual do painel e das rotas de relatório. Testes devem
-ser não mutantes: não aprovar/recusar relatórios, não criar intenção de envio,
-não acionar workers e não usar destinatários reais. Qualquer fluxo autenticado
-ou acesso a produção continua sujeito ao gate específico do handoff.
-
-### Revisão, continuidade e segurança
-
-- **Plugin Codex no Claude Code:** segunda opinião e revisão adversarial quando
-  solicitado pela fase; não substitui teste nem autorização.
-- **DX:** usar os atalhos de handoff, investigação de CI, revisão de
-  `CLAUDE.md` e redução de contexto quando disponíveis, preservando as fontes
-  canônicas do projeto.
-- **Security Guidance:** revisar o diff quando a fase tocar autenticação,
-  autorização, conteúdo gerado ou rotas; registrar que o código pode ser
-  enviado ao provedor configurado antes de usar a revisão por IA.
-- **TencentDB-Agent-Memory:** somente avaliação no sandbox separado. É proibido
-  configurar, iniciar ou integrar ao painel, OpenClaw ou produção sem novo GO.
+Lista, limites e o que cada uma pode fazer: [`docs/FERRAMENTAS_DE_AGENTES.md`](docs/FERRAMENTAS_DE_AGENTES.md) — leia antes de usar qualquer uma. Valem sempre: **Serena só para ler** (nada de editar, renomear ou refatorar por ela); **Playwright sem mutação** (não aprovar/recusar relatório, não criar intenção de envio, não acionar worker, não usar destinatário real); **TencentDB-Agent-Memory proibido** fora do sandbox separado. Nenhuma ferramenta autoriza instalação, configuração ou operação por si só.
 
 ## Verificação
 
@@ -130,69 +108,9 @@ do cliente e baixa o arquivo do servidor (ver "PDF do relatório mensal" abaixo)
 
 ## PDF do relatório mensal — UM gerador só (29/09/2026)
 
-**O PDF nasce num lugar só: `api/_relatorio-pdf.ts` (endereço `/api/relatorio-pdf`)**, que monta
-`src/reports/pdf/RelatorioPdf.tsx` no servidor (fontes e logos embutidos em
-`recursos-embutidos.ts`, miniaturas baixadas antes, duas passadas para o
-sumário da capa). O botão "Exportar PDF" do link **baixa** esse arquivo, e a
-rotina do Drive da fábrica (`OpenClaw-Dacora/src/lib/relatorio-pdf.js`)
-**baixa o mesmo**. Decisão do PO: *"não era pra ter dois geradores de PDF"*.
+**O PDF nasce num lugar só: `api/_relatorio-pdf.ts`** (endereço `/api/relatorio-pdf`); o botão do link e a rotina do Drive da fábrica baixam o mesmo arquivo. ⚠️ Não gere PDF no navegador, não ofereça `window.print()` como PDF, não imprima a página com o Chrome. Marca sai da carteira (`src/reports/marcas.ts`), nunca do nome do cliente.
 
-- ⚠️ **Não volte a gerar PDF no navegador, nem a oferecer `window.print()`
-  como PDF, nem a imprimir a página com o Chrome.** Os dois caminhos antigos
-  (react-pdf no navegador desde 08/09 e impressão do Chrome no Drive desde
-  21/09) foram removidos por produzirem dois documentos diferentes do mesmo
-  relatório. Melhoria de layout do PDF mexe em `RelatorioPdf.tsx` e vale para
-  o botão e para o Drive ao mesmo tempo. O `@media print` de `report.css`
-  continua existindo só para quem apertar Ctrl+P na tela — não é produto.
-- **Marca pela carteira** (`src/reports/marcas.ts`): `identidade.carteira ===
-  'ALLGROTECH'` sai com logo e cores da Allgrotech, na página e no PDF;
-  o resto é Dácora. Decisão do PO de 29/09/2026, que substituiu o "só Dácora"
-  de 04/08. Nunca decida marca pelo nome do cliente.
-- **Três armadilhas do motor `@react-pdf` medidas em 29/09**, travadas por
-  `verifica:pdf-dedicado`: (1) `minHeight` em peça que o motor move de folha
-  explode para milhões de pontos; (2) `lineHeight` na folha ou em peça `fixed`
-  é remultiplicada a cada folha; (3) texto dentro de `<Svg>` corrompe a
-  medição do que vem depois, e cabeçalho de tabela `fixed` falha — tabela
-  longa é cortada em blocos com o próprio cabeçalho. Seção = título grampeado
-  ao primeiro pedaço do conteúdo (`wrap={false}`), nunca `minPresenceAhead`.
-- ⚠️ **O plano Hobby da Vercel aceita no máximo 12 funções** (arquivos de
-  `api/` sem `_` no início) e já são 12. A prévia desta entrega falhou com
-  `exceeded_serverless_functions_per_deployment` quando o PDF virou a 13ª; por
-  isso ele mora em `api/_relatorio-pdf.ts` e é servido pela função
-  `relatorio-publico` (encaminhamento no `vercel.json`, carregado sob
-  demanda). **Endpoint novo entra como `_arquivo` despachado por uma função
-  existente**, nunca como arquivo novo em `api/`.
-- ⚠️ **A Vercel não compila `.tsx` dentro de função.** A segunda prévia caiu
-  com `ERR_MODULE_NOT_FOUND: .../RelatorioPdf.js`. Por isso a função usa
-  `api/_pdf-empacotado.js`, gerado por `node scripts/empacotar-pdf.mjs` e
-  VERSIONADO. **Mexeu em `src/reports/pdf/` ou em `marcas.ts`? Reempacote e
-  versione** — `verifica:pdf-dedicado` reempacota e compara, e derruba o build
-  se o pacote estiver velho.
-- ⚠️ **O pdfkit carrega as fontes-padrão por caminho dinâmico** e a Vercel
-  não as leva sozinha (terceira prévia: `Cannot find module
-  .../pdfkit/js/standard-fonts/Helvetica.cjs`, com a função inteira caindo).
-  O `vercel.json` declara `includeFiles` para `api/relatorio-publico.ts`; não
-  tire, e se o PDF mudar de função, leve a declaração junto.
-- **Imports relativos com `.js`** em toda a cadeia de `api/_relatorio-pdf.ts` (endereço `/api/relatorio-pdf`)
-  (a Vercel compila arquivo por arquivo).
-- Conferência visual: `npm run pdf:prototipos` gera os PDFs das fixtures em
-  `output/pdf/` pelo mesmo caminho do servidor.
-- **O mesmo gerador desenha o relatório ANUAL (04/11/2026, pedido do PO).**
-  Snapshot com `identidade.produto === 'anual_externo_cliente'` troca só os
-  rótulos ("Relatório anual", "O ano em números", "Resumo do ano", período
-  por extenso em `identidade.rotuloPeriodo`); o mensal não muda (seção 8 de
-  `verifica:pdf-dedicado`). O anual não passa pelo banco nem pelo link:
-  `scripts/gerar-pdf-anual.mts` desenha a partir do pacote da fábrica. Roteiro:
-  `OpenClaw-Dacora/.claude/skills/relatorio-anual/SKILL.md`.
-- **A capa soma as plataformas (07/10/2026, pedido do PO).** "O mês em
-  números" era a primeira faixa da montagem — no relatório de leads, só o Meta
-  (Karyne, setembro: R$ 886,23 e 24 leads, com o Google fora). Hoje
-  `src/reports/pdf/capa.ts` decide: investimento soma sempre; resultado soma só
-  em `servicos_leads`/`small_cap` e quando as plataformas usam o mesmo nome
-  (Leads + Leads); venda nunca soma; plataforma "não se aplica" não conta; uma
-  plataforma só mantém a capa antiga. É a única conta feita no PDF — exceção
-  declarada à regra "matemática vem pronta do snapshot", porque o PO pediu sem
-  regerar relatório. Regressão e mutações em `verifica:pdf-dedicado`, seção 7.
+**Antes de mexer em PDF, em `api/`, no `vercel.json`, em `src/reports/pdf/` ou em `marcas.ts`, leia [`docs/GUIA_PDF_RELATORIO_MENSAL.md`](docs/GUIA_PDF_RELATORIO_MENSAL.md) inteiro.** Ele traz as armadilhas medidas que derrubam a publicação; as três que mais custaram: a Vercel Hobby já está no limite de **12 funções** (endpoint novo entra como `_arquivo` despachado por função existente); mexeu em `src/reports/pdf/` ou `marcas.ts`, **reempacote e versione** `api/_pdf-empacotado.js`; não tire o `includeFiles` do `vercel.json`.
 
 ⚠️ **Ao conferir algo publicado, olhe o artefato que o NAVEGADOR aplica.** As
 rotas de relatório são montadas no cliente: `curl` na página devolve só a casca,
