@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { ORIENTACAO_EDITORIAL_MENSAL } from '../api/_painel-orientacao-editorial-mensal.ts';
+import { MAX_FRASES_SECAO_MENSAL, ORIENTACAO_EDITORIAL_MENSAL, limitarFrases } from '../api/_painel-orientacao-editorial-mensal.ts';
 import trimestralSintetico from '../src/reports/fixtures/trimestral-sintetico.json' with { type: 'json' };
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -231,9 +231,9 @@ assert.equal(chamadas.length, 0, 'sem sessão não lê contexto, chama modelo ou
   assert.match(modelo.corpo.messages[0].content, /coerentes entre si e com a introdução/);
   assert.match(modelo.corpo.messages[0].content, /uma ou duas frases curtas/);
   assert.match(modelo.corpo.messages[0].content, /não encadeie observações por ponto e vírgula/);
-  assert.match(modelo.corpo.messages[0].content, /Não existe limite artificial de caracteres/);
+  assert.doesNotMatch(modelo.corpo.messages[0].content, /Não existe limite artificial de caracteres/, 'MENSAL: tem limite de frases (18/12/2026)');
   const rpc = chamadas.find((item) => item.url.includes('/rpc/registrar_sugestoes'))!;
-  assert.equal(rpc.corpo.p_prompt_versao, 'ra3_secoes_v4_orientacao_contexto_selecionado');
+  assert.equal(rpc.corpo.p_prompt_versao, 'ra3_secoes_v5_leigo_curto');
   assert.equal(rpc.corpo.p_modelo, 'automatico/deepseek/deepseek-v4-flash');
   assert.equal(rpc.corpo.p_analises.length, 2, 'o lote inteiro persiste por uma única RPC transacional');
   assert.equal(rpc.corpo.p_por, 'revisor@exemplo.com');
@@ -246,7 +246,11 @@ assert.equal(chamadas.length, 0, 'sem sessão não lê contexto, chama modelo ou
   const modelo = chamadas.find((item) => item.url.includes('api.deepseek.com'))!;
   assert.ok(modelo.corpo.messages[0].content.endsWith(ORIENTACAO_EDITORIAL_MENSAL), 'MENSAL: orientacao editorial ausente');
   assert.match(JSON.stringify(modelo.corpo.messages[1].content), /bloco:indicadores/, 'a caneta local usa o mesmo contexto global');
-  assert.equal(chamadas.find((item) => item.url.includes('/rpc/registrar_sugestoes'))!.corpo.p_analises[0].textoSugerido, textoLongo.trim());
+  // Mensal: frases além do limite caem no código, sem nova chamada à IA (18/12/2026).
+  const gravado = chamadas.find((item) => item.url.includes('/rpc/registrar_sugestoes'))!.corpo.p_analises[0].textoSugerido;
+  assert.equal(gravado, limitarFrases(textoLongo, MAX_FRASES_SECAO_MENSAL));
+  assert.ok(gravado.length < textoLongo.trim().length, 'o texto longo do mensal foi cortado');
+  assert.equal(chamadas.filter((item) => item.url.includes('api.deepseek.com')).length, 1, 'sem chamada extra à IA para encurtar');
 }
 
 {

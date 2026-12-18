@@ -1,5 +1,16 @@
 # Painel de aprovação de relatórios — onde a obra parou
 
+**Análises dos mensais para leigo e curtas (18/12/2026, pedido da Fernanda; PO: "Sim, faz isso, mas não deixa cair a qualidade"; tom otimista mantido a pedido do PO: "tem como deixar isso não?").**
+Depois do ajuste do Sonnet, as introduções passaram de 175–296 para 710–1.303 letras. A
+orientação de 08/12 (tom estratégico, sazonalidade, concorrência, oportunidades, "sem limite
+de caracteres") deu lugar à da Fernanda: números traduzidos para leigo, ligados aos registros
+da equipe e às grandes mudanças de campanha; queda que vem de decisão registrada é dita como
+escolha; sem causa inventada. Limite: introdução até 4 frases, seção até 2, cortado no código
+(`limitarFrases`), sem nova chamada à IA (PO: não gastar API refazendo). Só o mensal; o
+trimestral segue igual. Versões: `ra2_introducao_v7_leigo_curto` e `ra3_secoes_v5_leigo_curto`.
+Comparação com a API real em Vetsell, Dácora e Karyne (novembro): introduções de 1.183–1.425
+para 474–693 letras; seções de ~420 para ~260.
+
 **Visual "Boca do Povo" desfeito no painel e no mensal Dácora (18/12/2026, pedido do PO:
 "tem como voltar atrás?").** Voltou o visual anterior a 14/12 no painel de relatórios
 (`/painel/...`, revertido `7dbbd07`) e no relatório da marca Dácora, página e PDF
