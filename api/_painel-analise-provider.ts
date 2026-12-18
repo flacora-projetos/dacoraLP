@@ -45,7 +45,7 @@ type Dependencias = {
 const DEEPSEEK_URL = 'https://api.deepseek.com/chat/completions';
 const SONNET_URL = 'https://api.anthropic.com/v1/messages';
 const DEEPSEEK_MAX_TOKENS_PADRAO = 16_384;
-const SONNET_MAX_TOKENS_PADRAO = 4_000;
+const SONNET_MAX_TOKENS_PADRAO = 16_000;
 /**
  * Haiku 5.5 — primeiro degrau desde 10/10/2026, por decisão do PO ("ja troca sem o
  * teste, confio no Haiku 5.5"; registro em OpenClaw-Dacora/cerebro/decisoes/
@@ -260,7 +260,7 @@ async function chamarAnthropic(
     ? `${pedido.system}\n\nA tentativa anterior alcançou o limite de saída. Refaça desde o início de forma mais condensada, preserve todos os itens obrigatórios e encerre a resposta completa.`
     : pedido.system;
   const corpoPedido: Record<string, unknown> = { model: modelo, max_tokens: maxTokens, system, messages: [{ role: 'user', content: pedido.conteudo }] };
-  if (haiku) corpoPedido.output_config = { effort: haiku.effort };
+  corpoPedido.output_config = { effort: haiku ? haiku.effort : 'low' };
   try {
     const resposta = await comTimeout(deps.fetch, SONNET_URL, {
       method: 'POST',

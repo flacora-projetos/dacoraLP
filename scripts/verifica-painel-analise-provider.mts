@@ -153,12 +153,17 @@ for (const [nome, primeira] of [
   process.env.MONTHLY_REPORT_ANALYSIS_PRIMARY_PROVIDER = 'sonnet';
   assert.equal(rotuloModoAutomatico(), 'Automático (Claude Sonnet)');
   const urls: string[] = [];
+  const corposSonnet: any[] = [];
   const resposta = await gerarAnaliseAssistida(pedido, {
-    fetch: (async (entrada: any) => { urls.push(String(entrada)); return sonnet(); }) as typeof fetch,
+    fetch: (async (entrada: any, init?: RequestInit) => { urls.push(String(entrada)); corposSonnet.push(JSON.parse(String(init?.body))); return sonnet(); }) as typeof fetch,
     telemetria() {},
   });
   assert.equal(resposta.ok && resposta.provider, 'sonnet');
   assert.equal(urls.length, 1);
+  // 18/12/2026: o Sonnet 5 pensa por padrão e o pensamento gasta o teto; com 4.000
+  // as seções da Vetsell e da Dácora batiam no teto e nada era salvo.
+  assert.deepEqual(corposSonnet[0].output_config, { effort: 'low' }, 'Sonnet pensa pouco, dentro do prazo');
+  assert.equal(corposSonnet[0].max_tokens, 16_000, 'Sonnet com teto largo');
   assert.doesNotMatch(urls[0], /deepseek/, 'rollback operacional nao tenta DeepSeek');
   process.env.MONTHLY_REPORT_ANALYSIS_PRIMARY_PROVIDER = 'deepseek';
 }
