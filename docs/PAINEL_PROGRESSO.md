@@ -1,5 +1,12 @@
 # Painel de aprovação de relatórios — onde a obra parou
 
+**Registros sugeridos voltam marcados (18/12/2026, PO: "Pode voltar com as marcações").**
+A junção de 08/12 trouxe do ramo de 07/11 a seleção começando vazia, e a Fernanda
+passou a marcar registro por registro no fechamento de novembro. Agora todo registro
+sugerido chega marcado, como antes; o que ela desmarca continua desmarcado quando a
+revisão recarrega (por exemplo, ao trocar o modelo no seletor). A verificação
+`verifica:contexto-sugerido` passou a exigir os registros marcados.
+
 **Visual "Boca do Povo" (14/12/2026, GO do PO para ir até a publicação).** Só pele:
 nada de decisão, recusa, envio ou leitura de dados mudou. Prévia aprovada em
 `docs/previas-boca-do-povo/painel-relatorios.html`. Títulos em Anybody, texto em
