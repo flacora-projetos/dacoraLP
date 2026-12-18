@@ -23,7 +23,6 @@
  * ---------------------------------------------------------------------------
  */
 import { formatarCompetencia } from '../reports/format';
-import { Letreiro } from './bocaDoPovo';
 
 /* ------------------------------------------------------------------ */
 /* O que o servidor devolve                                            */
@@ -121,9 +120,7 @@ function Indicador({
 }) {
   return (
     <div className={`dcp-indicador${tom ? ` dcp-indicador--${tom}` : ''}`}>
-      <span className="dcp-indicador__valor">
-        <Letreiro texto={valor} />
-      </span>
+      <span className="dcp-indicador__valor">{valor}</span>
       <span className="dcp-indicador__rotulo">{rotulo}</span>
       {apoio && <span className="dcp-indicador__apoio">{apoio}</span>}
     </div>

@@ -8,7 +8,6 @@
  */
 
 import BotaoGoogle from './BotaoGoogle';
-import { CampoDePontos } from './bocaDoPovo';
 
 /** Envelope comum: cartão centralizado, na pele do projeto. */
 function Portao({ children }: { children: React.ReactNode }) {
@@ -19,35 +18,21 @@ function Portao({ children }: { children: React.ReactNode }) {
   );
 }
 
-/**
- * A entrada é a única tela com o campo de pontos (decisão do PO, 14/12/2026):
- * é vista raramente, então pode ter o momento marcante; as telas de trabalho
- * ficam quietas.
- */
 export function TelaEntrar({ aoEntrar }: { aoEntrar: () => Promise<void> }) {
   return (
-    <div className="dcp-entrada">
-      <CampoDePontos />
-      <div className="dcp-entrada__conteudo">
-        <div>
-          <p className="dcp-eyebrow">Dácora · uso interno</p>
-          <h1 className="dcp-entrada__titulo">Painel de relatórios</h1>
-          <p className="dcp-entrada__balao">
-            Aqui é onde os relatórios mensais são lidos, aprovados e enviados. Nada sai sem{' '}
-            <mark>aprovação humana</mark>.
-          </p>
-        </div>
-        <main className="dcp-cartao">
-          <h2 className="dcp-titulo">Entrar</h2>
-          <p className="dcp-texto">O acesso é por conta Google, e só para quem foi liberado.</p>
-          <BotaoGoogle rotulo="Entrar com o Google" aoEntrar={aoEntrar} />
-          <p className="dcp-nota">
-            Os relatórios enviados aos clientes continuam abertos por link, sem login. Esta entrada
-            protege apenas o painel, que enxerga a carteira inteira.
-          </p>
-        </main>
-      </div>
-    </div>
+    <Portao>
+      <p className="dcp-eyebrow">Dácora</p>
+      <h1 className="dcp-titulo">Painel de relatórios</h1>
+      <p className="dcp-texto">
+        Aqui é onde os relatórios mensais são lidos, aprovados e enviados. O acesso é por conta
+        Google, e só para quem foi liberado.
+      </p>
+      <BotaoGoogle rotulo="Entrar com o Google" aoEntrar={aoEntrar} />
+      <p className="dcp-nota">
+        Os relatórios enviados aos clientes continuam abertos por link, sem login. Esta entrada
+        protege apenas o painel, que enxerga a carteira inteira.
+      </p>
+    </Portao>
   );
 }
 
