@@ -45,8 +45,6 @@ export interface CoresDaMarca {
   sobrePrimaria: string;
   /** Texto secundário sobre a cor primária. */
   sobrePrimariaSuave: string;
-  /** Cor de série por plataforma, quando a marca troca a padrão do PDF. */
-  plataformas?: Partial<Record<'meta' | 'google', string>>;
 }
 
 export interface MarcaResolvida extends Marca {
@@ -62,25 +60,18 @@ export const MARCA_DACORA: MarcaResolvida = {
   nome: 'Dácora',
   assinatura: 'Dácora Performance Digital',
   prefixoArquivo: 'Dacora',
-  /*
-   * Identidade "Boca do Povo" (aprovada pelo PO em 14/12/2026): marinho na
-   * capa e nos cabeçalhos, laranja como marcador, creme de papel. O laranja
-   * vivo (#FF5A1F) só vai em detalhe e fundo; texto em destaque usa o laranja
-   * escuro, que tem contraste para ler em letra pequena.
-   */
   cores: {
-    primaria: '#13294B',
-    destaque: '#B8400F',
-    acento: '#FF5A1F',
-    papel: '#FFF8EE',
-    cartao: '#FFFBF5',
-    tinta: '#1A1A1A',
-    cinza: '#4F4B45',
-    suave: '#8A8378',
-    filete: '#EADCC4',
-    sobrePrimaria: '#FFF8EE',
-    sobrePrimariaSuave: '#B9C4D6',
-    plataformas: { meta: '#E8501A', google: '#3A5E9A' },
+    primaria: '#014029',
+    destaque: '#02593A',
+    acento: '#7FB89A',
+    papel: '#F2EFEB',
+    cartao: '#F8F6F3',
+    tinta: '#0D1F18',
+    cinza: '#4A5E55',
+    suave: '#8A9E95',
+    filete: '#DDD9D3',
+    sobrePrimaria: '#F2EFEB',
+    sobrePrimariaSuave: '#B9CCC2',
   },
 };
 
