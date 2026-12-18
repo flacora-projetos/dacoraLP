@@ -255,7 +255,10 @@ async function chamarAnthropic(
   if (!apiKey || !familia.test(modelo)) return { ok: false, provider, modelo: modelo || 'nao_configurado', falha: { motivo: 'configuracao_indisponivel' } };
   const maxTokens = haiku
     ? haiku.maxTokens
-    : inteiroDoEnv('MONTHLY_REPORT_ANALYSIS_SONNET_MAX_TOKENS', SONNET_MAX_TOKENS_PADRAO, 1_600, 16_384);
+    // Piso de 8.000 (18/12/2026): o Sonnet 5 pensa e o pensamento gasta o teto. A Vercel
+    // tinha a variável em 4.000, e com ela as seções batiam no teto sem salvar nada;
+    // valor abaixo do piso é ignorado e vale o padrão.
+    : inteiroDoEnv('MONTHLY_REPORT_ANALYSIS_SONNET_MAX_TOKENS', SONNET_MAX_TOKENS_PADRAO, 8_000, 16_384);
   const system = condensar
     ? `${pedido.system}\n\nA tentativa anterior alcançou o limite de saída. Refaça desde o início de forma mais condensada, preserve todos os itens obrigatórios e encerre a resposta completa.`
     : pedido.system;
