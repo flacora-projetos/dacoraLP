@@ -31,13 +31,13 @@ export type PropostaId = 'A' | 'B';
 export const PALETA = {
   verde: '#014029', // dacora-primary
   verdeMedio: '#02593A', // dacora-medium
-  tinta: '#1A1A1A', // Boca do Povo (14/12/2026)
-  cinza: '#4F4B45',
-  sage: '#6B645A',
-  papel: '#FFF8EE',
+  tinta: '#0D1F18', // dacora-dark
+  cinza: '#40544B',
+  sage: '#52665D',
+  papel: '#F2EFEB', // dacora-offwhite
   superficie: '#FFFFFF',
-  meta: '#E8501A', // par validado com o Google (dataviz, 14/12/2026)
-  google: '#3A5E9A',
+  meta: '#176B87',
+  google: '#8A5700',
   pinterest: '#9B3D4D',
   ga4: '#6955A3',
   instagram: '#9B416F',
@@ -104,13 +104,13 @@ const SERIES: Record<PlataformaId, EstiloSerie> = {
 };
 
 const BASE: Omit<ChartTheme, 'proposta'> = {
-  fonte: "'Inter Tight', ui-sans-serif, system-ui, sans-serif",
+  fonte: "'Red Hat Display', ui-sans-serif, system-ui, sans-serif",
   tamanhoEixo: 11,
   espacamentoEixo: 0,
   corEixo: PALETA.cinza,
   corEixoForte: PALETA.tinta,
 
-  corGrade: 'rgba(26, 26, 26, 0.10)',
+  corGrade: 'rgba(13, 31, 24, 0.10)',
   gradeTracejada: undefined,
   gradeVertical: false,
 
@@ -157,7 +157,7 @@ export function criarChartTheme(proposta: PropostaId): ChartTheme {
   return {
     ...BASE,
     proposta,
-    corGrade: 'rgba(26, 26, 26, 0.08)',
+    corGrade: 'rgba(13, 31, 24, 0.08)',
     gradeTracejada: undefined,
     espessuraLinha: 1.75,
     opacidadeArea: 0,

@@ -13,7 +13,6 @@ import { PainelAuthProvider, usarPainelAuth } from '../painel/AuthContext';
 import Portao from '../painel/Portao';
 import DetalheInterno, { type DetalheInternoResposta } from '../painel/DetalheInterno';
 import { usaPaginaPrivada } from '../painel/usaPaginaPrivada';
-import { useFontesDoPainel } from '../painel/bocaDoPovo';
 import { useLinkDeVoltaParaFila } from '../painel/linkDeVolta';
 import '../painel/painel.css';
 
@@ -95,7 +94,6 @@ function ConteudoInterno({ id }: { id: string }) {
 
 export default function PainelRelatorioInterno() {
   usaPaginaPrivada('Mensal interno Allgrotech | Painel Dácora');
-  useFontesDoPainel();
   const { id } = useParams<{ id: string }>();
 
   return (
