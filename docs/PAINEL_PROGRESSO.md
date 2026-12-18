@@ -1,6 +1,6 @@
 # Painel de aprovação de relatórios — onde a obra parou
 
-**Análises dos mensais para leigo e curtas (18/12/2026, pedido da Fernanda; PO: "Sim, faz isso, mas não deixa cair a qualidade").**
+**Análises dos mensais para leigo e curtas (18/12/2026, pedido da Fernanda; PO: "Sim, faz isso, mas não deixa cair a qualidade"; tom otimista mantido a pedido do PO: "tem como deixar isso não?").**
 Depois do ajuste do Sonnet, as introduções passaram de 175–296 para 710–1.303 letras. A
 orientação de 08/12 (tom estratégico, sazonalidade, concorrência, oportunidades, "sem limite
 de caracteres") deu lugar à da Fernanda: números traduzidos para leigo, ligados aos registros
