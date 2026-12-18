@@ -45,7 +45,7 @@ type Dependencias = {
 const DEEPSEEK_URL = 'https://api.deepseek.com/chat/completions';
 const SONNET_URL = 'https://api.anthropic.com/v1/messages';
 const DEEPSEEK_MAX_TOKENS_PADRAO = 16_384;
-const SONNET_MAX_TOKENS_PADRAO = 4_000;
+const SONNET_MAX_TOKENS_PADRAO = 16_000;
 /**
  * Haiku 5.5 — primeiro degrau desde 10/10/2026, por decisão do PO ("ja troca sem o
  * teste, confio no Haiku 5.5"; registro em OpenClaw-Dacora/cerebro/decisoes/
@@ -255,12 +255,15 @@ async function chamarAnthropic(
   if (!apiKey || !familia.test(modelo)) return { ok: false, provider, modelo: modelo || 'nao_configurado', falha: { motivo: 'configuracao_indisponivel' } };
   const maxTokens = haiku
     ? haiku.maxTokens
-    : inteiroDoEnv('MONTHLY_REPORT_ANALYSIS_SONNET_MAX_TOKENS', SONNET_MAX_TOKENS_PADRAO, 1_600, 16_384);
+    // Piso de 8.000 (18/12/2026): o Sonnet 5 pensa e o pensamento gasta o teto. A Vercel
+    // tinha a variável em 4.000, e com ela as seções batiam no teto sem salvar nada;
+    // valor abaixo do piso é ignorado e vale o padrão.
+    : inteiroDoEnv('MONTHLY_REPORT_ANALYSIS_SONNET_MAX_TOKENS', SONNET_MAX_TOKENS_PADRAO, 8_000, 16_384);
   const system = condensar
     ? `${pedido.system}\n\nA tentativa anterior alcançou o limite de saída. Refaça desde o início de forma mais condensada, preserve todos os itens obrigatórios e encerre a resposta completa.`
     : pedido.system;
   const corpoPedido: Record<string, unknown> = { model: modelo, max_tokens: maxTokens, system, messages: [{ role: 'user', content: pedido.conteudo }] };
-  if (haiku) corpoPedido.output_config = { effort: haiku.effort };
+  corpoPedido.output_config = { effort: haiku ? haiku.effort : 'low' };
   try {
     const resposta = await comTimeout(deps.fetch, SONNET_URL, {
       method: 'POST',

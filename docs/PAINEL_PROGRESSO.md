@@ -1,5 +1,14 @@
 # Painel de aprovação de relatórios — onde a obra parou
 
+**Sonnet dos mensais com teto largo e pouco pensamento (18/12/2026, GO do PO: "Pode").**
+O Sonnet 5 pensa por padrão e o pensamento gasta o teto de 4.000 da resposta: no
+fechamento de novembro as seções da Vetsell e da Dácora batiam no teto (cerca de 45 s)
+e nada era salvo. Com teto de 16.000 e esforço baixo, Vetsell, Dácora e Líder Rolamentos
+saíram completas em 16 a 23 s, com a API real e os relatórios reais de novembro.
+A prévia da Vercel mostrou que a variável `MONTHLY_REPORT_ANALYSIS_SONNET_MAX_TOKENS`
+estava em 4.000 lá; o teto do Sonnet ganhou piso de 8.000 e valor abaixo dele é
+ignorado (vale o padrão de 16.000). A verificação roda com a variável em 4.000.
+
 **Registros sugeridos voltam marcados (18/12/2026, PO: "Pode voltar com as marcações").**
 A junção de 08/12 trouxe do ramo de 07/11 a seleção começando vazia, e a Fernanda
 passou a marcar registro por registro no fechamento de novembro. Agora todo registro

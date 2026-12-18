@@ -8,6 +8,8 @@ process.env.MONTHLY_REPORT_ANALYSIS_DEEPSEEK_FLASH_MODEL = 'deepseek-v4-flash';
 process.env.MONTHLY_REPORT_ANALYSIS_DEEPSEEK_PRO_MODEL = 'deepseek-v4-pro';
 process.env.ANTHROPIC_API_KEY = 'segredo-sonnet-que-nao-pode-vazar';
 process.env.ANTHROPIC_MODEL_RA2 = 'claude-sonnet-5';
+// Como na Vercel até 18/12/2026: teto baixo demais para o Sonnet 5, que pensa; tem de ser ignorado.
+process.env.MONTHLY_REPORT_ANALYSIS_SONNET_MAX_TOKENS = '4000';
 
 const contextoSensivel = `cliente-governado-${'contexto-grande '.repeat(12_000)}`;
 const pedido = {
@@ -153,12 +155,17 @@ for (const [nome, primeira] of [
   process.env.MONTHLY_REPORT_ANALYSIS_PRIMARY_PROVIDER = 'sonnet';
   assert.equal(rotuloModoAutomatico(), 'Automático (Claude Sonnet)');
   const urls: string[] = [];
+  const corposSonnet: any[] = [];
   const resposta = await gerarAnaliseAssistida(pedido, {
-    fetch: (async (entrada: any) => { urls.push(String(entrada)); return sonnet(); }) as typeof fetch,
+    fetch: (async (entrada: any, init?: RequestInit) => { urls.push(String(entrada)); corposSonnet.push(JSON.parse(String(init?.body))); return sonnet(); }) as typeof fetch,
     telemetria() {},
   });
   assert.equal(resposta.ok && resposta.provider, 'sonnet');
   assert.equal(urls.length, 1);
+  // 18/12/2026: o Sonnet 5 pensa por padrão e o pensamento gasta o teto; com 4.000
+  // as seções da Vetsell e da Dácora batiam no teto e nada era salvo.
+  assert.deepEqual(corposSonnet[0].output_config, { effort: 'low' }, 'Sonnet pensa pouco, dentro do prazo');
+  assert.equal(corposSonnet[0].max_tokens, 16_000, 'Sonnet com teto largo');
   assert.doesNotMatch(urls[0], /deepseek/, 'rollback operacional nao tenta DeepSeek');
   process.env.MONTHLY_REPORT_ANALYSIS_PRIMARY_PROVIDER = 'deepseek';
 }
