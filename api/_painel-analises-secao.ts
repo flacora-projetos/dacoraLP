@@ -1,11 +1,11 @@
-import { ORIENTACAO_EDITORIAL_MENSAL } from './_painel-orientacao-editorial-mensal.js';
+import { MAX_FRASES_SECAO_MENSAL, ORIENTACAO_EDITORIAL_MENSAL, limitarFrases } from './_painel-orientacao-editorial-mensal.js';
 import { createHash } from 'node:crypto';
 import { comRegistrosSelecionados, contextoDoSnapshot, type LinhaAnalise } from './_painel-analise-introducao.js';
 import { gerarAnaliseAssistida, type ModoAnalise } from './_painel-analise-provider.js';
 import { espacosAnaliticosDoSnapshot, type EspacoAnalitico } from '../src/reports/blocos/analise.js';
 import { idsDeContextoValidos, type ItemContextoSugerido } from '../src/painel/contextoSugerido.js';
 
-const PROMPT_MENSAL_VERSAO = 'ra3_secoes_v4_orientacao_contexto_selecionado';
+const PROMPT_MENSAL_VERSAO = 'ra3_secoes_v5_leigo_curto';
 const PROMPT_TRIMESTRAL_VERSAO = 'ra3_secoes_v2_contexto_mes_conciso';
 const UUID_VALIDO = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const SECAO_VALIDA = /^bloco:[A-Za-z0-9][A-Za-z0-9_.:-]{0,119}$/;
@@ -152,6 +152,11 @@ export function extrairAnalisesDoSonnet(
 }
 
 const PROMPT_BASE = 'Você é um analista de performance revisando as seções de um relatório mensal em português do Brasil. Antes de qualquer coisa, leia "identidade.janela": ela diz o período exato que este documento cobre e se ele é parcial. Quando for parcial, o mês NÃO fechou — escreva sobre o período medido, nunca sobre "o mês", e não projete o resultado final. Leia o relatório inteiro, o contexto interno do mês e todos os espaços analíticos antes de escrever. Para cada seção-alvo, selecione somente a conclusão mais útil e produza uma análise editorial curta, direta e fácil de ler. Prefira uma ou duas frases curtas em um único parágrafo; não faça lista, não encadeie observações por ponto e vírgula e não repita números já óbvios na tabela. Use o contexto do mês quando ele ajudar a explicar ou qualificar o achado e não o ignore quando for material. Investigue evidências e contexto para explicar o que importa, sem apenas narrar subida ou queda. Não invente causalidade; quando houver somente uma hipótese plausível, identifique-a como hipótese. Mantenha as análises coerentes entre si e com a introdução. Responda somente com JSON válido no formato {"analises":[{"secao":"bloco:id","texto":"análise"}]}, com exatamente uma entrada para cada seção-alvo. Não existe limite artificial de caracteres e o texto não deve ser rejeitado por mencionar números; a concisão deve vir da seleção editorial, não de corte mecânico.';
+const FRASE_SEM_LIMITE = ' Não existe limite artificial de caracteres e o texto não deve ser rejeitado por mencionar números; a concisão deve vir da seleção editorial, não de corte mecânico.';
+// Mensal (18/12/2026): sem a frase de "sem limite", porque o mensal tem limite de frases
+// cortado no código. O trimestral segue com a base inteira.
+if (!PROMPT_BASE.includes(FRASE_SEM_LIMITE)) throw new Error('PROMPT_BASE das seções mudou: revise FRASE_SEM_LIMITE do mensal.');
+const PROMPT_BASE_MENSAL = PROMPT_BASE.replace(FRASE_SEM_LIMITE, '');
 
 export async function chamarAnalisesSecao(
   contexto: NonNullable<ReturnType<typeof contextoParaAnalises>>,
@@ -159,13 +164,17 @@ export async function chamarAnalisesSecao(
   trimestral = false,
 ) {
   const alvos = contexto.secoesAlvo.map((alvo) => contexto.espacosDoRelatorio.find((item) => item.secao === alvo.secao)!).filter(Boolean);
-  const prompt = comRegistrosSelecionados(contexto, trimestral ? PROMPT_BASE : PROMPT_BASE + '\n\n' + ORIENTACAO_EDITORIAL_MENSAL, trimestral ? PROMPT_TRIMESTRAL_VERSAO : PROMPT_MENSAL_VERSAO);
+  const prompt = comRegistrosSelecionados(contexto, trimestral ? PROMPT_BASE : PROMPT_BASE_MENSAL + '\n\n' + ORIENTACAO_EDITORIAL_MENSAL, trimestral ? PROMPT_TRIMESTRAL_VERSAO : PROMPT_MENSAL_VERSAO);
   const resposta = await gerarAnaliseAssistida({
     operacao: 'secoes',
     modo,
     system: prompt.system,
     conteudo: JSON.stringify(contexto),
-    interpretar: (texto) => extrairAnalisesDoSonnet([{ type: 'text', text: texto }], alvos),
+    interpretar: (texto) => {
+      const analises = extrairAnalisesDoSonnet([{ type: 'text', text: texto }], alvos);
+      if (!analises || trimestral) return analises;
+      return analises.map((analise) => ({ ...analise, texto: limitarFrases(analise.texto, MAX_FRASES_SECAO_MENSAL) }));
+    },
   });
   if (resposta.ok === false) return resposta;
   return { ok: true as const, promptVersao: prompt.versao, modelo: resposta.modeloAuditavel, analises: resposta.resultado, provider: resposta.provider, finishReason: resposta.finishReason, uso: resposta.uso };

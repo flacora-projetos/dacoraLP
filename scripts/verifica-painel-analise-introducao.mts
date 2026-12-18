@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { ORIENTACAO_EDITORIAL_MENSAL } from '../api/_painel-orientacao-editorial-mensal.ts';
+import { MAX_FRASES_INTRODUCAO_MENSAL, ORIENTACAO_EDITORIAL_MENSAL, limitarFrases } from '../api/_painel-orientacao-editorial-mensal.ts';
 import trimestralSintetico from '../src/reports/fixtures/trimestral-sintetico.json' with { type: 'json' };
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -275,7 +275,7 @@ async function chamar(usuario: unknown | null, corpo?: unknown, metodo = 'POST')
   assert.equal((rpc.corpo as any).p_relatorio_id, ID);
   assert.ok((rpc.corpo as any).p_contexto_hash, 'a sugestão precisa ficar vinculada ao contexto relido');
   assert.equal((rpc.corpo as any).p_modelo, 'automatico/deepseek/deepseek-v4-flash', 'a auditoria registra modo, provider e modelo reais');
-  assert.equal((rpc.corpo as any).p_prompt_versao, 'ra2_introducao_v6_orientacao_contexto_selecionado');
+  assert.equal((rpc.corpo as any).p_prompt_versao, 'ra2_introducao_v7_leigo_curto');
 }
 
 {
@@ -355,7 +355,8 @@ async function chamar(usuario: unknown | null, corpo?: unknown, metodo = 'POST')
   saidaSonnet = 'Texto editorial acima do antigo teto. '.repeat(120);
   const resposta = await chamar(usuarioAutorizado, { id: ID, checksum: CHECKSUM, acao: 'gerar' });
   assert.equal(resposta.status, 200, 'resposta normal acima de 3.500 caracteres não pode ser descartada');
-  assert.ok(resposta.corpo.sugestao.texto.length > 3500);
+  // Mensal: não descarta, mas corta nas primeiras frases no código (18/12/2026), sem nova chamada.
+  assert.equal(resposta.corpo.sugestao.texto, limitarFrases('Texto editorial acima do antigo teto. '.repeat(120), MAX_FRASES_INTRODUCAO_MENSAL));
   saidaSonnet = '   ';
   const vazia = await chamar(usuarioAutorizado, { id: ID, checksum: CHECKSUM, acao: 'gerar' });
   assert.equal(vazia.status, 502, 'resposta realmente vazia em ambos os providers continua inválida');
