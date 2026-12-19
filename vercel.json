@@ -1,4 +1,7 @@
 {
+  "git": {
+    "deploymentEnabled": { "main": true, "previa/**": true, "**": false }
+  },
   "functions": {
     "api/relatorio-publico.ts": {
       "includeFiles": "node_modules/pdfkit/js/{standard-fonts,data}/**",
