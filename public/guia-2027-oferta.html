@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guia Dácora 2027</title>
+<meta name="description" content="O que os números de 2026 pedem da sua loja em 2027: conversão, abandono de carrinho, Pix, recompra e IA, com checklist de janeiro. Um guia da Dácora para lojistas.">
+<meta property="og:title" content="Guia Dácora 2027: eficiência para vender online">
+<meta property="og:description" content="O que os números de 2026 pedem da sua loja em 2027.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://www.dacora.com.br/guia-2027-oferta">
+<meta property="og:image" content="https://www.dacora.com.br/og-image.jpg">
+<link rel="canonical" href="https://www.dacora.com.br/guia-2027-oferta">
+<link rel="icon" href="/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Nunito+Sans:wght@400;700&family=Fraunces:opsz,wght@9..144,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light dark;
+  --v950:#0B2016;--v900:#102b1f;--v700:#1C4A33;--v500:#2E7D57;--v300:#7FB69A;--v100:#DCE8DF;
+  --ouro:#F7CC42;--ouro7:#D9A91F;--creme:#FFFDF7;--quente:#F2E8D5;--cinza:#8A9A90;
+  --bg:light-dark(#F2E8D5,#0B2016);
+  --card:light-dark(#FFFDF7,#102b1f);
+  --apoio:light-dark(#DCE8DF,#1C4A33);
+  --ink:light-dark(#102b1f,#FFFDF7);
+  --muted:light-dark(#45574E,#D8E4DC);
+  --borda:light-dark(#DCE4DE,#1C4A33);
+  --linha:light-dark(#2E7D57,#7FB69A);
+  --trilho:light-dark(#DCE8DF,#1C4A33);
+  --display:"Sora",system-ui,sans-serif;
+  --serif:"Fraunces",Georgia,serif;
+}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:var(--display);font-weight:800;line-height:1.08;margin:0}
+h2{font-size:clamp(28px,3.6vw,36px);font-weight:700;max-width:22ch}
+h3{font-size:clamp(19px,2vw,22px);font-weight:600;line-height:1.25}
+p{margin:0 0 16px;max-width:66ch}
+.band{padding-block:clamp(40px,6vw,88px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1180px;margin-inline:auto}
+.tag{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--linha);margin:0 0 12px}
+.grifo{background:linear-gradient(transparent 62%,var(--ouro) 62%,var(--ouro) 92%,transparent 92%);padding-inline:2px;color:inherit}
+.verde .grifo,.capa .grifo,.leitura .grifo{background:none;border-bottom:4px solid var(--ouro);padding-bottom:1px}
+.verde{background:var(--v900);color:var(--creme)}
+.verde .tag{color:var(--v300)}
+.verde .muted{color:#D8E4DC}
+.muted{color:var(--muted)}
+.small{font-size:14px;line-height:1.55}
+
+/* capa */
+.capa{background:var(--v900);color:var(--creme);padding-top:clamp(28px,4vw,48px)}
+.topo{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:clamp(32px,6vw,72px)}
+.marca{font-family:var(--display);font-weight:800;font-size:24px;letter-spacing:-.01em}
+.marca span{display:block;height:5px;width:62%;background:var(--ouro);border-radius:4px;margin-top:2px}
+.pill{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--v300);border:1px solid var(--v700);border-radius:999px;padding:6px 14px}
+.capa-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:center}
+.capa h1{font-size:clamp(40px,5.6vw,60px);letter-spacing:-.02em;max-width:14ch}
+.capa .sub{font-family:var(--display);font-weight:600;font-size:clamp(19px,2.2vw,23px);line-height:1.3;color:var(--v300);margin:18px 0 28px;max-width:28ch}
+.abre{font-family:var(--serif);font-size:clamp(20px,2.2vw,24px);line-height:1.42;color:var(--creme);max-width:34ch;margin:0}
+.pontos{background:var(--v700);border-radius:12px;padding:clamp(20px,3vw,32px)}
+.dots{display:grid;grid-template-columns:repeat(10,1fr);gap:clamp(6px,1vw,10px);margin-bottom:20px}
+.dots i{aspect-ratio:1;border-radius:50%;background:var(--v300);opacity:.4}
+.dots i.c{opacity:1;background:var(--ouro);box-shadow:0 0 0 4px rgba(247,204,66,.25)}
+.pontos .num{font-family:var(--display);font-weight:800;font-size:clamp(48px,6vw,72px);line-height:1;color:var(--ouro)}
+.pontos p{margin:8px 0 0;font-size:15px;color:#D8E4DC}
+.intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);margin-top:clamp(40px,6vw,72px);padding-top:28px;border-top:1px solid var(--v700)}
+.intro p{color:#D8E4DC;font-size:16px}
+
+/* navegação */
+nav{background:var(--v950);position:sticky;top:0;z-index:5}
+nav .scroll{display:flex;gap:6px;padding:10px max(5vw,16px);max-width:calc(1180px + 10vw);margin-inline:auto}
+nav a{flex:none;color:var(--creme);text-decoration:none;font-size:14px;font-weight:700;padding:8px 14px;border-radius:999px}
+nav a:hover,nav a:focus-visible{background:var(--v700);outline:none}
+nav a:focus-visible{box-shadow:0 0 0 2px var(--ouro)}
+@media(max-width:900px){nav{position:static}}
+.scroll{overflow-x:auto}
+
+/* números */
+.cab{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:end;margin-bottom:clamp(28px,4vw,48px)}
+.cab p{margin:0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px;margin-bottom:16px}
+.kpi{background:var(--card);border:1px solid var(--borda);border-radius:12px;padding:24px}
+.kpi .n{font-family:var(--display);font-weight:800;font-size:clamp(44px,5vw,60px);line-height:1;letter-spacing:-.02em}
+.kpi .n small{font-size:.45em;font-weight:600;margin-left:4px}
+.kpi.ouro{background:var(--ouro);border-color:var(--ouro);color:var(--v900)}
+.kpi.ouro .tag{color:var(--v700)}
+.kpi p{margin:10px 0 0;font-size:15px;line-height:1.5}
+.blocos{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px}
+.bloco{grid-column:span 2}.bloco:nth-child(n+4){grid-column:span 3}
+.bloco{background:var(--card);border:1px solid var(--borda);border-radius:12px;padding:clamp(20px,3vw,28px)}
+.bloco h3{margin-bottom:6px}
+.bloco > p.small{margin-bottom:18px}
+.barras{display:grid;gap:14px}
+.barra .rot{display:flex;justify-content:space-between;gap:12px;font-size:15px;margin-bottom:6px}
+.barra .rot b{font-family:var(--display);font-weight:700;font-size:17px;white-space:nowrap}
+.trilho{height:14px;background:var(--trilho);border-radius:4px;overflow:hidden}
+.trilho span{display:block;height:100%;background:var(--ink);border-radius:4px}
+.trilho span.ouro{background:var(--ouro)}
+.trilho span.cinza{background:var(--cinza)}
+.leitura{margin-top:clamp(28px,4vw,40px);background:var(--v900);color:var(--creme);border-radius:12px;padding:clamp(24px,4vw,40px);display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(16px,3vw,32px);align-items:center}
+.leitura .tag{color:var(--v300);margin:0}
+.leitura p{font-family:var(--display);font-weight:600;font-size:clamp(20px,2.4vw,26px);line-height:1.3;margin:0;max-width:40ch}
+
+/* eficiência */
+.transicao{background:var(--apoio)}
+.ef-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(28px,5vw,72px);align-items:start}
+.palavra{font-family:var(--serif);font-size:clamp(56px,9vw,112px);line-height:1;letter-spacing:-.02em;margin:8px 0 24px}
+.tres{display:grid;gap:12px}
+.tres .item{display:grid;grid-template-columns:52px minmax(0,1fr);gap:16px;align-items:center;background:var(--card);border-radius:12px;padding:16px 20px}
+.ico{width:52px;height:52px;border-radius:12px;background:var(--v900);display:grid;place-items:center}
+.ico svg{width:26px;height:26px;stroke:var(--ouro);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.item b{font-family:var(--display);font-weight:600;font-size:18px;display:block;line-height:1.2}
+.item span{font-size:15px;color:var(--muted)}
+.ritmo{display:flex;gap:8px;flex-wrap:wrap;margin:24px 0 0}
+.ritmo span{font-size:14px;font-weight:700;border-radius:999px;padding:6px 14px;background:var(--v900);color:var(--creme)}
+.ritmo span.m{background:transparent;border:1px solid var(--linha);color:var(--ink)}
+
+/* frentes */
+.frentes{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px}
+.frente{grid-column:span 2;background:var(--card);border:1px solid var(--borda);border-radius:12px;padding:clamp(22px,3vw,30px);display:flex;flex-direction:column}
+.frente:nth-child(4),.frente:nth-child(5){grid-column:span 3}
+.frente h3{font-weight:600;margin:14px 0 12px}
+.frente p{font-size:16px}
+.frente p:last-child{margin-bottom:0}
+.frente .dado{display:flex;gap:16px;flex-wrap:wrap;margin:4px 0 16px}
+.frente .dado div{font-size:14px;line-height:1.35;max-width:16ch}
+.frente .dado b{display:block;font-family:var(--display);font-weight:800;font-size:34px;line-height:1.1}
+.wgsn{margin-top:auto;padding-top:14px;border-top:1px solid var(--borda);font-size:14px;color:var(--muted)}
+.wgsn b{color:var(--ink)}
+
+/* segmentos */
+.segs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px}
+.seg{border-radius:12px;padding:clamp(24px,3.5vw,40px)}
+.seg.moda{background:var(--v700);color:var(--creme)}
+.seg.casa{background:var(--creme);color:var(--v900)}
+.seg h3{font-size:clamp(26px,3vw,32px);font-weight:600}
+.seg .modo{font-family:var(--serif);font-size:22px;margin:6px 0 22px}
+.seg.moda .modo{color:var(--ouro)}
+.seg.casa .modo{color:var(--v500)}
+.seg .barra .rot{font-size:15px}
+.seg.moda .trilho{background:rgba(255,253,247,.14)}
+.seg.moda .trilho span{background:var(--creme)}
+.seg.casa .trilho{background:var(--v100)}
+.seg.casa .trilho span{background:var(--v900)}
+.seg .para{margin-top:24px;padding-top:20px;border-top:1px solid currentColor;border-color:rgba(127,182,154,.5)}
+.seg .para p{margin:0;font-size:16px}
+.seg .para .tag{margin-bottom:8px}
+.seg.moda .tag{color:var(--v300)}
+.seg.casa .tag{color:var(--v500)}
+
+/* checklist */
+.check{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.col{background:var(--card);border:1px solid var(--borda);border-radius:12px;padding:clamp(22px,3vw,28px)}
+.col h3{font-weight:600;margin-bottom:4px}
+.col .quando{font-size:14px;color:var(--muted);margin-bottom:18px}
+.col ul{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.col li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:12px;font-size:16px;line-height:1.45}
+.col li::before{content:"";width:20px;height:20px;border:2px solid var(--linha);border-radius:4px;margin-top:2px}
+.col.ouro{background:var(--ouro);border-color:var(--ouro);color:var(--v900)}
+.col.ouro .quando{color:var(--v700)}
+.col.ouro li::before{border-color:var(--v900)}
+
+/* cta */
+.cta-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:clamp(28px,5vw,72px);align-items:center}
+.cta h2{font-size:clamp(32px,4.4vw,48px);max-width:16ch;margin-bottom:24px}
+.cta p{color:#D8E4DC}
+ .inclui{list-style:none;margin:0 0 20px;padding:0;display:grid;gap:12px;max-width:66ch}
+.inclui li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:12px;color:#D8E4DC;line-height:1.5}
+.inclui li::before{content:"";width:12px;height:12px;border-radius:3px;background:var(--ouro);margin-top:7px}
+.inclui b{color:var(--creme)}
+.preco{background:var(--v700);border-radius:12px;padding:clamp(24px,3vw,36px)}
+.preco .de{font-size:14px;color:var(--v300);font-weight:700}
+.preco .valor{font-family:var(--display);font-weight:800;font-size:clamp(52px,6vw,72px);line-height:1;color:var(--ouro);margin:6px 0 6px}
+.preco .valor small{font-size:.32em;color:var(--creme);font-weight:600;margin-left:6px}
+.preco .obs{font-size:14px;color:#D8E4DC;margin-bottom:24px}
+.botao{text-decoration:none;display:inline-block;background:var(--ouro);color:var(--v900);font-family:var(--display);font-weight:700;font-size:17px;border-radius:999px;padding:12px 28px}
+.botao:hover{background:var(--ouro7)}.botao:focus-visible{outline:3px solid var(--creme);outline-offset:3px}
+.preco .como{font-size:15px;margin:14px 0 0;color:var(--creme)}
+.assina{margin-top:clamp(36px,5vw,56px);display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.assina .nome{font-family:var(--serif);font-size:24px;color:var(--creme)}
+.assina .sep{width:40px;height:2px;background:var(--ouro)}
+.assina .ag{font-family:var(--display);font-weight:600;font-size:16px;color:var(--v300)}
+footer{background:var(--v950);color:#D8E4DC;font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+footer b{color:var(--creme)}
+
+@media(max-width:820px){
+  .capa-grid,.intro,.cab,.ef-grid,.cta-grid{grid-template-columns:minmax(0,1fr)}
+  .frentes,.blocos{grid-template-columns:minmax(0,1fr)}
+  .bloco,.bloco:nth-child(n+4){grid-column:auto}
+  .frente,.frente:nth-child(4),.frente:nth-child(5){grid-column:auto}
+  .leitura{grid-template-columns:minmax(0,1fr)}
+}
+@media print{
+  nav{display:none}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .band{break-inside:auto}
+  .kpi,.bloco,.frente,.seg,.col,.leitura,.preco{break-inside:avoid}
+  #numeros,#eficiencia,#frentes,#segmentos,#checklist,#ajuda{break-before:page}
+}
+</style>
+</head>
+<body>
+
+<header class="capa band">
+  <div class="wrap">
+    <div class="topo">
+      <div class="marca">Dácora<span></span></div>
+      <div class="pill">Guia para clientes · edição 2027</div>
+    </div>
+    <div class="capa-grid">
+      <div>
+        <p class="tag">Guia Dácora 2027</p>
+        <h1><span class="grifo">Eficiência</span> para vender online</h1>
+        <p class="sub">O que os números de 2026 pedem da sua loja em 2027</p>
+        <p class="abre">O mercado cresceu, as campanhas rodaram, gente chegou na loja. E mesmo assim, no fim do mês, ficou aquela pergunta: onde foi que a venda escapou?</p>
+      </div>
+      <figure class="pontos" style="margin:0" aria-label="De cada 100 visitantes de uma loja de moda, menos de 1 compra">
+        <div class="dots" id="dots"></div>
+        <div class="num">0,71%</div>
+        <p>De cada 100 pessoas que entram numa loja de moda, <b style="color:var(--creme)">menos de 1 compra</b>. Conversão média em Moda nas lojas menores, NuvemCommerce 2026.</p>
+      </figure>
+    </div>
+    <div class="intro">
+      <p>Se você tem uma loja online, provavelmente terminou 2026 com uma sensação conhecida. Este guia nasceu dessa pergunta.</p>
+      <p>A gente olhou os relatórios mais recentes do e-commerce brasileiro, principalmente o NuvemCommerce 2026, da Nuvemshop, e cruzou com o que a WGSN vem apontando para o comportamento do consumidor em 2027. Sem promessa mirabolante. Com número, cena real de loja e decisão possível.</p>
+    </div>
+  </div>
+</header>
+
+<nav aria-label="Seções do guia">
+  <div class="scroll">
+    <a href="#numeros">Os números de 2026</a>
+    <a href="#eficiencia">Eficiência</a>
+    <a href="#frentes">As cinco frentes</a>
+    <a href="#segmentos">Por segmento</a>
+    <a href="#checklist">Checklist de janeiro</a>
+    <a href="#ajuda">Quer ajuda?</a>
+  </div>
+</nav>
+
+<main>
+
+<section class="band" id="numeros">
+  <div class="wrap">
+    <div class="cab">
+      <div>
+        <p class="tag">1 · O retrato de 2026 em números</p>
+        <h2>O cliente está comprando. A venda escapa dentro da loja.</h2>
+      </div>
+      <p class="muted">No Radar do E-commerce D2C de novembro, da Nuvemshop, o mercado aparece vivo. O ponto que merece atenção é o que acontece depois que a pessoa entra.</p>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi ouro">
+        <p class="tag">Faturamento, nov/26 vs nov/25</p>
+        <div class="n">+47%</div>
+        <p>Lojas da plataforma faturaram 47% a mais do que em novembro de 2025.</p>
+      </div>
+      <div class="kpi">
+        <p class="tag">Ticket médio, novembro</p>
+        <div class="n">R$ 289</div>
+        <p>Um mercado vivo, com cliente comprando.</p>
+      </div>
+      <div class="kpi">
+        <p class="tag">Pedidos pagos com Pix</p>
+        <div class="n">50%</div>
+        <p>Em novembro de 2026. Em 2025, o Pix respondeu por 49% das transações.</p>
+      </div>
+    </div>
+
+    <div class="blocos">
+      <div class="bloco">
+        <h3>Conversão média</h3>
+        <p class="small muted">Menos de 1 em cada 100 visitas vira pedido. Escala de 0 a 1,5%.</p>
+        <div class="barras" id="conv"></div>
+      </div>
+      <div class="bloco">
+        <h3>Abandono de carrinho</h3>
+        <p class="small muted">Oito em cada dez carrinhos ficam pelo caminho.</p>
+        <div class="barras" id="aband"></div>
+      </div>
+      <div class="bloco">
+        <h3>Por que a cliente desiste</h3>
+        <p class="small muted">Motivos mais citados para o abandono.</p>
+        <div class="barras" id="motivo"></div>
+      </div>
+      <div class="bloco">
+        <h3>Quem tenta recuperar o carrinho</h3>
+        <p class="small muted">Lojas que usam recuperação de carrinho.</p>
+        <div class="barras" id="recup"></div>
+      </div>
+      <div class="bloco">
+        <h3>Ticket médio de 2025 por segmento</h3>
+        <p class="small muted">Casa e Decoração vende menos vezes, por valor maior.</p>
+        <div class="barras" id="ticket"></div>
+      </div>
+    </div>
+
+    <div class="leitura">
+      <p class="tag">A leitura é simples</p>
+      <p>Trazer gente continua importante, mas boa parte da venda de 2027 pode estar <span class="grifo">no que acontece depois do clique</span>.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band transicao" id="eficiencia">
+  <div class="wrap ef-grid">
+    <div>
+      <p class="tag">2 · A palavra do ano</p>
+      <p class="palavra">eficiência</p>
+      <p>Eficiência, para uma loja, é aproveitar melhor o que já existe. Converter melhor o tráfego que já chega, recuperar quem montou o carrinho e saiu, e fazer quem já comprou voltar.</p>
+      <p><b>Antes de aumentar verba, vale perguntar onde a venda está escapando hoje.</b></p>
+    </div>
+    <div>
+      <h3 style="font-weight:600;margin-bottom:16px">Três números toda semana contam muita coisa</h3>
+      <div class="tres">
+        <div class="item"><div class="ico"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></div><div><b>Tráfego</b><span>Quantas pessoas chegaram na loja.</span></div></div>
+        <div class="item"><div class="ico"><svg viewBox="0 0 24 24"><path d="M4 4h16l-6 8v6l-4 2v-8z"/></svg></div><div><b>Taxa de conversão</b><span>Quantas delas viraram pedido.</span></div></div>
+        <div class="item"><div class="ico"><svg viewBox="0 0 24 24"><path d="M6 7h12l-1 13H7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg></div><div><b>Ticket médio</b><span>Quanto cada pedido vale.</span></div></div>
+      </div>
+      <p style="margin-top:20px">A recompra entra numa leitura mensal, olhando quantas clientes voltaram e o LTV que elas geram ao longo do tempo.</p>
+      <div class="ritmo"><span>Toda semana: tráfego, conversão, ticket</span><span class="m">Todo mês: recompra e LTV</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="frentes">
+  <div class="wrap">
+    <div class="cab">
+      <div>
+        <p class="tag">3 · As cinco frentes</p>
+        <h2>Onde mexer para vender mais com o mesmo tráfego</h2>
+      </div>
+      <p class="muted">Cada frente cruza um número do NuvemCommerce 2026 com um comportamento que a WGSN aponta para 2027.</p>
+    </div>
+    <div class="frentes">
+      <article class="frente">
+        <div class="ico"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></div>
+        <h3>Página que converte</h3>
+        <p>Medida, prazo, frete, troca e prova visíveis, sem a cliente precisar chamar no WhatsApp e esfriar esperando.</p>
+        <p class="wgsn"><b>Witherwill (WGSN):</b> o desejo de se livrar de esforço desnecessário em 2027. Compra que pede menos pensamento, kit pronto, informação no lugar certo.</p>
+      </article>
+      <article class="frente">
+        <div class="ico"><svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.5"/><circle cx="17" cy="20" r="1.5"/><path d="M3 4h2l2.5 11h10L20 7H6.5"/></svg></div>
+        <h3>Carrinho que não escapa</h3>
+        <p>Se frete caro é o motivo número um do abandono, mostrar a estimativa cedo e o prazo na página do produto são testes simples.</p>
+        <p>E quando ela sair, que exista caminho de volta, com lembrete gentil e a informação que faltou.</p>
+      </article>
+      <article class="frente">
+        <div class="ico"><svg viewBox="0 0 24 24"><path d="M20 12v8H4v-8M2 7h20v5H2zM12 20V7M12 7c-2-4-6-3-5 0M12 7c2-4 6-3 5 0"/></svg></div>
+        <h3>Recompra e giftback</h3>
+        <div class="dado">
+          <div><b>60%</b>dos consumidores querem programa de fidelidade</div>
+          <div><b>4%</b>dos lojistas oferecem</div>
+          <div><b>2%</b>das lojas têm giftback</div>
+        </div>
+        <p>A liquidação de janeiro pode virar crédito com prazo para fevereiro, em vez de só desconto na hora e um fevereiro vazio.</p>
+      </article>
+      <article class="frente">
+        <div class="ico"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg></div>
+        <h3>Pagamento e ticket</h3>
+        <p>Com Pix em metade dos pedidos, três ajustes ajudam a cliente a decidir sem conta de cabeça:</p>
+        <div class="ritmo" style="margin:0 0 4px"><span>Preço no Pix em destaque</span><span class="m">Parcelado abaixo</span><span class="m">Frete grátis a partir de valor pensado para a margem</span></div>
+      </article>
+      <article class="frente">
+        <div class="ico"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></svg></div>
+        <h3>IA sem ficar igual a todo mundo</h3>
+        <div class="dado">
+          <div><b>72%</b>dos lojistas já usam IA</div>
+          <div><b>62%</b>com conhecimento básico</div>
+        </div>
+        <p><b>IA organiza e acelera, gente revisa com a voz da marca.</b></p>
+        <p class="wgsn"><b>Suspicious Optimism (WGSN):</b> a cliente gosta da facilidade, mas percebe texto genérico. <b>Strategic Joy:</b> bastidor de verdade e humor leve também vendem, sem festa forçada.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="band verde" id="segmentos">
+  <div class="wrap">
+    <div class="cab">
+      <div>
+        <p class="tag">4 · Leitura por segmento</p>
+        <h2>Moda se descobre. Casa se procura.</h2>
+      </div>
+      <p class="muted">Cada segmento chega à loja por um caminho diferente, e isso muda onde vale colocar energia em 2027.</p>
+    </div>
+    <div class="segs">
+      <div class="seg moda">
+        <h3>Moda</h3>
+        <p class="modo">é descoberta</p>
+        <div class="barras" id="moda"></div>
+        <div class="para">
+          <p class="tag">Para 2027</p>
+          <p>Página que responde caimento e medida, recuperação ativa e recompra de quem comprou na Black Friday e no Natal.</p>
+        </div>
+      </div>
+      <div class="seg casa">
+        <h3>Casa e decoração</h3>
+        <p class="modo">é procura</p>
+        <div class="barras" id="casa"></div>
+        <div class="para" style="border-color:var(--v100)">
+          <p class="tag">Para 2027</p>
+          <p>Ticket maior sustenta frete grátis a partir de mínimo e parcelamento bem comunicado. Janeiro é mês de reorganizar a casa: conteúdo de uso real e página completa podem valer tanto quanto promoção.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="checklist">
+  <div class="wrap">
+    <div class="cab">
+      <div>
+        <p class="tag">5 · Checklist de janeiro</p>
+        <h2>O que fazer, e quando</h2>
+      </div>
+      <p class="muted">Imprima, cole do lado do computador e vá marcando.</p>
+    </div>
+    <div class="check">
+      <div class="col">
+        <h3>Na primeira semana</h3>
+        <p class="quando">Arrumar a base</p>
+        <ul>
+          <li>Revisar a página dos mais vendidos</li>
+          <li>Deixar preço no Pix e frete visíveis</li>
+          <li>Ativar a recuperação de carrinho</li>
+          <li>Comunicação pós-entrega para quem comprou em novembro e dezembro</li>
+        </ul>
+      </div>
+      <div class="col">
+        <h3>Durante o mês</h3>
+        <p class="quando">Testar</p>
+        <ul>
+          <li>Giftback com prazo</li>
+          <li>Frete estimado mais cedo</li>
+          <li>Um conteúdo por semana a partir de dúvida real</li>
+          <li>Revisão humana do que a IA produzir</li>
+        </ul>
+      </div>
+      <div class="col ouro">
+        <h3>Sempre</h3>
+        <p class="quando">Acompanhar</p>
+        <ul>
+          <li><span><b>Toda semana:</b> tráfego, conversão e ticket médio</span></li>
+          <li><span><b>Uma vez no mês:</b> recompra e LTV</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band verde cta" id="ajuda">
+  <div class="wrap">
+    <div class="cta-grid">
+      <div>
+        <p class="tag">Suporte Dácora para lojas Nuvemshop</p>
+        <h2>Quer ajuda pra tirar isso do papel?</h2>
+        <p>A Dácora tem um suporte completo pra lojas na Nuvemshop que já vendem e querem converter melhor o tráfego que já chega. É a gente cuidando da loja por dentro, todo mês, junto com você.</p>
+        <ul class="inclui">
+          <li><span><b>Análise mensal dos números</b>, apontando onde a venda está escapando.</span></li>
+          <li><span><b>Implementação dos ajustes que você aprovar</b>, direto na plataforma.</span></li>
+          <li><span><b>Acompanhamento dos testes</b> até o resultado.</span></li>
+          <li><span><b>As demandas da loja</b>, como cadastro de produtos para lançamento de coleção e campanhas de e-mail marketing, com o conteúdo e o design que você envia.</span></li>
+        </ul>
+        <p>É o trabalho de eficiência na prática: página, carrinho, recompra e ticket olhados com número na mesa, sem trocar de plataforma e sem promessa mirabolante.</p>
+      </div>
+      <div class="preco">
+        <div class="de">A partir de</div>
+        <div class="valor">R$ 500<small>/mês</small></div>
+        <p class="obs">Dependendo do tamanho da loja.</p>
+        <a class="botao" href="https://wa.me/5562996242626?text=Ol%C3%A1%2C%20li%20o%20Guia%20D%C3%A1cora%202027%20e%20quero%20saber%20mais%20sobre%20o%20suporte." target="_blank" rel="noopener">Chamar no WhatsApp</a>
+        <p class="como">Se tiver interesse, chama a gente no WhatsApp <b>(62) 99624-2626</b>. A gente passa a proposta completa, com escopo, limites e preço.</p>
+      </div>
+    </div>
+    <div class="assina">
+      <span class="sep"></span>
+      <span class="nome">Fernanda Corá</span>
+      <span class="ag">Dácora</span>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="band" style="padding-block:28px">
+  <div class="wrap">
+    <p style="margin:0"><b>Fontes:</b> NuvemCommerce 2026 e Radar D2C novembro 2026, da Nuvemshop; Future Consumer 2027, da WGSN.</p>
+    <p style="margin:0"><b>Dácora</b> · Tráfego, CRO e CRM integrados</p>
+  </div>
+</footer>
+
+<script>
+{
+  const dots = document.getElementById('dots');
+  dots.innerHTML = Array.from({length:100},(_, i)=>`<i class="${i===99?'c':''}"></i>`).join('');
+
+  const bar = (rot, val, txt, max, cls='') =>
+    `<div class="barra"><div class="rot"><span>${rot}</span><b>${txt}</b></div><div class="trilho"><span class="${cls}" style="width:${(val/max*100).toFixed(1)}%"></span></div></div>`;
+  const fill = (id, rows, max) => { document.getElementById(id).innerHTML = rows.map(r=>bar(r[0],r[1],r[2],max,r[3])).join(''); };
+
+  fill('conv', [
+    ['Moda, lojas maiores', 1.06, '1,06%'],
+    ['Moda, lojas menores', 0.71, '0,71%', 'ouro'],
+    ['Casa e Decoração', 0.50, '0,50%']
+  ], 1.5);
+  fill('aband', [
+    ['Moda', 82, '82%'],
+    ['Casa e Decoração', 81, '81%']
+  ], 100);
+  fill('motivo', [
+    ['Frete caro', 57, '57%', 'ouro'],
+    ['Prazo longo', 35, '35%']
+  ], 100);
+  fill('recup', [
+    ['Lojas maiores', 61, '61%'],
+    ['Lojas menores', 39, '39%', 'ouro']
+  ], 100);
+  fill('ticket', [
+    ['Casa e Decoração', 478, 'R$ 478'],
+    ['Moda', 271, 'R$ 271']
+  ], 500);
+  fill('moda', [
+    ['Instagram orgânico', 97, '97%'],
+    ['Anúncios na plataforma', 70, '70%'],
+    ['Grupo VIP no WhatsApp', 44, '44%'],
+    ['TikTok como canal de vendas', 26, '26%']
+  ], 100);
+  fill('casa', [
+    ['Investem em Google Ads', 43, '43%'],
+    ['SEO, 3ª estratégia mais usada', 41, '41%']
+  ], 100);
+}
+</script>
+</body>
+</html>
