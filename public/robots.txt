@@ -4,9 +4,6 @@
 User-agent: *
 Allow: /
 
-# Página de proposta comercial: rastreável (para ler o noindex), fora do índice.
-# O bloqueio real é feito pela meta robots noindex na própria página.
-
 # --- Buscadores tradicionais ---
 User-agent: Googlebot
 Allow: /

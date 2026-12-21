@@ -339,6 +339,7 @@ export default function App() {
         <div className="miolo">
           <span>dacora.com.br</span>
           <nav aria-label="Links do rodapé">
+            <Link to="/negocios-servicos">Tráfego pago para negócios de serviços</Link>
             <a href="https://www.instagram.com/dacora.com.br/" target="_blank" rel="noopener noreferrer">Instagram</a>
             <Link to="/politica-de-privacidade">Política de Privacidade</Link>
             {/* Página de vendas do Dácora Fluxo: projeto próprio, servido em /fluxo/ pelo vercel.json */}
