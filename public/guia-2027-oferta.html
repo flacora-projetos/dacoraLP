@@ -133,7 +133,17 @@ nav a:focus-visible{box-shadow:0 0 0 2px var(--ouro)}
 .wgsn b{color:var(--ink)}
 
 /* segmentos */
-.segs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px}
+.segs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:16px}
+.seg{display:flex;flex-direction:column}.seg .para{margin-top:auto}
+.seg.beleza{background:var(--v950);color:var(--creme);border:1px solid var(--v700)}
+.seg.beleza .modo{color:var(--ouro)}
+.seg.beleza .tag{color:var(--v300)}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px}
+.stats div{font-size:14px;line-height:1.35;color:#D8E4DC}
+.stats b{display:block;font-family:var(--display);font-weight:800;font-size:28px;line-height:1.1;color:var(--creme)}
+.stats b.o{color:var(--ouro)}
+.wgsn-b{margin:18px 0 0;font-size:14px;color:#D8E4DC}
+.wgsn-b b{color:var(--creme)}
 .seg{border-radius:12px;padding:clamp(24px,3.5vw,40px)}
 .seg.moda{background:var(--v700);color:var(--creme)}
 .seg.casa{background:var(--creme);color:var(--v900)}
@@ -386,7 +396,7 @@ footer b{color:var(--creme)}
     <div class="cab">
       <div>
         <p class="tag">4 · Leitura por segmento</p>
-        <h2>Moda se descobre. Casa se procura.</h2>
+        <h2>Moda se descobre. Casa se procura. Beleza se repete.</h2>
       </div>
       <p class="muted">Cada segmento chega à loja por um caminho diferente, e isso muda onde vale colocar energia em 2027.</p>
     </div>
@@ -407,6 +417,22 @@ footer b{color:var(--creme)}
         <div class="para" style="border-color:var(--v100)">
           <p class="tag">Para 2027</p>
           <p>Ticket maior sustenta frete grátis a partir de mínimo e parcelamento bem comunicado. Janeiro é mês de reorganizar a casa: conteúdo de uso real e página completa podem valer tanto quanto promoção.</p>
+        </div>
+      </div>
+      <div class="seg beleza">
+        <h3>Beleza e cosméticos</h3>
+        <p class="modo">é recompra</p>
+        <div class="stats">
+          <div><b>1,09%</b>conversão nas lojas menores</div>
+          <div><b>1,58%</b>conversão nas lojas maiores</div>
+          <div><b class="o">+48%</b>em novembro de 2026 sobre novembro de 2025</div>
+          <div><b>R$ 252</b>ticket médio em nov/26 (R$ 223 em 2025)</div>
+          <div><b>R$ 791 mi</b>movimentados na Nuvemshop em 2025, alta de 44%</div>
+        </div>
+        <p class="wgsn-b"><b>Skinimalismo de última geração (WGSN):</b> menos produtos, fórmulas de alta eficácia, evidência clínica e transparência de ingredientes. Comprar menos e escolher melhor.</p>
+        <div class="para">
+          <p class="tag">Para 2027</p>
+          <p>O produto acaba e a cliente volta, então LTV e giftback fazem mais sentido aqui. A página precisa responder uso, ordem da rotina e para qual pele ou cabelo serve.</p>
         </div>
       </div>
     </div>
