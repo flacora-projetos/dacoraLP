@@ -5,7 +5,7 @@
 - Propriedade informada pelo PO: `sc-domain:dacora.com.br`, com 2 páginas indexadas e 7 não indexadas. As URLs do ScamAdviser não pertencem ao site. URLs de redirecionamento não são erros por si.
 - `/negocios-servicos` é página pública. O PO pediu sua descoberta pelo Google.
 - O PO esclareceu nesta tarefa que as propostas de clientes são internas e não devem ser indexadas. O painel real é `/propostas`; `/proposta` (singular) não é uma segunda página de conteúdo.
-- Não houve aprovação para deploy, merge ou mudança de configuração em produção.
+- A preparação local ocorreu sem aprovação para deploy ou merge. O PO deu GO posterior para integrar, publicar e conferir em produção. Não houve mudança de DNS ou de configuração do domínio.
 
 ## Evidência observada antes da mudança
 
@@ -29,6 +29,13 @@
 - A regra de `/proposta` foi conferida no `vercel.json`. O redirecionamento novo ainda não foi verificado em produção, pois não houve deploy.
 - O caminho `http://dacora.com.br/` com dois redirecionamentos permanece pendente; corrigir esse comportamento exige ação na camada de domínio/HTTPS, fora desta branch.
 
+## Integração e produção
+
+- PR #135 integrada em `main` (`d009325`), com publicação Vercel `dpl_ExigE6E8Yf8UHGJuVTyb7MLU9nqn` em estado `READY` e vinculada a `www.dacora.com.br`.
+- Conferência HTTP no domínio: home e `/negocios-servicos` responderam 200; a home contém o link descritivo; `/negocios-servicos` tem título e canonical próprios, meta `index, follow` e consta no sitemap.
+- `/proposta` respondeu 308 para `/propostas` em um salto, com `X-Robots-Tag: noindex, nofollow, noarchive`; `/propostas` respondeu 200 com o mesmo cabeçalho. `/proposta` não consta no sitemap.
+- `robots.txt` publicado contém a linha do sitemap. `http://www.dacora.com.br/` e `https://dacora.com.br/` chegam ao canonical em um salto; `http://dacora.com.br/` continua com dois pela sequência HTTPS e redirecionamento de domínio da Vercel.
+
 ## Próximo passo
 
-Após GO explícito do PO: integrar e publicar, conferir as respostas reais de `/proposta`, `/propostas` e `/negocios-servicos` e o link da home. O PO solicitará a indexação no Search Console depois do deploy, apenas para a página pública.
+O PO solicitará a indexação no Search Console apenas de `/negocios-servicos`. A efetiva indexação depende do Google e ainda não foi observada.
