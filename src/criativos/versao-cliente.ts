@@ -41,6 +41,12 @@ export function semMarcasInternas(nome: string): string {
 
 export function dadosDoCliente(dados: DadosCriativos): DadosCriativos {
   const copia = structuredClone(dados);
+  /* Cliente que decidiu ver a verba concentrada (Osiris, 22/12/2026, GO do PO: é a pergunta do
+     Melko, "não consegue saber como performa"): o sinal e a explicação ficam. Só o valor `true`
+     libera; a marca em si não vai ao cliente. */
+  const veVerbaConcentrada = copia.versao_do_cliente?.verba_concentrada === true;
+  delete copia.versao_do_cliente;
+  const sinaisInternos = (SINAIS_INTERNOS as readonly string[]).filter(s => !(veVerbaConcentrada && s === 'verba_concentrada'));
   if (Array.isArray(copia.pecas)) {
     for (const peca of copia.pecas) {
       if (!peca || typeof peca !== 'object') continue;
@@ -54,7 +60,7 @@ export function dadosDoCliente(dados: DadosCriativos): DadosCriativos {
       /* Motivo técnico ("a imagem da Meta não pôde ser guardada"): o cliente vê só "sem imagem". */
       delete peca.motivo_sem_miniatura;
       if (Array.isArray(peca.sinais)) {
-        peca.sinais = peca.sinais.filter(s => !(SINAIS_INTERNOS as readonly string[]).includes(s?.tipo));
+        peca.sinais = peca.sinais.filter(s => !sinaisInternos.includes(s?.tipo));
       }
     }
   }
@@ -63,7 +69,7 @@ export function dadosDoCliente(dados: DadosCriativos): DadosCriativos {
   }
   if (copia.criterios && typeof copia.criterios === 'object') {
     delete copia.criterios.pausa;
-    delete copia.criterios.verba_concentrada;
+    if (!veVerbaConcentrada) delete copia.criterios.verba_concentrada;
     /* A explicação interna dos públicos traz ressalvas que diminuem o resultado
        ("inclui gente que compraria de qualquer jeito"): o cliente lê só a definição. */
     if (copia.criterios.publicos) copia.criterios.publicos = PUBLICOS_PARA_O_CLIENTE;

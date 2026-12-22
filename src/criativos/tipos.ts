@@ -179,6 +179,8 @@ export interface DadosCriativos {
     /** O que é o bloco de anotações. */
     anotacoes?: string;
   };
+  /** O que o cliente decidiu ver além do padrão (Osiris, 22/12/2026: verba concentrada). Sai da cópia do cliente depois de lido. */
+  versao_do_cliente?: { verba_concentrada?: boolean };
   linhas?: LinhaDeProduto[];
   organico?: { fonte: string; publicacoes: number; completo: boolean; criterio: string; posts: PostOrganico[] };
   /** Total da loja pelo Google Analytics: nunca se soma às compras da Meta. */
