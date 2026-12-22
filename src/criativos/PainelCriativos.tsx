@@ -111,6 +111,9 @@ export default function PainelCriativos({ resposta, aoTrocarSemana, trocandoSema
     [dados.grupos],
   );
   const pecas = Array.isArray(dados.pecas) ? dados.pecas : [];
+  /* Fatia da verba de cada peça só onde o sinal de verba concentrada está ligado e visível
+     nesta versão (Hannover interna; Osiris nas duas, 22/12/2026). */
+  const comFatia = Boolean(dados.criterios?.verba_concentrada);
 
   const principal = grupos[0];
   const [grupoAtivo, setGrupoAtivo] = useState<string>(principal?.id ?? '');
@@ -305,7 +308,7 @@ export default function PainelCriativos({ resposta, aoTrocarSemana, trocandoSema
                         <h3 className="cp-cartao-nome">{d.peca.nome}</h3>
                         <p className="cp-meta">{metaDaPeca(d.peca)}</p>
                         <Sinais peca={d.peca} />
-                        <Metricas peca={d.peca} grupo={grupo} />
+                        <Metricas peca={d.peca} grupo={grupo} comFatia={comFatia} />
                         <Janela peca={d.peca} grupo={grupo} />
                         {d.por_que && <p className="cp-porque"><span className="cp-porque-rotulo">Por que funcionou</span>{d.por_que}</p>}
                       </div>
@@ -351,7 +354,7 @@ export default function PainelCriativos({ resposta, aoTrocarSemana, trocandoSema
                           <Sinais peca={peca} />
                           <PorPublico peca={peca} grupo={grupo} />
                         </div>
-                        <Metricas peca={peca} grupo={grupo} realce={ordem} />
+                        <Metricas peca={peca} grupo={grupo} realce={ordem} comFatia={comFatia} />
                         <Janela peca={peca} grupo={grupo} />
                       </li>
                     ))}
@@ -636,12 +639,15 @@ function Numero({ rotulo, valor, detalhe }: { rotulo: string; valor: string; det
   );
 }
 
-function Metricas({ peca, grupo, realce }: { peca: PecaCriativa; grupo: GrupoCriativos; realce?: Ordem }) {
+function Metricas({ peca, grupo, realce, comFatia = false }: { peca: PecaCriativa; grupo: GrupoCriativos; realce?: Ordem; comFatia?: boolean }) {
   const m = peca.metricas ?? ({} as PecaCriativa['metricas']);
   const itens: Array<{ id: string; rotulo: string; valor: string }> = [
     { id: 'custo', rotulo: grupo.resultado?.custo_rotulo || 'Custo por resultado', valor: fmtMoeda(m.custo_por_resultado) },
     { id: 'resultados', rotulo: grupo.resultado?.rotulo || 'Resultados', valor: fmtInteiro(m.resultados) },
     { id: 'investimento', rotulo: 'Investimento', valor: fmtMoeda(m.investimento) },
+    ...(comFatia && typeof m.fatia_da_verba === 'number' && Number.isFinite(m.fatia_da_verba)
+      ? [{ id: 'fatia', rotulo: 'Fatia da verba', valor: `${Math.round(100 * m.fatia_da_verba)}%` }]
+      : []),
     ...(ehVendas(grupo)
       ? [
         { id: 'receita', rotulo: 'Receita', valor: fmtMoeda(m.receita) },

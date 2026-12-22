@@ -301,6 +301,28 @@ try {
   assert.ok(!htmlMes.includes('aria-label="Sugestão 1"'));
   assert.ok(!htmlMes.includes('nesta semana'), 'o mês não fala "nesta semana"');
 
+  /* 11. Verba concentrada na versão do cliente só quando o cliente decidiu vê-la (Osiris, 22/12/2026). */
+  {
+    const base: any = structuredClone(dadosRecente);
+    base.pecas[0].sinais = [{ tipo: 'verba_concentrada', texto: 'Levou 46% da verba.' }, { tipo: 'cansaco', texto: 'Cansou.' }];
+    base.pecas[0].metricas.fatia_da_verba = 0.46;
+    base.criterios.verba_concentrada = 'Peça com 30% ou mais da verba do grupo.';
+    const padrao: any = dadosDoCliente(base);
+    assert.deepEqual(padrao.pecas[0].sinais.map((s: any) => s.tipo), ['cansaco'], 'sem a decisão, o sinal segue só interno');
+    assert.equal(padrao.criterios.verba_concentrada, undefined);
+    const naoBasta: any = dadosDoCliente({ ...structuredClone(base), versao_do_cliente: { verba_concentrada: 'sim' } });
+    assert.equal(naoBasta.criterios.verba_concentrada, undefined, 'só true libera');
+    const osiris: any = dadosDoCliente({ ...structuredClone(base), versao_do_cliente: { verba_concentrada: true } });
+    assert.deepEqual(osiris.pecas[0].sinais.map((s: any) => s.tipo), ['verba_concentrada', 'cansaco']);
+    assert.ok(osiris.criterios.verba_concentrada);
+    assert.equal(osiris.versao_do_cliente, undefined, 'a marca não vai ao cliente');
+    const respostaCliente = (dados: any) => ({ ...respostaDemo('cliente', null), semana: { ...respostaDemo('cliente', null).semana, dados } });
+    const htmlOsiris = renderToStaticMarkup(createElement(PainelCriativos as any, { resposta: respostaCliente(osiris) }));
+    assert.ok(htmlOsiris.includes('Fatia da verba') && htmlOsiris.includes('46%'), 'a fatia da verba aparece quando o sinal está visível');
+    const htmlPadrao = renderToStaticMarkup(createElement(PainelCriativos as any, { resposta: respostaCliente(padrao) }));
+    assert.ok(!htmlPadrao.includes('Fatia da verba'), 'sem o sinal visível, a fatia não aparece');
+  }
+
   console.log('verifica-criativos-painel: OK');
 } finally {
   globalThis.fetch = fetchOriginal;
