@@ -165,6 +165,13 @@ tel.addEventListener('input',function(){if(tel.selectionStart===tel.value.length
 tel.addEventListener('blur',function(){tel.value=mascara(digitos(tel.value).slice(0,11))});
 function erro(n,m){document.getElementById('e-'+n).textContent=m;var c=document.getElementById(n);if(c)c.setAttribute('aria-invalid',m?'true':'false')}
 f.addEventListener('input',function(e){if(e.target.name&&document.getElementById('e-'+e.target.name))erro(e.target.name,'')});
+// Bio e anúncio são reconhecidos pelos parâmetros do link (utm). Link sem parâmetro fica sem identificação.
+function origem(){
+ var q=new URLSearchParams(location.search),s=(q.get('utm_source')||'').toLowerCase(),m=(q.get('utm_medium')||'').toLowerCase();
+ if(s==='bio'||m==='bio')return 'Bio';
+ if(q.has('gclid')||/cpc|cpm|ppc|paid|pago|an[uú]ncio|^ads?$/.test(m))return 'Anúncio';
+ return s||m?'Outro link':'';
+}
 function enviar(d){
  if(!PLANILHA)return Promise.reject(new Error('planilha não ligada'));
  var c=new AbortController(),t=setTimeout(function(){c.abort()},15000);
@@ -173,7 +180,7 @@ function enviar(d){
 }
 f.addEventListener('submit',function(e){
  e.preventDefault();if(b.disabled)return;
- var d={id:id,nome:f.nome.value.trim(),whatsapp:digitos(tel.value),perfil:f.perfil.value,consentimento:f.consentimento.checked};
+ var d={id:id,nome:f.nome.value.trim(),whatsapp:digitos(tel.value),perfil:f.perfil.value,consentimento:f.consentimento.checked,origem:origem()};
  erro('nome',d.nome.length<2?'Escreva o seu nome.':'');
  erro('whatsapp',/^[1-9][1-9](9\d{8}|[2-8]\d{7})$/.test(d.whatsapp)?'':'Confira o número com o DDD.');
  erro('perfil',d.perfil?'':'Escolha uma opção.');
