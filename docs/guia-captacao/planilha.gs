@@ -1,4 +1,5 @@
-// Guia Dácora 2027: recebe o formulário de dacora.com.br/guia e grava nesta planilha.
+/** @OnlyCurrentDoc */
+// Guia Dácora 2027: recebe o formulário de dacora.com.br/guia-ecommerce-2027 e grava nesta planilha.
 const ABA = 'Contatos do Guia';
 const COLUNAS = ['Data e hora', 'Nome', 'WhatsApp', 'Hoje você...'];
 const OPCOES = ['Vendo em loja', 'Presto serviço', 'Crio conteúdo'];
