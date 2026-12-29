@@ -1,7 +1,8 @@
 /** @OnlyCurrentDoc */
 // Guia Dácora 2027: recebe o formulário de dacora.com.br/guia-ecommerce-2027 e grava nesta planilha.
 const ABA = 'Contatos do Guia';
-const COLUNAS = ['Data e hora', 'Nome', 'WhatsApp', 'Hoje você...'];
+const COLUNAS = ['Data e hora', 'Nome', 'WhatsApp', 'Hoje você...', 'Origem'];
+const ORIGENS = ['Bio', 'Anúncio', 'Outro link'];
 const OPCOES = ['Vendo em loja', 'Presto serviço', 'Crio conteúdo'];
 
 // Rode esta função uma vez: ela cria a aba com o cabeçalho e pede a sua autorização.
@@ -11,11 +12,12 @@ function preparar() {
   let aba = planilha.getSheetByName(ABA);
   if (!aba) aba = planilha.insertSheet(ABA, 0);
   if (aba.getLastRow() === 0) {
-    aba.appendRow(COLUNAS);
-    aba.getRange(1, 1, 1, COLUNAS.length).setFontWeight('bold').setBackground('#102b1f').setFontColor('#F7CC42');
     aba.setFrozenRows(1);
     aba.getRange('A2:A').setNumberFormat('dd/mm/yyyy hh:mm:ss');
     aba.setColumnWidths(1, COLUNAS.length, 190);
+  }
+  if (aba.getLastColumn() < COLUNAS.length) {
+    aba.getRange(1, 1, 1, COLUNAS.length).setValues([COLUNAS]).setFontWeight('bold').setBackground('#102b1f').setFontColor('#F7CC42');
   }
   return aba;
 }
@@ -37,7 +39,8 @@ function doPost(e) {
     const whatsapp = '(' + numero.slice(0, 2) + ') ' + numero.slice(2, -4) + '-' + numero.slice(-4);
     // O apóstrofo impede que um nome iniciado por = vire fórmula.
     const seguro = /^[=+\-@']/.test(nome) ? "'" + nome : nome;
-    preparar().appendRow([new Date(), seguro, whatsapp, d.perfil]);
+    const origem = ORIGENS.indexOf(d.origem) < 0 ? 'Sem identificação' : d.origem;
+    preparar().appendRow([new Date(), seguro, whatsapp, d.perfil, origem]);
     SpreadsheetApp.flush();
     memoria.put(chave, '1', 21600);
     return resposta({ ok: true });

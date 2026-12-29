@@ -6,3 +6,4 @@ Página estática `public/guia-ecommerce-2027.html`, rota no `vercel.json`. Ao e
 - **Ligar:** colar o endereço que termina em `/exec` na variável `PLANILHA` de `public/guia-ecommerce-2027.html`. Vazia, nada é gravado: o formulário avisa e oferece o WhatsApp.
 - Mudou o `planilha.gs`? Na planilha: Implantar > Gerenciar implantações > editar > Nova versão. O endereço continua o mesmo.
 - O pixel da Meta (`Lead`) e o GA4 (`generate_lead`) só disparam depois que a planilha confirma. Nome e WhatsApp não vão para eles.
+- **Coluna Origem:** vem dos parâmetros do link. `utm_medium=bio` vira "Bio"; `utm_medium` pago (`paid_social`, `cpc`...) ou `gclid` vira "Anúncio"; outro `utm` vira "Outro link"; sem parâmetro, "Sem identificação".
