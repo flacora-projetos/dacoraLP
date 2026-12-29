@@ -87,6 +87,7 @@
     { "src": "/relatorios/(.*)", "dest": "/app.html" },
     { "src": "/criativos/(.*)", "dest": "/app.html" },
     { "src": "/negocios-servicos/?", "dest": "/negocios-servicos.html" },
+    { "src": "/guia/?", "dest": "/guia.html" },
     { "src": "/guia-2027-oferta/?", "dest": "/guia-2027-oferta.html" },
     { "src": "/guia-ecommerce-2027/?", "dest": "/guia-ecommerce-2027.html" },
     { "src": "/proposta-landing-page/?", "dest": "/proposta-landing-page.html" },
